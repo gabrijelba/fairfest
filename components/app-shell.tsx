@@ -1,12 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MotionConfig } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useActiveAccount } from "thirdweb/react";
 import { BottomNav, showsBottomNav } from "@/components/bottom-nav";
-import { DemoBanner, DemoPanel } from "@/components/demo-panel";
+import { DemoBanner, DemoPanel, flushQueue } from "@/components/demo-panel";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useWallet } from "@/components/wallet-provider";
+import { readOffline, readQueue, serverOffline, subscribeDemo } from "@/lib/demo-panel";
 import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -78,6 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </header>
           ) : null}
           <DemoBanner />
+          <OfflineQueueSync />
           <DemoPanel open={demoOpen} onOpenChange={setDemoOpen} />
           {children}
         </div>
@@ -85,4 +89,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
     </MotionConfig>
   );
+}
+
+function OfflineQueueSync() {
+  const wallet = useWallet();
+  const account = useActiveAccount();
+  const offline = useSyncExternalStore(subscribeDemo, readOffline, serverOffline);
+  const actions = useRef(wallet);
+  const accountRef = useRef(account);
+  actions.current = wallet;
+  accountRef.current = account;
+
+  useEffect(() => {
+    if (!wallet.booted || wallet.restoring || offline) return;
+    if (wallet.status === "logged-out" && accountRef.current) return;
+    if (readQueue().length === 0) return;
+    const current = actions.current;
+    void flushQueue({
+      status: current.status,
+      account: accountRef.current,
+      deductDemo: current.deductDemo,
+      refreshBalance: current.refreshBalance,
+    });
+  }, [account?.address, offline, wallet.booted, wallet.restoring, wallet.status]);
+
+  return null;
 }
