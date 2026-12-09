@@ -34,6 +34,18 @@ export function addDemoCents(cents: number) {
   return next;
 }
 
+/** Spend FairKM cents from the local demo balance. */
+export function spendDemoCents(cents: number) {
+  const current = Number(localStorage.getItem(CENTS_KEY) ?? "0");
+  const safe = Number.isFinite(current) ? current : 0;
+  if (!Number.isInteger(cents) || cents <= 0 || cents > safe) {
+    throw new Error("Nema dovoljno sredstava.");
+  }
+  const next = safe - cents;
+  localStorage.setItem(CENTS_KEY, String(next));
+  return next;
+}
+
 export function clearDemoMode() {
   localStorage.removeItem(MODE_KEY);
 }

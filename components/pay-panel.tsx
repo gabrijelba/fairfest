@@ -1,0 +1,488 @@
+"use client";
+
+import { useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
+import { motion } from "framer-motion";
+import { keccak256, toBytes } from "viem";
+import type { IDetectedBarcode } from "@yudiel/react-qr-scanner";
+import { getContract, prepareContractCall, sendAndConfirmTransaction } from "thirdweb";
+import { useActiveAccount } from "thirdweb/react";
+import { Check } from "@/components/icons";
+import { useWallet } from "@/components/wallet-provider";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { getVendor } from "@/data";
+import { addresses, basescanTxUrl, festivalPayAbi, formatKM } from "@/lib/contracts";
+import { readPayments, rememberPayment, serverPayments, subscribePayments } from "@/lib/payment-history";
+import { client, thirdwebChain } from "@/lib/thirdweb";
+
+const QrScanner = dynamic(() => import("@yudiel/react-qr-scanner").then((mod) => mod.Scanner), { ssr: false });
+
+type Phase = "idle" | "choose" | "scan" | "amount" | "confirm" | "success";
+type Draft = {
+  vendorId: number;
+  name: string;
+  amount: number;
+  orderId: string;
+  source: "scan" | "manual";
+};
+
+const keys = [
+  ["1", "2", "3"],
+  ["4", "5", "6"],
+  ["7", "8", "9"],
+  [",", "0", "back"],
+] as const;
+
+function keypadToCents(raw: string) {
+  if (!raw || raw === ",") return 0;
+  const normalized = raw.endsWith(",") ? raw.slice(0, -1) : raw;
+  const [whole, frac = ""] = normalized.split(",");
+  return Number(whole || "0") * 100 + Number((frac + "00").slice(0, 2));
+}
+
+function appendKey(current: string, key: string) {
+  if (key === ",") {
+    if (current.includes(",")) return current;
+    return `${current || "0"},`;
+  }
+  const [whole, frac] = current.split(",");
+  if (frac !== undefined) {
+    if (frac.length >= 2) return current;
+    return `${whole},${frac}${key}`;
+  }
+  if (whole.length >= 4) return current;
+  if (whole === "0") return key;
+  return `${whole}${key}`;
+}
+
+function newOrderId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(3));
+  const suffix = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `order-${suffix}`;
+}
+
+function parsePayQr(raw: string) {
+  try {
+    const data = JSON.parse(raw) as { t?: string; vendorId?: unknown; amount?: unknown; orderId?: unknown };
+    if (data.t !== "pay") return null;
+    const vendorId = Number(data.vendorId);
+    const amount = Number(data.amount);
+    const orderId = typeof data.orderId === "string" ? data.orderId.trim() : "";
+    if (!Number.isInteger(vendorId) || vendorId <= 0 || !Number.isInteger(amount) || amount <= 0) return null;
+    if (!orderId || orderId.length > 64) return null;
+    return { vendorId, amount, orderId };
+  } catch {
+    return null;
+  }
+}
+
+function formatWhen(at: number) {
+  const date = new Date(at);
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
+async function payWithServer(draft: Draft) {
+  const response = await fetch("/api/pay", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ vendorId: draft.vendorId, amount: draft.amount, orderId: draft.orderId }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || typeof data.hash !== "string") {
+    throw new Error(typeof data.error === "string" ? data.error : "Plaćanje nije prošlo.");
+  }
+  return data.hash as `0x${string}`;
+}
+
+export function PayPanel({ vendorId }: { vendorId: number | null }) {
+  const wallet = useWallet();
+  const account = useActiveAccount();
+  const stall = vendorId ? getVendor(vendorId) : undefined;
+  const [phase, setPhase] = useState<Phase>(stall ? "choose" : "idle");
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [keypad, setKeypad] = useState("");
+  const [hash, setHash] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [paying, setPaying] = useState(false);
+  const payments = useSyncExternalStore(subscribePayments, readPayments, serverPayments);
+  const busy = useRef(false);
+  const seenScan = useRef(false);
+
+  function start() {
+    setError(null);
+    setScanError(null);
+    setPhase(stall ? "choose" : "scan");
+    seenScan.current = false;
+  }
+
+  function closeSheet() {
+    if (paying) return;
+    setPhase("idle");
+    setError(null);
+    setKeypad("");
+  }
+
+  function onScan(codes: IDetectedBarcode[]) {
+    if (seenScan.current) return;
+    const raw = codes[0]?.rawValue;
+    if (!raw) return;
+    const parsed = parsePayQr(raw);
+    if (!parsed) {
+      setScanError("Ovaj QR nije za plaćanje.");
+      return;
+    }
+    const vendor = getVendor(parsed.vendorId);
+    if (!vendor) {
+      setScanError("Nepoznat štand.");
+      return;
+    }
+    seenScan.current = true;
+    setScanError(null);
+    setError(null);
+    setDraft({ ...parsed, name: vendor.name, source: "scan" });
+    setPhase("confirm");
+  }
+
+  function continueManual() {
+    const cents = keypadToCents(keypad);
+    if (!stall || cents <= 0) return;
+    setDraft({
+      vendorId: stall.id,
+      name: stall.name,
+      amount: cents,
+      orderId: newOrderId(),
+      source: "manual",
+    });
+    setError(null);
+    setPhase("confirm");
+  }
+
+  async function confirmPay() {
+    if (!draft || busy.current) return;
+    if (wallet.status === "logged-out") {
+      wallet.openLogin();
+      return;
+    }
+    if (payments.some((item) => item.orderId === draft.orderId)) {
+      setError("Ova narudžba je već plaćena.");
+      return;
+    }
+    if (wallet.status === "demo" && wallet.cents < draft.amount) {
+      setError("Nema dovoljno sredstava.");
+      return;
+    }
+
+    busy.current = true;
+    setPaying(true);
+    setError(null);
+    try {
+      let paidHash: `0x${string}` | null = null;
+      if (wallet.status === "account" && account && client && addresses.festivalPay) {
+        try {
+          const contract = getContract({
+            client,
+            chain: thirdwebChain,
+            address: addresses.festivalPay,
+            abi: festivalPayAbi,
+          });
+          const transaction = prepareContractCall({
+            contract,
+            method: "function pay(uint256 vendorId, uint256 amount, bytes32 orderId)",
+            params: [BigInt(draft.vendorId), BigInt(draft.amount), keccak256(toBytes(draft.orderId))],
+          });
+          const receipt = await sendAndConfirmTransaction({ account, transaction });
+          paidHash = receipt.transactionHash;
+        } catch (caught) {
+          console.error("sponsored pay failed", caught);
+          paidHash = await payWithServer(draft);
+        }
+      } else {
+        try {
+          paidHash = await payWithServer(draft);
+        } catch (caught) {
+          if (wallet.status !== "demo") throw caught;
+          paidHash = null;
+        }
+        if (wallet.status === "demo") wallet.deductDemo(draft.amount);
+      }
+
+      rememberPayment({
+        orderId: draft.orderId,
+        vendorId: draft.vendorId,
+        vendorName: draft.name,
+        amount: draft.amount,
+        hash: paidHash,
+        at: Date.now(),
+      });
+      setHash(paidHash);
+      setPhase("success");
+      if (wallet.status === "account") void wallet.refreshBalance();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Plaćanje nije prošlo.");
+    } finally {
+      busy.current = false;
+      setPaying(false);
+    }
+  }
+
+  function finish() {
+    setPhase("idle");
+    setDraft(null);
+    setHash(null);
+    setKeypad("");
+    setError(null);
+  }
+
+  const sheetOpen = phase === "choose" || phase === "amount" || phase === "confirm";
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={start}
+        disabled={!wallet.booted}
+        className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-foreground text-lg font-semibold text-background focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+      >
+        Plati
+      </button>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold">Povijest</h2>
+        {payments.length === 0 ? (
+          <p className="text-base text-muted-foreground">Još nema plaćanja.</p>
+        ) : (
+          <ul className="flex flex-col">
+            {payments.map((item) => (
+              <li key={item.orderId} className="flex items-center justify-between gap-3 border-b border-border py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{item.vendorName}</p>
+                  <p className="text-sm text-muted-foreground">{formatWhen(item.at)}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold tabular-nums">{formatKM(item.amount)}</p>
+                  {item.hash ? (
+                    <a
+                      href={basescanTxUrl(item.hash)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                    >
+                      Basescan
+                    </a>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {phase === "scan" ? (
+        <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col bg-background">
+          <div className="flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
+            <h2 className="text-xl font-semibold">Skeniraj QR</h2>
+            <button
+              type="button"
+              onClick={() => {
+                seenScan.current = false;
+                setScanError(null);
+                setPhase(stall ? "choose" : "idle");
+              }}
+              className="min-h-12 touch-manipulation rounded-xl px-3 text-base font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+            >
+              Zatvori
+            </button>
+          </div>
+          <div className="relative min-h-0 flex-1 overflow-hidden bg-foreground">
+            <QrScanner
+              onScan={onScan}
+              onError={() => setScanError("Kamera nije dostupna.")}
+              constraints={{ facingMode: "environment" }}
+              formats={["qr_code"]}
+              sound={false}
+              components={{ finder: true, torch: false, zoom: false, onOff: false }}
+              classNames={{ container: "h-full w-full", video: "h-full w-full object-cover" }}
+            />
+          </div>
+          <div className="flex flex-col gap-3 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            {scanError ? <p className="text-center text-base font-medium text-destructive">{scanError}</p> : (
+              <p className="text-center text-base text-muted-foreground">Usmjeri kameru na kod sa štanda.</p>
+            )}
+            {stall ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setScanError(null);
+                  setPhase("amount");
+                }}
+                className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              >
+                Unesi iznos
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      <Sheet
+        open={sheetOpen}
+        onOpenChange={(open) => {
+          if (!open) closeSheet();
+        }}
+      >
+        <SheetContent
+          side="bottom"
+          showCloseButton={false}
+          className="max-h-[min(92dvh,40rem)] overflow-y-auto rounded-t-3xl pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+          style={{ left: "50%", right: "auto", width: "min(100%, 28rem)", translate: "-50% 0" }}
+        >
+          <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-border" />
+          {phase === "choose" && stall ? (
+            <>
+              <SheetHeader className="px-5 pt-4">
+                <SheetTitle className="text-2xl font-semibold tracking-tight">{stall.name}</SheetTitle>
+                <SheetDescription className="text-base">Skeniraj kod sa štanda ili upiši iznos.</SheetDescription>
+              </SheetHeader>
+              <div className="flex flex-col gap-3 px-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    seenScan.current = false;
+                    setScanError(null);
+                    setPhase("scan");
+                  }}
+                  className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                >
+                  Skeniraj QR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setPhase("amount");
+                  }}
+                  className="flex h-14 touch-manipulation items-center justify-center rounded-2xl border border-border bg-card text-lg font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                >
+                  Unesi iznos
+                </button>
+              </div>
+            </>
+          ) : null}
+
+          {phase === "amount" && stall ? (
+            <>
+              <SheetHeader className="px-5 pt-4">
+                <SheetTitle className="text-2xl font-semibold tracking-tight">Unesi iznos</SheetTitle>
+                <SheetDescription className="text-base">{stall.name}</SheetDescription>
+              </SheetHeader>
+              <div className="flex flex-col gap-4 px-5">
+                <p className="text-center text-4xl font-semibold tabular-nums">{formatKM(keypadToCents(keypad))}</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {keys.flat().map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-label={key === "back" ? "Obriši znamenku" : key === "," ? "Zarez" : key}
+                      onClick={() => setKeypad((current) => (key === "back" ? current.slice(0, -1) : appendKey(current, key)))}
+                      className="flex min-h-14 touch-manipulation items-center justify-center rounded-2xl bg-muted text-2xl font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                    >
+                      {key === "back" ? "⌫" : key}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={continueManual}
+                  disabled={keypadToCents(keypad) <= 0}
+                  className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-40"
+                >
+                  Nastavi
+                </button>
+              </div>
+            </>
+          ) : null}
+
+          {phase === "confirm" && draft ? (
+            <>
+              <SheetHeader className="px-5 pt-4">
+                <SheetTitle className="text-2xl font-semibold tracking-tight text-balance">
+                  Plati {formatKM(draft.amount)} — {draft.name}?
+                </SheetTitle>
+                <SheetDescription className="text-base">Iznos ide štandu i organizatoru.</SheetDescription>
+              </SheetHeader>
+              <div className="flex flex-col gap-3 px-5">
+                {error ? <p className="text-base font-medium text-destructive">{error}</p> : null}
+                <button
+                  type="button"
+                  onClick={() => void confirmPay()}
+                  disabled={paying}
+                  className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+                >
+                  {paying ? "Plaćam…" : wallet.status === "logged-out" ? "Prijavi se" : "Plati"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (paying) return;
+                    setError(null);
+                    if (draft.source === "manual") setPhase("amount");
+                    else {
+                      seenScan.current = false;
+                      setPhase("scan");
+                    }
+                  }}
+                  disabled={paying}
+                  className="flex h-12 touch-manipulation items-center justify-center rounded-2xl text-base font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+                >
+                  Odustani
+                </button>
+              </div>
+            </>
+          ) : null}
+        </SheetContent>
+      </Sheet>
+
+      {phase === "success" && draft ? (
+        <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-5 bg-[#0f7a3a] px-6 text-center text-white">
+          <motion.div
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 420, damping: 22 }}
+            className="flex size-24 items-center justify-center rounded-full bg-white text-[#0f7a3a]"
+          >
+            <Check className="size-12" strokeWidth={3} aria-hidden />
+          </motion.div>
+          <div>
+            <p className="text-4xl font-semibold tracking-tight">Plaćeno ✓</p>
+            <p className="mt-3 text-4xl font-semibold tabular-nums">{formatKM(draft.amount)}</p>
+            <p className="mt-2 text-xl font-semibold">{draft.name}</p>
+          </div>
+          {hash ? (
+            <a
+              href={basescanTxUrl(hash)}
+              target="_blank"
+              rel="noreferrer"
+              className="text-lg font-semibold underline underline-offset-4"
+            >
+              Pogledaj na Basescanu
+            </a>
+          ) : null}
+          <button
+            type="button"
+            onClick={finish}
+            className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-white text-lg font-semibold text-[#0f7a3a] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white"
+          >
+            Gotovo
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+}

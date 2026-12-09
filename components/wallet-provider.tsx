@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AutoConnect, useActiveAccount, useActiveWallet, useConnect, useDisconnect } from "thirdweb/react";
 import { chainReady, toCents } from "@/lib/contracts";
-import { addDemoCents, clearDemoMode, DEMO_ADDRESS, readDemoSession, startDemo } from "@/lib/demo-wallet";
+import { addDemoCents, clearDemoMode, DEMO_ADDRESS, readDemoSession, spendDemoCents, startDemo } from "@/lib/demo-wallet";
 import { readFairKmBalance } from "@/lib/fairkm";
 import { accountIsReady, setupAccount } from "@/lib/setup-account";
 import { client, festivalWallet, thirdwebChain } from "@/lib/thirdweb";
@@ -28,6 +28,8 @@ type WalletContextValue = {
   loginWithGoogle: () => Promise<void>;
   continueAsDemo: () => void;
   topUp: (km: number) => Promise<{ hash: `0x${string}` | null }>;
+  deductDemo: (cents: number) => void;
+  refreshBalance: () => Promise<void>;
 };
 
 const WalletContext = createContext<WalletContextValue | null>(null);
@@ -166,6 +168,25 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     setLoginOpen(false);
   }
 
+  function deductDemo(cents: number) {
+    setCents(spendDemoCents(cents));
+  }
+
+  async function refreshBalance() {
+    if (status === "demo") {
+      const session = readDemoSession();
+      if (session) setCents(session.cents);
+      return;
+    }
+    if (status === "account" && address) {
+      try {
+        setCents(await readFairKmBalance(address));
+      } catch {
+        // Keep the last balance if the RPC blips.
+      }
+    }
+  }
+
   async function topUp(km: number) {
     if (status === "demo") {
       const next = addDemoCents(toCents(km));
@@ -212,6 +233,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         loginWithGoogle,
         continueAsDemo,
         topUp,
+        deductDemo,
+        refreshBalance,
       }}
     >
       {client ? <AutoConnect client={client} wallets={wallets} /> : null}
