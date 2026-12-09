@@ -1,11 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "@/components/icons";
-import { getFestival, getVendors } from "@/data";
+import { getFestival, getProgram, getVendors, isDemoToday } from "@/data";
 import { FestivalSection } from "@/components/festival-section";
 import { VenueMap } from "@/components/venue-map";
+import { formatClock } from "@/lib/format";
 
 export async function generateMetadata({
   params,
@@ -42,26 +41,19 @@ export default async function MapPage({
   const stallId = Number(rawStall);
   const initialStallId = stalls.some((vendor) => vendor.id === stallId) ? stallId : null;
 
+  const tonight = getProgram(festival.slug).filter((item) => isDemoToday(item.start)).at(-1);
+  const headliner = tonight ? `${tonight.title.hr} u ${formatClock(tonight.start)}` : null;
+
   return (
-    <div className="flex h-[calc(100dvh-2.75rem-env(safe-area-inset-top)-var(--nav-space))] flex-col overflow-hidden">
-      <div className="flex shrink-0 items-center gap-1 px-2 pt-2">
-        <Link
-          href={`/f/${festival.slug}`}
-          className="flex size-12 touch-manipulation items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-        >
-          <ChevronLeft className="size-6" aria-hidden />
-          <span className="sr-only">Natrag</span>
-        </Link>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-primary">{festival.name}</p>
-          <h1 className="text-xl font-medium tracking-tight">Karta</h1>
-        </div>
-      </div>
-      <Suspense fallback={<p className="px-4 py-6 text-base text-muted-foreground">Učitavam kartu…</p>}>
+    // Full bleed: the negative margin lets the map run under the floating bottom bar.
+    <div className="relative mt-3 -mb-[var(--nav-space)] flex-1 overflow-hidden">
+      <h1 className="sr-only">Karta · {festival.name}</h1>
+      <Suspense fallback={<div className="absolute inset-0 bg-map-land" />}>
         <VenueMap
           slug={festival.slug}
           vendors={stalls}
           place={festival.location}
+          headliner={headliner}
           initialStallId={initialStallId}
         />
       </Suspense>

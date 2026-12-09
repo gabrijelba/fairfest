@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { motion } from "framer-motion";
-import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
+import { motion, useReducedMotion } from "framer-motion";
+import { KeepScale, TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 import {
+  ChevronLeft,
   FfCocktail,
   FfDrink,
   FfEntranceExit,
   FfFirstAid,
   FfFood,
   FfInfoPoint,
+  FfMapFit,
   FfParking,
   FfPay,
   FfSponsor,
@@ -25,6 +27,8 @@ import {
   Plus,
   type AppIcon,
 } from "@/components/icons";
+import { StallCarousel, type MapCard } from "@/components/stall-carousel";
+import { TERRAIN_H, TERRAIN_W, VenueTerrain } from "@/components/venue-terrain";
 import type { Vendor } from "@/data/types";
 import { formatKM } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -37,23 +41,25 @@ import {
 } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 
-const VIEW_W = 360;
-const VIEW_H = 520;
-const ACCENT = "var(--primary)";
-const PAPER = "var(--map-paper)";
-const FESTIVAL = "var(--map-festival)";
-const FACILITY = "var(--map-facility)";
-const PARK = "var(--map-park)";
-const PARK_DEEP = "var(--map-park-deep)";
-const PARK_SHADE = "var(--map-park-shade)";
-const PATH = "var(--map-path)";
-const LABEL = "var(--chart-2)";
-const ON_MARKER = "var(--primary-foreground)";
-const INK = "var(--foreground)";
-const TRUNK = "var(--map-trunk)";
-const LEAF = "var(--map-leaf)";
-const LEAF_LIGHT = "var(--map-leaf-light)";
-const FONT = "var(--font-sans)";
+/** Screen pixels per terrain unit at scale 1, the zoom that shows the whole festival ground. */
+const UNIT = 1.68;
+const MAP_W = TERRAIN_W * UNIT;
+const MAP_H = TERRAIN_H * UNIT;
+/** "Cijeli park" zoom, and the scale below which the pins turn into dots. */
+const PARK_SCALE = 0.58;
+const DOT_SCALE = 0.68;
+/** Middle of the festival ground, in terrain units. */
+const CENTER = { x: 284, y: 557 };
+/** Height of the floating filter row. */
+const TOP_BAR = 68;
+/** Demo position of the visitor, next to the stage. */
+const VISITOR = { x: 257, y: 541 };
+
+const FOCUS = "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring";
+const ROUND_BUTTON = cn(
+  "flex size-12 shrink-0 items-center justify-center rounded-full bg-card text-foreground shadow-[0_2px_10px_rgb(10_10_10/0.16)] touch-manipulation",
+  FOCUS,
+);
 
 /** Burgers and pizza are the family-friendly picks on this demo map. */
 const KIDS_STALLS = new Set([1, 2]);
@@ -73,15 +79,6 @@ const categoryIcon: Partial<Record<StallKind, AppIcon>> = {
   cocktail: FfCocktail,
 };
 
-const facilityIcon = {
-  music: FfStage,
-  door: FfEntranceExit,
-  wc: FfWc,
-  aid: FfFirstAid,
-  parking: FfParking,
-  info: FfInfoPoint,
-} as const;
-
 const filters = [
   { id: "all", label: "Sve" },
   { id: "food", label: "Hrana" },
@@ -92,16 +89,33 @@ const filters = [
 
 type MapFilter = (typeof filters)[number]["id"];
 
-const facilities = [
-  { id: "bina", label: "Bina", x: 180, y: 30, icon: "music" },
-  { id: "ulaz", label: "Ulaz / Izlaz", x: 168, y: 458, icon: "door" },
-  { id: "wc", label: "WC", x: 322, y: 214, icon: "wc" },
-  { id: "aid", label: "Prva pomoć", x: 28, y: 118, icon: "aid" },
-  { id: "info", label: "Info", x: 34, y: 300, icon: "info" },
-  { id: "parking", label: "Parking", x: 322, y: 390, icon: "parking" },
-] as const;
+type Point = { x: number; y: number };
+type Facility = { id: string; label: string; icon: AppIcon; point: Point | null };
 
-type Facility = (typeof facilities)[number];
+/** Parking Pecara is next to the stadium, outside this map, so it has a card but no pin. */
+const facilities: Facility[] = [
+  { id: "bina", label: "Bina", icon: FfStage, point: { x: 217, y: 542 } },
+  { id: "ulaz", label: "Ulaz / Izlaz", icon: FfEntranceExit, point: { x: 190, y: 519 } },
+  { id: "wc", label: "WC", icon: FfWc, point: { x: 357, y: 497 } },
+  { id: "aid", label: "Prva pomoć", icon: FfFirstAid, point: { x: 218, y: 487 } },
+  { id: "info", label: "Info", icon: FfInfoPoint, point: { x: 232, y: 577 } },
+  { id: "parking", label: "Parking uz park", icon: FfParking, point: { x: 191, y: 604 } },
+  { id: "pecara", label: "Parking Pecara", icon: FfParking, point: null },
+];
+
+const mapLabels = [
+  { text: "Park Sajmište", x: 310, y: 630, turn: 0, className: "text-sm font-medium text-[var(--map-label)]" },
+  { text: "Igralište", x: 270, y: 458, turn: 0, className: "text-xs text-[var(--map-label)]" },
+  { text: "Lištica", x: 391, y: 471, turn: 60, className: "text-[13px] font-medium text-[var(--map-label-water)]" },
+  { text: "Lištica", x: 245, y: 273, turn: 68, className: "text-[13px] font-medium text-[var(--map-label-water)]" },
+  {
+    text: "Silvija Strahimira Kranjčevića",
+    x: 173.5,
+    y: 426,
+    turn: -82.5,
+    className: "text-xs font-medium text-[var(--map-label-road)]",
+  },
+];
 
 function favoritesKey(slug: string) {
   return `fairfest-favorites:${slug}`;
@@ -120,7 +134,7 @@ function readFavorites(slug: string) {
 function fold(value: string) {
   return value
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
 }
 
@@ -146,11 +160,19 @@ function stallMatches(vendor: Vendor, filter: MapFilter) {
   return KIDS_STALLS.has(vendor.id);
 }
 
-function markerPoint(vendor: Vendor) {
+function markerPoint(vendor: Vendor): Point {
   return {
     x: vendor.mapPos.x + vendor.mapPos.w / 2,
     y: vendor.mapPos.y + vendor.mapPos.h / 2,
   };
+}
+
+function stallKey(id: number) {
+  return `stall-${id}`;
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
 }
 
 function mapsSearch(query: string) {
@@ -165,22 +187,35 @@ export function VenueMap({
   slug,
   vendors,
   place,
+  headliner,
   initialStallId,
 }: {
   slug: string;
   vendors: Vendor[];
   place: string;
+  /** Tonight's last act, for example "S.A.R.S. u 21:45". Shown on the stage card. */
+  headliner: string | null;
   initialStallId: number | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const reducedMotion = useReducedMotion();
   const stallQuery = searchParams.get("stall");
   const [openId, setOpenId] = useState<number | null>(initialStallId);
+  const [selected, setSelected] = useState(stallKey(initialStallId ?? vendors[0].id));
   const [filter, setFilter] = useState<MapFilter>("all");
   const [view, setView] = useState<"map" | "list">("map");
   const [query, setQuery] = useState("");
   const [favorites, setFavorites] = useState<number[]>([]);
+  const [dots, setDots] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  const boxRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<ReactZoomPanPinchRef>(null);
+  /** Scale the camera should keep: set by us, or by the visitor's last pinch. Null until the first aim. */
+  const scaleRef = useRef<number | null>(null);
 
   useEffect(() => {
     setFavorites(readFavorites(slug));
@@ -188,11 +223,86 @@ export function VenueMap({
 
   useEffect(() => {
     const id = Number(stallQuery);
-    setOpenId(vendors.some((vendor) => vendor.id === id) ? id : null);
+    const linked = vendors.find((vendor) => vendor.id === id);
+    setOpenId(linked ? id : null);
+    if (!linked) return;
+    setFilter((current) => (stallMatches(linked, current) ? current : "all"));
+    setSelected(stallKey(id));
   }, [stallQuery, vendors]);
 
-  const stall = vendors.find((vendor) => vendor.id === openId) ?? null;
-  const showFacilities = filter === "all" || filter === "useful";
+  const useful = filter === "useful";
+  const shownStalls = vendors.filter((vendor) => stallMatches(vendor, filter));
+  const openStall = vendors.find((vendor) => vendor.id === openId) ?? null;
+  const selectedStall = vendors.find((vendor) => stallKey(vendor.id) === selected);
+  const focus = selectedStall ? markerPoint(selectedStall) : (facilities.find((item) => item.id === selected)?.point ?? CENTER);
+
+  /** Free map area between the filter row and the cards. */
+  function measure() {
+    const box = boxRef.current;
+    const track = trackRef.current;
+    if (!box || !track) return null;
+    const cardsTop = track.offsetTop + parseFloat(getComputedStyle(track).paddingTop);
+    return { width: box.clientWidth, height: box.clientHeight, free: cardsTop - TOP_BAR };
+  }
+
+  /** Scale that fits all huts into the free area. Phones with a short browser window get a little less. */
+  function festivalScale(free: number) {
+    return clamp((free - 85) / 200, 0.72, 1);
+  }
+
+  /** Leans towards the selected stall instead of centring it, so its neighbours stay in view. */
+  function aim(animated: boolean, scale = scaleRef.current) {
+    const size = measure();
+    if (!size || !mapRef.current) return;
+    const next = scale ?? festivalScale(size.free);
+    scaleRef.current = next;
+    // In a short browser window the round buttons reach the huts, so the ground moves a little to the left.
+    const short = size.free < 350;
+    const lean = next < DOT_SCALE ? 0.2 : useful || short ? 0.25 : 0.42;
+    const x = size.width / 2 - (short ? 18 : 0) - (CENTER.x + (focus.x - CENTER.x) * lean) * UNIT * next;
+    const y = TOP_BAR + size.free / 2 + 10 - (CENTER.y + (focus.y - CENTER.y) * lean) * UNIT * next;
+    void mapRef.current.setTransform(
+      clamp(x, Math.min(0, size.width - MAP_W * next), 0),
+      clamp(y, Math.min(0, size.height - MAP_H * next), 0),
+      next,
+      // 1 ms, not 0: only a timed move cancels one that is still running.
+      animated && !reducedMotion ? 420 : 1,
+      "easeOutCubic",
+    );
+  }
+  const aimRef = useRef(aim);
+  useEffect(() => {
+    aimRef.current = aim;
+  });
+
+  useEffect(() => {
+    if (ready) aimRef.current(true);
+  }, [selected, filter, ready]);
+
+  // Rotation, the browser bar and the offline banner all change the free area. The zoom library cancels
+  // a running move when its box is resized, so we aim again one frame later, after it has reacted.
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || !ready) return;
+    let frame = 0;
+    let known = { width: box.clientWidth, height: box.clientHeight };
+    const observer = new ResizeObserver(() => {
+      if (box.clientWidth === known.width && box.clientHeight === known.height) return;
+      known = { width: box.clientWidth, height: box.clientHeight };
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const size = measure();
+        if (!size) return;
+        const keepPark = scaleRef.current !== null && scaleRef.current < DOT_SCALE;
+        aimRef.current(false, keepPark ? scaleRef.current : festivalScale(size.free));
+      });
+    });
+    observer.observe(box);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [ready]);
 
   function writeStall(id: number | null) {
     const next = new URLSearchParams(searchParams.toString());
@@ -202,9 +312,25 @@ export function VenueMap({
     router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
   }
 
-  function selectStall(id: number) {
+  function openStallSheet(id: number) {
+    setSelected(stallKey(id));
     setOpenId(id);
     writeStall(id);
+  }
+
+  function pickFilter(id: MapFilter) {
+    setFilter(id);
+    const keys =
+      id === "useful"
+        ? facilities.map((item) => item.id)
+        : vendors.filter((vendor) => stallMatches(vendor, id)).map((vendor) => stallKey(vendor.id));
+    if (!keys.includes(selected) && keys.length > 0) setSelected(keys[0]);
+  }
+
+  function togglePark() {
+    const size = measure();
+    if (!size) return;
+    aim(true, dots ? festivalScale(size.free) : PARK_SCALE);
   }
 
   function toggleFavorite(id: number) {
@@ -216,320 +342,396 @@ export function VenueMap({
   }
 
   const folded = fold(query.trim());
-  const listedStalls = vendors.filter((vendor) => {
-    if (!stallMatches(vendor, filter)) return false;
+  const listedStalls = shownStalls.filter((vendor) => {
     if (!folded) return true;
     if (/^\d+$/.test(query.trim()) && String(vendor.id).startsWith(query.trim())) return true;
     return fold(vendor.name).includes(folded);
   });
   const listedFacilities = facilities.filter((facility) => fold(facility.label).includes(folded));
 
+  const cards: MapCard[] = useful
+    ? facilities.map((item) => ({
+        key: item.id,
+        type: "place",
+        name: item.label,
+        icon: item.icon,
+        ...(item.id === "bina"
+          ? { line: headliner ?? "Program", href: `/f/${slug}/program` }
+          : item.id === "pecara"
+            ? { line: "Izvan karte · Google Maps", href: mapsSearch(`Parking Pecara, ${place}`) }
+            : { line: "Upute do parka", href: mapsDirections(place) }),
+      }))
+    : shownStalls.map((vendor) => ({
+        key: stallKey(vendor.id),
+        type: "stall",
+        number: vendor.id,
+        name: vendor.name,
+        kind: categoryLabel[stallKind(vendor)] + (vendor.sponsored ? " · Sponzor" : ""),
+        icon: categoryIcon[stallKind(vendor)] ?? null,
+        offer: vendor.menu.map((item) => item.name).join(", "),
+        price: `od ${formatKM(Math.min(...vendor.menu.map((item) => item.priceKM)))}`,
+        image: vendor.image,
+        saved: favorites.includes(vendor.id),
+        onOpen: () => openStallSheet(vendor.id),
+        onToggleSaved: () => toggleFavorite(vendor.id),
+      }));
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-1 px-3 pt-1">
-        {filters.map((item) => {
-          const selected = filter === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => setFilter(item.id)}
-              className={cn(
-                "flex h-10 items-center gap-1 rounded-full px-2.5 text-sm font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
-                selected ? "bg-primary text-primary-foreground" : "bg-card text-foreground",
-              )}
-            >
-              {item.id === "food" ? <FfFood size={16} aria-hidden /> : null}
-              {item.id === "drink" ? <FfDrink size={16} aria-hidden /> : null}
-              {item.label}
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          aria-pressed={view === "list"}
-          onClick={() => setView((current) => (current === "map" ? "list" : "map"))}
-          className="flex h-10 items-center gap-1 rounded-full bg-card px-2.5 text-sm font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+    <div ref={boxRef} className="absolute inset-0 overflow-hidden bg-map-land">
+      <div className={cn("absolute inset-0 transition-opacity duration-200", ready ? "opacity-100" : "opacity-0")}>
+        <TransformWrapper
+          ref={mapRef}
+          minScale={0.5}
+          maxScale={2.4}
+          limitToBounds
+          doubleClick={{ disabled: true }}
+          wheel={{ step: 0.08 }}
+          // No glide after a flick: the map is small and the huts would fly out of view.
+          panning={{ velocityDisabled: true }}
+          onInit={() => {
+            // The library applies its own start position right after this call.
+            requestAnimationFrame(() => {
+              aimRef.current(false);
+              setReady(true);
+            });
+          }}
+          onTransform={(_, state) => setDots(state.scale < DOT_SCALE)}
+          onPinchStop={(ref) => {
+            scaleRef.current = ref.state.scale;
+          }}
+          onWheelStop={(ref) => {
+            scaleRef.current = ref.state.scale;
+          }}
         >
-          {view === "map" ? <List className="size-4" aria-hidden /> : <MapIcon className="size-4" aria-hidden />}
-          {view === "map" ? "Popis" : "Karta"}
-        </button>
+          <TransformComponent
+            wrapperStyle={{ width: "100%", height: "100%" }}
+            contentStyle={{ position: "relative", width: MAP_W, height: MAP_H }}
+          >
+            <svg
+              width={MAP_W}
+              height={MAP_H}
+              viewBox={`0 0 ${TERRAIN_W} ${TERRAIN_H}`}
+              className="absolute inset-0 block"
+              role="img"
+              aria-label="Karta Parka Sajmište u Širokom Brijegu"
+            >
+              <VenueTerrain />
+              {vendors.map((vendor) => {
+                const { w, h } = vendor.mapPos;
+                const point = markerPoint(vendor);
+                return (
+                  <g
+                    key={vendor.id}
+                    transform={`translate(${point.x} ${point.y}) rotate(6)`}
+                    fill="var(--map-hut)"
+                    stroke="var(--primary)"
+                  >
+                    <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="1.6" strokeWidth="1" />
+                    <path d={`M${-w / 2} 0H${w / 2}`} strokeWidth="0.8" />
+                  </g>
+                );
+              })}
+            </svg>
+
+            {mapLabels.map((label) => (
+              <MapSpot key={label.text + label.x} point={label} layer={1}>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "pointer-events-none absolute block leading-none whitespace-nowrap [text-shadow:0_0_3px_var(--map-halo),0_0_3px_var(--map-halo)]",
+                    label.className,
+                  )}
+                  style={{ transform: `translate(-50%, -50%) rotate(${label.turn}deg)` }}
+                >
+                  {label.text}
+                </span>
+              </MapSpot>
+            ))}
+
+            <MapSpot point={VISITOR} layer={2}>
+              <VisitorMark />
+            </MapSpot>
+
+            {useful || dots
+              ? null
+              : facilities.map((item) =>
+                  item.point ? (
+                    <MapSpot key={item.id} point={item.point} layer={3}>
+                      <span
+                        role="img"
+                        aria-label={item.label}
+                        className="pointer-events-none absolute -top-3.5 -left-3.5 flex size-7 items-center justify-center rounded-full bg-card text-foreground shadow-[0_1px_5px_rgb(10_10_10/0.2)]"
+                      >
+                        <item.icon size={16} aria-hidden />
+                      </span>
+                    </MapSpot>
+                  ) : null,
+                )}
+
+            {useful
+              ? facilities.map((item) =>
+                  item.point ? (
+                    <MapSpot key={item.id} point={item.point} layer={selected === item.id ? 60 : 20}>
+                      <Pin
+                        label={item.label}
+                        tone="facility"
+                        selected={selected === item.id}
+                        dot={dots && selected !== item.id}
+                        grow={!dots}
+                        onPick={() => setSelected(item.id)}
+                      >
+                        <item.icon size={15} aria-hidden />
+                      </Pin>
+                    </MapSpot>
+                  ) : null,
+                )
+              : shownStalls.map((vendor) => {
+                  const on = selected === stallKey(vendor.id);
+                  return (
+                    <MapSpot key={vendor.id} point={markerPoint(vendor)} layer={on ? 60 : 20 + vendor.id}>
+                      <Pin
+                        label={`${vendor.name}, broj ${vendor.id}${vendor.sponsored ? ", sponzor" : ""}`}
+                        tone="stall"
+                        selected={on}
+                        dot={dots && !on}
+                        grow={!dots}
+                        onPick={() => (on ? openStallSheet(vendor.id) : setSelected(stallKey(vendor.id)))}
+                      >
+                        {vendor.id}
+                      </Pin>
+                    </MapSpot>
+                  );
+                })}
+          </TransformComponent>
+        </TransformWrapper>
       </div>
 
-      {view === "map" ? (
-        <div className="relative min-h-0 flex-1">
-          <TransformWrapper
-            minScale={0.45}
-            maxScale={2.8}
-            limitToBounds
-            centerOnInit={false}
-            fitOnInit
-            doubleClick={{ disabled: true }}
-            wheel={{ step: 0.08 }}
+      <StallCarousel cards={cards} selected={selected} onSelect={setSelected} trackRef={trackRef} />
+
+      {/* Sits on top of the card row, whatever height the cards have. */}
+      <MapTools trackRef={trackRef} cardsKey={filter}>
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noreferrer"
+          className={cn(
+            "pointer-events-auto ml-2.5 rounded-md bg-[var(--map-halo)] px-1.5 py-0.5 text-[11px] leading-[14px] text-foreground",
+            FOCUS,
+          )}
+        >
+          © OpenStreetMap
+        </a>
+        <div className="pointer-events-auto mr-3 flex flex-col gap-2">
+          <button type="button" aria-label="Popis kućica" onClick={() => setView("list")} className={ROUND_BUTTON}>
+            <List size={22} aria-hidden />
+          </button>
+          <button
+            type="button"
+            aria-label={dots ? "Približi kućice" : "Pokaži cijeli park"}
+            onClick={togglePark}
+            className={ROUND_BUTTON}
           >
-            {({ zoomIn, zoomOut }) => (
-              <>
-                <TransformComponent
-                  wrapperStyle={{ position: "absolute", top: 0, right: 0, left: 0, bottom: "4.75rem", width: "100%" }}
-                  contentStyle={{ width: "100%" }}
-                >
-                  <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="block w-full" role="group" aria-label="Karta terena">
-                    <Plan slug={slug} />
-                    {showFacilities
-                      ? facilities.map((facility) => <FacilityMarker key={facility.id} facility={facility} />)
-                      : null}
-                    {vendors.map((vendor) => {
-                      const visible = stallMatches(vendor, filter) || vendor.id === openId;
-                      if (!visible) return null;
-                      const point = markerPoint(vendor);
-                      return (
-                        <StallMarker
-                          key={vendor.id}
-                          vendor={vendor}
-                          x={point.x}
-                          y={point.y}
-                          selected={vendor.id === openId}
-                          onSelect={() => selectStall(vendor.id)}
-                        />
-                      );
-                    })}
-                  </svg>
-                </TransformComponent>
-                <div className="absolute right-3 bottom-3 z-10 flex flex-col gap-2">
-                  <ZoomButton label="Uvećaj" onClick={() => zoomIn(0.4, 180)}>
-                    <Plus className="size-5" />
-                  </ZoomButton>
-                  <ZoomButton label="Umanji" onClick={() => zoomOut(0.4, 180)}>
-                    <Minus className="size-5" />
-                  </ZoomButton>
-                </div>
-              </>
-            )}
-          </TransformWrapper>
-          <a
-            href={mapsSearch(`Parking Pecara, ${place}`)}
-            target="_blank"
-            rel="noreferrer"
-            className="absolute bottom-3 left-3 z-10 max-w-[15rem] rounded-2xl bg-card px-3 py-2 shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-          >
-            <span className="block text-sm font-medium leading-snug">Parking Pecara · izvan plana · Google Maps</span>
-          </a>
+            <FfMapFit size={20} aria-hidden />
+          </button>
         </div>
-      ) : (
-        <StallList
-          query={query}
-          onQuery={setQuery}
-          stalls={listedStalls}
-          facilities={listedFacilities}
-          showFacilities={filter === "useful"}
-          favorites={favorites}
-          onSelect={selectStall}
-          onToggleFavorite={toggleFavorite}
-        />
-      )}
+      </MapTools>
+
+      {view === "list" ? (
+        <div className="absolute inset-0 z-20 flex flex-col bg-background pt-[4.25rem]">
+          <StallList
+            query={query}
+            onQuery={setQuery}
+            stalls={listedStalls}
+            facilities={listedFacilities}
+            showFacilities={useful}
+            favorites={favorites}
+            onSelect={openStallSheet}
+            onToggleFavorite={toggleFavorite}
+          />
+          <button
+            type="button"
+            onClick={() => setView("map")}
+            className={cn(
+              "absolute left-1/2 flex h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-foreground px-5 text-base font-medium text-background shadow-[0_2px_10px_rgb(10_10_10/0.2)] touch-manipulation",
+              FOCUS,
+            )}
+            style={{ bottom: "calc(var(--nav-space) + 10px)" }}
+          >
+            <MapIcon size={20} aria-hidden />
+            Karta
+          </button>
+        </div>
+      ) : null}
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center gap-2 pt-3 pl-3">
+        <Link href={`/f/${slug}`} aria-label="Natrag" className={cn(ROUND_BUTTON, "pointer-events-auto")}>
+          <ChevronLeft className="size-6" aria-hidden />
+        </Link>
+        <div
+          role="group"
+          aria-label="Filtri"
+          className="pointer-events-auto -my-2 flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-x-contain py-2 pr-3 pl-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {filters.map((item) => {
+            const on = filter === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={on}
+                onClick={(event) => {
+                  pickFilter(item.id);
+                  event.currentTarget.scrollIntoView({
+                    behavior: reducedMotion ? "auto" : "smooth",
+                    block: "nearest",
+                    inline: "center",
+                  });
+                }}
+                className={cn(
+                  "flex h-12 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium shadow-[0_2px_8px_rgb(10_10_10/0.14)] touch-manipulation",
+                  FOCUS,
+                  on ? "bg-primary text-primary-foreground" : "bg-card text-foreground",
+                )}
+              >
+                {item.id === "food" ? <FfFood size={16} aria-hidden /> : null}
+                {item.id === "drink" ? <FfDrink size={16} aria-hidden /> : null}
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       <StallSheet
-        stall={stall}
+        stall={openStall}
         place={place}
-        favorite={stall ? favorites.includes(stall.id) : false}
+        favorite={openStall ? favorites.includes(openStall.id) : false}
         onOpenChange={(open) => {
           if (!open) {
             setOpenId(null);
             writeStall(null);
           }
         }}
-        onToggleFavorite={() => stall && toggleFavorite(stall.id)}
+        onToggleFavorite={() => openStall && toggleFavorite(openStall.id)}
       />
     </div>
   );
 }
 
-function ZoomButton({
+/** A point on the terrain whose content keeps its size while the map is zoomed. */
+function MapSpot({ point, layer, children }: { point: Point; layer: number; children: React.ReactNode }) {
+  return (
+    <KeepScale className="absolute size-0" style={{ left: point.x * UNIT, top: point.y * UNIT, zIndex: layer }}>
+      {children}
+    </KeepScale>
+  );
+}
+
+function VisitorMark() {
+  return (
+    <svg
+      width="44"
+      height="44"
+      viewBox="0 0 44 44"
+      role="img"
+      aria-label="Tvoja lokacija"
+      className="pointer-events-none absolute -top-[22px] -left-[22px] max-w-none"
+    >
+      <circle cx="22" cy="22" r="21" fill="var(--map-facility)" opacity="0.2" />
+      <circle cx="22" cy="22" r="11" fill="var(--map-facility)" stroke="#ffffff" strokeWidth="2.5" />
+      <path d="M22 16.5L26 26L22 24.2L18 26Z" fill="var(--map-facility-foreground)" />
+    </svg>
+  );
+}
+
+const PIN_SHAPE =
+  "M22 53C21 53 20.2 52.3 19.6 51.3L15.3 43.3A21 21 0 1 1 28.7 43.3L24.4 51.3C23.8 52.3 23 53 22 53Z";
+
+/** Pin with a white disc for the stall number or a facility icon. Its tip is the anchor point. */
+function Pin({
   label,
-  onClick,
+  tone,
+  selected,
+  dot,
+  grow,
+  onPick,
   children,
 }: {
   label: string;
-  onClick: () => void;
+  tone: "stall" | "facility";
+  selected: boolean;
+  dot: boolean;
+  grow: boolean;
+  onPick: () => void;
   children: React.ReactNode;
 }) {
+  const color = tone === "stall" ? "var(--primary)" : "var(--map-facility)";
   return (
-    <button
+    <motion.button
       type="button"
       aria-label={label}
-      onClick={onClick}
-      className="flex size-12 items-center justify-center rounded-full bg-card text-foreground shadow-md touch-manipulation focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      aria-pressed={selected}
+      onClick={onPick}
+      initial={false}
+      animate={{ scale: selected && grow ? 1.28 : 0.92 }}
+      transition={{ type: "spring", stiffness: 460, damping: 30 }}
+      className={cn("absolute -top-[53px] -left-[22px] h-14 w-11 cursor-pointer touch-manipulation rounded-2xl", FOCUS)}
+      style={{ transformOrigin: "22px 53px" }}
+    >
+      {dot ? (
+        <span
+          className="absolute top-[45px] left-3.5 size-4 rounded-full border-5 bg-[#ffffff] shadow-[0_1px_3px_rgb(10_10_10/0.3)]"
+          style={{ borderColor: color }}
+        />
+      ) : (
+        <>
+          <svg width="44" height="56" viewBox="0 0 44 56" className="block overflow-visible" aria-hidden>
+            <ellipse cx="22" cy="53" rx="8" ry="2.6" fill="#0a0a0a" opacity="0.28" />
+            <path d={PIN_SHAPE} fill={color} />
+            <circle cx="22" cy="23.5" r="12" fill="#ffffff" />
+          </svg>
+          <span className="absolute inset-x-0 top-[11.5px] flex h-6 items-center justify-center text-sm leading-none font-medium text-[#0a0a0a]">
+            {children}
+          </span>
+        </>
+      )}
+    </motion.button>
+  );
+}
+
+/** Keeps its children 12 px above the cards. The card height depends on the filter and the screen. */
+function MapTools({
+  trackRef,
+  cardsKey,
+  children,
+}: {
+  trackRef: React.RefObject<HTMLDivElement | null>;
+  cardsKey: string;
+  children: React.ReactNode;
+}) {
+  const [bottom, setBottom] = useState<number | null>(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const parent = track?.offsetParent;
+    if (!track || !parent) return;
+    const place = () =>
+      setBottom(parent.clientHeight - track.offsetTop - parseFloat(getComputedStyle(track).paddingTop) + 12);
+    const observer = new ResizeObserver(place);
+    observer.observe(track);
+    observer.observe(parent);
+    place();
+    return () => observer.disconnect();
+  }, [trackRef, cardsKey]);
+
+  return (
+    <div
+      className={cn("pointer-events-none absolute inset-x-0 z-10 flex items-end justify-between", bottom === null && "invisible")}
+      style={{ bottom: bottom ?? 0 }}
     >
       {children}
-    </button>
+    </div>
   );
-}
-
-function Plan({ slug }: { slug: string }) {
-  const label = slug === "siroki-food-fest" ? "ŠIROKI FOOD FEST" : null;
-  return (
-    <g aria-hidden>
-      <rect width={VIEW_W} height={VIEW_H} fill={PAPER} />
-      <ellipse cx="28" cy="96" rx="70" ry="48" fill={PARK} />
-      <ellipse cx="8" cy="210" rx="46" ry="62" fill={PARK_DEEP} />
-      <ellipse cx="348" cy="130" rx="52" ry="70" fill={PARK_DEEP} />
-      <ellipse cx="352" cy="280" rx="48" ry="64" fill={PARK} />
-      <ellipse cx="36" cy="450" rx="78" ry="42" fill={PARK_DEEP} />
-      <ellipse cx="300" cy="478" rx="72" ry="40" fill={PARK_SHADE} />
-      <ellipse cx="180" cy="36" rx="78" ry="26" fill={PARK} />
-
-      <Tree x={18} y={72} />
-      <Tree x={58} y={86} />
-      <Tree x={10} y={214} scale={0.85} />
-      <Tree x={346} y={118} />
-      <Tree x={334} y={248} scale={0.8} />
-      <Tree x={16} y={430} />
-      <Tree x={52} y={468} scale={0.75} />
-      <Tree x={292} y={496} scale={0.7} />
-      <Tree x={338} y={430} />
-
-      <rect x="40" y="58" width="280" height="400" rx="46" fill={FESTIVAL} />
-      <path
-        d="M200 508 C230 460 248 430 236 390 C224 350 250 330 236 292"
-        fill="none"
-        stroke={PATH}
-        strokeWidth="16"
-        strokeLinecap="round"
-      />
-      <path
-        d="M78 232 H246"
-        fill="none"
-        stroke={PATH}
-        strokeWidth="14"
-        strokeLinecap="round"
-      />
-      <path
-        d="M168 228 C190 180 176 140 180 96"
-        fill="none"
-        stroke={PATH}
-        strokeWidth="16"
-        strokeLinecap="round"
-      />
-      {label ? (
-        <>
-          <rect x="52" y="252" width="230" height="30" rx="8" fill={FESTIVAL} />
-          <text
-            x="62"
-            y="272"
-            fill={LABEL}
-            fontSize="15"
-            fontWeight="500"
-            textLength="210"
-            lengthAdjust="spacing"
-            style={{ fontFamily: FONT }}
-          >
-            {label}
-          </text>
-        </>
-      ) : null}
-    </g>
-  );
-}
-
-function Tree({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <rect x="-1.4" y="1" width="2.8" height="7" rx="1" fill={TRUNK} />
-      <circle cy="-2" r="8" fill={LEAF} />
-      <circle cx="-3.2" cy="-3" r="4.2" fill={LEAF_LIGHT} />
-    </g>
-  );
-}
-
-function StallMarker({
-  vendor,
-  x,
-  y,
-  selected,
-  onSelect,
-}: {
-  vendor: Vendor;
-  x: number;
-  y: number;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <motion.g
-      role="button"
-      tabIndex={0}
-      aria-pressed={selected}
-      aria-label={
-        vendor.sponsored
-          ? `${vendor.name}, broj ${vendor.id}, sponzor`
-          : `${vendor.name}, broj ${vendor.id}`
-      }
-      className="cursor-pointer outline-none"
-      style={{ transformBox: "fill-box", transformOrigin: "center" }}
-      animate={{ scale: selected ? 1.18 : 1 }}
-      whileTap={{ scale: selected ? 1.08 : 0.94 }}
-      transition={{ type: "spring", stiffness: 460, damping: 28 }}
-      onClick={onSelect}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onSelect();
-        }
-      }}
-    >
-      <g transform={`translate(${x} ${y})`}>
-        <ellipse cx="0" cy="16" rx="10" ry="3" fill={INK} opacity="0.12" />
-        <rect x="-22" y="-22" width="44" height="44" fill="transparent" />
-        {selected ? (
-          <rect x="-21" y="-21" width="42" height="42" rx="14" fill="none" stroke={ACCENT} strokeWidth="2.5" />
-        ) : null}
-        <rect x="-15" y="-15" width="30" height="30" rx="9" fill={ACCENT} />
-        <text
-          textAnchor="middle"
-          dominantBaseline="central"
-          fill={ON_MARKER}
-          fontSize="14"
-          fontWeight="500"
-          style={{ fontFamily: FONT }}
-        >
-          {vendor.id}
-        </text>
-        {vendor.sponsored ? (
-          <>
-            <circle cx="13" cy="-15" r="8" fill={PAPER} />
-            <FfSponsor size={12} color={LABEL} x={7} y={-21} />
-          </>
-        ) : null}
-      </g>
-    </motion.g>
-  );
-}
-
-function FacilityMarker({ facility }: { facility: Facility }) {
-  return (
-    <g transform={`translate(${facility.x} ${facility.y})`} role="img" aria-label={facility.label}>
-      <rect x="-14" y="-14" width="28" height="28" rx="8" fill={FACILITY} />
-      <FacilityIcon icon={facility.icon} />
-      {facility.icon === "wc" ? null : (
-        <text
-          y="28"
-          textAnchor="middle"
-          fill={FACILITY}
-          fontSize={facility.label.length > 8 ? 7.5 : 8.5}
-          fontWeight="500"
-          style={{ fontFamily: FONT }}
-        >
-          {facility.label}
-        </text>
-      )}
-    </g>
-  );
-}
-
-function FacilityIcon({ icon }: { icon: Facility["icon"] }) {
-  const Icon = facilityIcon[icon];
-  return <Icon size={18} color={ON_MARKER} x={-9} y={-9} />;
 }
 
 function StallList({
@@ -553,7 +755,7 @@ function StallList({
 }) {
   const empty = showFacilities ? facilityRows.length === 0 : stalls.length === 0;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 pt-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 pt-3">
       <Input
         value={query}
         onChange={(event) => onQuery(event.target.value)}
@@ -561,13 +763,13 @@ function StallList({
         aria-label="Traži štand po imenu ili broju"
         className="h-12 rounded-2xl bg-card px-4 text-base"
       />
-      <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-4">
+      <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-[calc(var(--nav-space)+4.5rem)]">
         {empty ? <li className="px-1 py-6 text-base text-muted-foreground">Nema rezultata.</li> : null}
         {showFacilities
           ? facilityRows.map((facility) => (
               <li key={facility.id} className="flex items-center gap-3 rounded-2xl bg-card p-3">
-                <span className="flex size-12 items-center justify-center rounded-xl bg-map-facility text-[#ffffff]">
-                  <FacilityListIcon icon={facility.icon} />
+                <span className="flex size-12 items-center justify-center rounded-xl bg-map-facility text-map-facility-foreground">
+                  <facility.icon size={22} aria-hidden />
                 </span>
                 <span className="text-base font-medium">{facility.label}</span>
               </li>
@@ -608,11 +810,6 @@ function StallList({
       </ul>
     </div>
   );
-}
-
-function FacilityListIcon({ icon }: { icon: Facility["icon"] }) {
-  const Icon = facilityIcon[icon];
-  return <Icon size={22} aria-hidden />;
 }
 
 function HeartButton({ saved, label, onClick }: { saved: boolean; label: string; onClick: () => void }) {

@@ -20,16 +20,10 @@
   --color-success-ink: #003d00;
   --color-blush: #fce9ff;
   --color-navy: var(--navy);
-  --color-map-paper: var(--map-paper);
-  --color-map-festival: var(--map-festival);
+  --color-map-land: var(--map-land);
   --color-map-facility: var(--map-facility);
-  --color-map-park: var(--map-park);
-  --color-map-park-deep: var(--map-park-deep);
-  --color-map-park-shade: var(--map-park-shade);
-  --color-map-path: var(--map-path);
-  --color-map-trunk: var(--map-trunk);
-  --color-map-leaf: var(--map-leaf);
-  --color-map-leaf-light: var(--map-leaf-light);
+  --color-map-facility-foreground: var(--map-facility-foreground);
+  --color-map-tile: var(--map-tile);
   --color-map-star: var(--map-star);
   --color-pay-apple: var(--pay-apple);
   --color-pay-apple-foreground: var(--pay-apple-foreground);
@@ -105,16 +99,34 @@
   /* Room the floating bottom bar needs: bar, gap and the raised Plati button. */
   --nav-space: calc(6.5rem + env(safe-area-inset-bottom));
   --shell: #e6e6e6;
-  --map-paper: #f4ece3;
-  --map-festival: #f6d8c4;
-  --map-facility: #3e4c45;
-  --map-park: #9dc47a;
-  --map-park-deep: #86b368;
-  --map-park-shade: #7eae5c;
-  --map-path: #fffaf6;
-  --map-trunk: #6b5344;
-  --map-leaf: #4e7c3c;
-  --map-leaf-light: #5e9148;
+  /* Venue map, components/venue-terrain.tsx. The night set is in .dark. */
+  --map-land: #e9ebee;
+  --map-field: #e3e8da;
+  --map-forest: #d3e0cc;
+  --map-water: #b5d0e6;
+  --map-park: #cfe3c4;
+  --map-block: #dfe2e6;
+  --map-building: #dadde2;
+  --map-casing: #d3d7dd;
+  --map-road: #ffffff;
+  --map-main-road: #f6ddbb;
+  --map-pitch: #b9d8b4;
+  --map-path: #ffffff;
+  --map-play: #e6f0df;
+  --map-tree: #9cc48d;
+  --map-tree-light: #b4d5a6;
+  --map-tree-far: #bed2b4;
+  --map-ground: #fbf3e8;
+  --map-ground-line: #e9d3b8;
+  --map-table: #e3cdb1;
+  --map-hut: #ffffff;
+  --map-facility: #1f3a5f;
+  --map-facility-foreground: #ffffff;
+  --map-tile: #1f3a5f;
+  --map-label: #3f5f35;
+  --map-label-water: #2f5d85;
+  --map-label-road: #5a5347;
+  --map-halo: rgb(255 255 255 / 0.75);
   --map-star: #fde68a;
   --pay-apple: #000000;
   --pay-apple-foreground: #ffffff;
@@ -138,7 +150,7 @@
 /*
  * Night palette: brand book Ink #0A0A0A with neutral greys. --primary stays the lighter
  * orange #F0703A because Festival Orange #C2410C has only 3.8:1 on #0A0A0A, too weak for
- * text. Buttons put dark ink on it (6:1). The venue map keeps its light "paper" colors and
+ * text. Buttons put dark ink on it (6:1). The venue map has its own navy night set, and
  * QR codes stay black on white so gates and vendors can scan them.
  */
 .dark {
@@ -168,6 +180,33 @@
   --chart-5: #a9c1e3;
   --navy: #a9c1e3;
   --shell: #000000;
+  --map-land: #1a2639;
+  --map-field: #1c2b3b;
+  --map-forest: #1a2e3a;
+  --map-water: #10335a;
+  --map-park: #1f3a42;
+  --map-block: #22314a;
+  --map-building: #24344d;
+  --map-casing: #1a2639;
+  --map-road: #3a4b66;
+  --map-main-road: #7d6b50;
+  --map-pitch: #28505a;
+  --map-path: #4a6070;
+  --map-play: #2a4a52;
+  --map-tree: #2e5553;
+  --map-tree-light: #3a6661;
+  --map-tree-far: #203845;
+  --map-ground: #2b3f5e;
+  --map-ground-line: #4c6287;
+  --map-table: #4c6287;
+  --map-hut: #16202f;
+  --map-facility: #a9c1e3;
+  --map-facility-foreground: #0a0a0a;
+  --map-tile: #24344d;
+  --map-label: #a8cdb6;
+  --map-label-water: #8fb8e6;
+  --map-label-road: #e2d3b8;
+  --map-halo: rgb(16 24 38 / 0.7);
   --pay-apple: #ffffff;
   --pay-apple-foreground: #000000;
   --sidebar: oklch(0.205 0 0);

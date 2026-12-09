@@ -38,7 +38,8 @@ export type Vendor = {
   festivalSlug: string;
   name: string;
   category: "food" | "drink" | "merch";
-  mapPos: { x: number; y: number; w: number; h: number }; // SVG coords
+  mapPos: { x: number; y: number; w: number; h: number }; // hut footprint, in VenueTerrain units
+  image?: string; // photo for the map card, a drawn hut is shown without it
   wallet: `0x${string}`;
   sponsored?: boolean;
   menu: { name: string; priceKM: number }[];
