@@ -1,5 +1,5 @@
-import { festivals, getFestival } from "@/data";
-import { formatDateRange } from "@/lib/format";
+import { festivals, getFestival, getProgram } from "@/data";
+import { formatClock, formatDateRange } from "@/lib/format";
 
 /** Rotating gate QR stays valid while now - ts is at most this many seconds. */
 export const QR_TTL_SECONDS = 30;
@@ -92,10 +92,17 @@ export function describeTicket(ticket: OwnedTicket) {
   const festival = getFestival(ticket.festivalSlug);
   if (!festival) return null;
   const type = festival.ticketTypes?.find((item) => item.id === ticket.typeId);
+  // getProgram is sorted by start, so the first item on the first festival day is the earliest.
+  const opening = getProgram(festival.slug).find((item) => item.start.startsWith(festival.dateFrom));
   return {
     festivalName: festival.name,
     typeName: type?.name ?? "Ulaznica",
     dateLabel: formatDateRange(festival.dateFrom, festival.dateTo),
+    heroImage: festival.heroImage,
+    heroFocus: festival.heroFocus ?? "50% 50%",
+    location: festival.location,
+    /** Gate opening time on the first day, or null when the program has nothing that day. */
+    startLabel: opening ? formatClock(opening.start) : null,
   };
 }
 

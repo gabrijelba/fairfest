@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { BasescanLink } from "@/components/basescan-link";
-import { Check, FfPay } from "@/components/icons";
+import { Check, FfPay, FfTicket } from "@/components/icons";
 import { LoginSheet } from "@/components/login-sheet";
 import { Pattern } from "@/components/pattern";
 import { TicketPass } from "@/components/ticket-pass";
@@ -43,10 +43,14 @@ export function TicketsScreen() {
   const upcoming = upcomingTicketFestivals();
   const [offer, setOffer] = useState<Offer | null>(null);
   const [freshId, setFreshId] = useState<number | null>(null);
+  const hasTickets = tickets.length > 0;
 
   useEffect(() => {
     if (freshId === null) return;
-    document.getElementById(`ticket-${freshId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    // inline "center": in a row of several tickets the new one slides into view.
+    document
+      .getElementById(`ticket-${freshId}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start", inline: "center" });
   }, [freshId, tickets]);
 
   function startBuy(festival: Festival, type: TicketType) {
@@ -58,79 +62,87 @@ export function TicketsScreen() {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-8 px-4 pt-6 pb-8">
-      <header>
-        <h1 className="text-3xl font-medium tracking-tight">Ulaznice</h1>
-        <p className="text-base text-muted-foreground">Kupi ulaznicu ili pokaži QR na ulazu.</p>
-      </header>
+    <div className="flex flex-1 flex-col gap-6 px-4 pt-6 pb-8">
+      <h1 className="text-3xl leading-[1.1] font-medium tracking-[-0.03em]">Ulaznice</h1>
 
-      {/* Without tickets the area under the title carries the Znak pattern, down to the bottom nav.
-          With tickets the pattern moves to the ticket headers instead (one patterned surface per screen). */}
+      {/* Owned tickets come first. Without any, the area under the title carries the Znak pattern
+          down to the bottom nav (one patterned surface per screen). */}
       <div
         className={cn(
           "relative flex flex-1 flex-col gap-8",
-          tickets.length === 0 && "-mx-4 -mb-8 overflow-hidden px-4 pb-8",
+          !hasTickets && "-mx-4 -mb-8 overflow-hidden px-4 pb-8",
         )}
       >
-      {tickets.length === 0 ? <Pattern name="znak" soft /> : null}
-      <section className="relative flex flex-col gap-3">
-        <h2 className="text-xl font-medium tracking-tight">Kupi ulaznicu</h2>
-        {upcoming.length === 0 ? (
-          <p className="rounded-2xl bg-muted px-4 py-5 text-base text-muted-foreground">
-            Nema ulaznica za nadolazeće festivale.
-          </p>
+        {!hasTickets ? <Pattern name="znak" soft /> : null}
+
+        {hasTickets ? (
+          <TicketRow tickets={tickets} freshId={freshId} />
         ) : (
-          upcoming.map((festival) => (
-            <div key={festival.slug} className="overflow-hidden rounded-3xl bg-card ring-1 ring-foreground/10">
-              <div
-                aria-hidden
-                className="h-28 bg-cover bg-center"
-                style={{ backgroundImage: `url(${festival.heroImage})` }}
-              />
-              <div className="flex flex-col gap-3 p-4">
-                <div>
-                  <h3 className="text-lg font-medium tracking-tight">{festival.name}</h3>
-                  <p className="text-sm text-muted-foreground">
+          <section className="relative flex items-start gap-4 rounded-3xl bg-card p-5 ring-1 ring-foreground/10">
+            <FfTicket size={28} className="mt-0.5 shrink-0" aria-hidden />
+            <div className="min-w-0">
+              <h2 className="text-xl leading-[1.1] font-medium tracking-[-0.03em]">Još nemaš ulaznica</h2>
+              <p className="mt-1 text-base text-muted-foreground">Kad kupiš ulaznicu, čekat će te ovdje.</p>
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="kupi-naslov" className="relative flex flex-col gap-3">
+          <h2 id="kupi-naslov" className="text-xl leading-[1.1] font-medium tracking-[-0.03em]">
+            Kupi ulaznicu
+          </h2>
+          {upcoming.length === 0 ? (
+            <p className="rounded-2xl bg-muted px-4 py-5 text-base text-muted-foreground">
+              Nema ulaznica za nadolazeće festivale.
+            </p>
+          ) : (
+            upcoming.map((festival) => (
+              <article
+                key={festival.slug}
+                id={`kupi-${festival.slug}`}
+                className="scroll-mt-6 overflow-hidden rounded-3xl bg-card ring-1 ring-foreground/10"
+              >
+                <div
+                  aria-hidden
+                  className="h-28 bg-cover"
+                  style={{
+                    backgroundImage: `url(${festival.heroImage})`,
+                    backgroundPosition: festival.heroFocus ?? "50% 50%",
+                  }}
+                />
+                <div className="px-4 pt-3 pb-1">
+                  <h3 className="text-lg leading-[1.1] font-medium tracking-[-0.03em]">{festival.name}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {formatDateRange(festival.dateFrom, festival.dateTo)} · {festival.location}
                   </p>
+                  <ul className="mt-2 divide-y divide-border">
+                    {festival.ticketTypes?.map((type) => {
+                      const price = formatKM(type.priceKM);
+                      return (
+                        <li key={type.id} className="flex items-center justify-between gap-3 py-3">
+                          <span className="min-w-0 flex-1 text-base font-medium">{type.name}</span>
+                          <button
+                            type="button"
+                            disabled={!wallet.booted}
+                            aria-label={
+                              wallet.address
+                                ? `Kupi ulaznicu ${type.name}, ${price}`
+                                : `Prijavi se za kupnju: ${type.name}, ${price}`
+                            }
+                            onClick={() => startBuy(festival, type)}
+                            className="flex h-12 min-w-[7.5rem] shrink-0 touch-manipulation items-center justify-center rounded-xl bg-primary px-4 text-base font-medium whitespace-nowrap text-primary-foreground tabular-nums focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+                          >
+                            {wallet.booted ? (wallet.address ? price : "Prijavi se") : "…"}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
-                {festival.ticketTypes?.map((type) => (
-                  <button
-                    key={type.id}
-                    type="button"
-                    disabled={!wallet.booted}
-                    onClick={() => startBuy(festival, type)}
-                    className="flex touch-manipulation flex-col gap-3 rounded-2xl bg-muted p-4 text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
-                  >
-                    <span className="flex items-start justify-between gap-3">
-                      <span className="min-w-0 flex-1 text-lg font-medium">{type.name}</span>
-                      <span className="shrink-0 text-lg font-medium whitespace-nowrap tabular-nums">
-                        {formatKM(type.priceKM)}
-                      </span>
-                    </span>
-                    <span className="flex h-12 items-center justify-center rounded-xl bg-primary text-base font-medium text-primary-foreground">
-                      {wallet.booted ? (wallet.address ? "Kupi" : "Prijavi se") : "…"}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))
-        )}
-      </section>
-
-      <section className="relative flex flex-col gap-3">
-        <h2 className="text-xl font-medium tracking-tight">Moje ulaznice</h2>
-        {tickets.length === 0 ? (
-          <p className="rounded-2xl bg-muted px-4 py-5 text-base text-muted-foreground">
-            Još nemaš ulaznica. Kupi jednu iznad.
-          </p>
-        ) : (
-          tickets.map((ticket) => (
-            <TicketPass key={ticket.tokenId} ticket={ticket} fresh={ticket.tokenId === freshId} />
-          ))
-        )}
-      </section>
+              </article>
+            ))
+          )}
+        </section>
       </div>
 
       <LoginSheet />
@@ -143,6 +155,55 @@ export function TicketsScreen() {
         />
       ) : null}
     </div>
+  );
+}
+
+/** One ticket full width, several in a snapping row with the next one peeking in. Dots are decoration. */
+function TicketRow({ tickets, freshId }: { tickets: OwnedTicket[]; freshId: number | null }) {
+  const [active, setActive] = useState(0);
+  const several = tickets.length > 1;
+
+  function onScroll(event: React.UIEvent<HTMLUListElement>) {
+    const list = event.currentTarget;
+    const first = list.firstElementChild as HTMLElement | null;
+    if (!first) return;
+    const step = first.offsetWidth + 12;
+    setActive(Math.min(tickets.length - 1, Math.max(0, Math.round(list.scrollLeft / step))));
+  }
+
+  return (
+    <section aria-label="Moje ulaznice" className="relative">
+      <ul
+        onScroll={onScroll}
+        className={cn(
+          "-mx-4 -my-1 flex gap-3 px-4 py-1",
+          several &&
+            "snap-x snap-mandatory scroll-px-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        )}
+      >
+        {tickets.map((ticket) => (
+          <li
+            key={ticket.tokenId}
+            className={cn("shrink-0", several ? "w-[calc(100%-24px)] snap-start" : "w-full")}
+          >
+            <TicketPass ticket={ticket} fresh={ticket.tokenId === freshId} />
+          </li>
+        ))}
+      </ul>
+      {several ? (
+        <div aria-hidden className="mt-3 flex justify-center gap-1.5">
+          {tickets.map((ticket, index) => (
+            <span
+              key={ticket.tokenId}
+              className={cn(
+                "h-1.5 rounded-full bg-foreground transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                index === active ? "w-5" : "w-1.5 opacity-30",
+              )}
+            />
+          ))}
+        </div>
+      ) : null}
+    </section>
   );
 }
 
