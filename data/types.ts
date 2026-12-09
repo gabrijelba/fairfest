@@ -22,6 +22,12 @@ export type Festival = {
   dateTo: string;
   location: string;
   heroImage: string;
+  /** Short label for the kind of festival, shown as a chip on the festival page. */
+  kind: string;
+  /** One or two sentences under the festival name. */
+  description: string;
+  /** CSS background-position for the hero photo. Default "50% 50%". */
+  heroFocus?: string;
   modules: Module[];
   sponsor?: { name: string; logo: string; offer?: string };
   ticketTypes?: { id: number; name: string; priceKM: number; maxResaleKM: number }[];

@@ -321,7 +321,7 @@ export function VendorPos({
                   level="M"
                   marginSize={2}
                   bgColor="#ffffff"
-                  fgColor="#1c1410"
+                  fgColor="#0a0a0a"
                   title="QR kod za plaćanje"
                   className="h-auto w-full max-w-[280px]"
                 />

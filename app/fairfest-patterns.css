@@ -3,7 +3,7 @@
    No image requests, works offline. Import once, after Tailwind, in app/layout.tsx. */
 
 :root {
-  --ff-pattern-color: #f4eeeb;   /* 5% Night Navy #1F3A5F over our page #FFF7F2 (spec used Paper #F2F2F2) */
+  --ff-pattern-color: #e7e9eb;   /* 5% Night Navy over Paper #F2F2F2 */
   --ff-mask-znak: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112' fill='%23000'%3E%3Crect x='0' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='0' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Cpath transform='translate(71.194 18.000) scale(0.21992)' d='M27.37,54.04h-9.47V18.03h63.1V0H0v69.04h17.89s9.47,0,9.47,0c7.02,0,12.73,5.71,12.73,12.73s-5.71,12.73-12.73,12.73h-9.47s-17.89,0-17.89,0v51.01h17.89v-36h9.47c12.15,0,22.49-7.85,26.23-18.75h27.44v-17.97h-27.44c-3.74-10.89-14.08-18.75-26.23-18.75ZM90.04,0v18.03h63.1v36.01h-9.47c-12.15,0-22.49,7.85-26.23,18.75h-27.44v17.97h27.44c3.74,10.89,14.08,18.75,26.23,18.75h9.47v36h17.89v-51.01h-17.89s-9.47,0-9.47,0c-7.02,0-12.73-5.71-12.73-12.73s5.71-12.73,12.73-12.73h9.47s17.89,0,17.89,0V0h0s-80.99,0-80.99,0Z'/%3E%3Cpath transform='translate(15.194 74.000) scale(0.21992)' d='M27.37,54.04h-9.47V18.03h63.1V0H0v69.04h17.89s9.47,0,9.47,0c7.02,0,12.73,5.71,12.73,12.73s-5.71,12.73-12.73,12.73h-9.47s-17.89,0-17.89,0v51.01h17.89v-36h9.47c12.15,0,22.49-7.85,26.23-18.75h27.44v-17.97h-27.44c-3.74-10.89-14.08-18.75-26.23-18.75ZM90.04,0v18.03h63.1v36.01h-9.47c-12.15,0-22.49,7.85-26.23,18.75h-27.44v17.97h27.44c3.74,10.89,14.08,18.75,26.23,18.75h9.47v36h17.89v-51.01h-17.89s-9.47,0-9.47,0c-7.02,0-12.73-5.71-12.73-12.73s5.71-12.73,12.73-12.73h9.47s17.89,0,17.89,0V0h0s-80.99,0-80.99,0Z'/%3E%3C/svg%3E");
   --ff-mask-kovanica: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112' fill='%23000'%3E%3Crect x='0' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='0' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Cpath d='M88.0 18.0A16 16 0 0 0 88.0 50.0V46.0A12 12 0 0 1 88.0 22.0Z'/%3E%3Cpath d='M92.0 18.0A16 16 0 0 1 92.0 50.0V46.0A12 12 0 0 0 92.0 22.0Z'/%3E%3Cpath d='M32.0 74.0A16 16 0 0 0 32.0 106.0V102.0A12 12 0 0 1 32.0 78.0Z'/%3E%3Cpath d='M36.0 74.0A16 16 0 0 1 36.0 106.0V102.0A12 12 0 0 0 36.0 78.0Z'/%3E%3C/svg%3E");
   --ff-mask-ulaznice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112' fill='%23000'%3E%3Crect x='0' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='0' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Cpath fill-rule='evenodd' d='M69 20H111V28A6 6 0 0 0 111 40V48H69V40A6 6 0 0 0 69 28ZM73 24V24.835A10 10 0 0 1 73 43.165V44H107V43.165A10 10 0 0 1 107 24.835V24Z'/%3E%3Crect x='92.0' y='27.5' width='3' height='3'/%3E%3Crect x='92.0' y='32.5' width='3' height='3'/%3E%3Crect x='92.0' y='37.5' width='3' height='3'/%3E%3Cpath fill-rule='evenodd' d='M13 76H55V84A6 6 0 0 0 55 96V104H13V96A6 6 0 0 0 13 84ZM17 80V80.835A10 10 0 0 1 17 99.165V100H51V99.165A10 10 0 0 1 51 80.835V80Z'/%3E%3Crect x='36.0' y='83.5' width='3' height='3'/%3E%3Crect x='36.0' y='88.5' width='3' height='3'/%3E%3Crect x='36.0' y='93.5' width='3' height='3'/%3E%3C/svg%3E");
@@ -17,7 +17,7 @@
 /* next-themes / shadcn class strategy, plus data-theme */
 .dark,
 [data-theme="dark"] {
-  --ff-pattern-color: #1a212c;   /* 38% Night Navy #1F3A5F over our dark page #17110D (spec used Ink #0A0A0A) */
+  --ff-pattern-color: #121c2a;   /* 38% Night Navy over Ink #0A0A0A */
 }
 
 /* Coloured surfaces look the same in both themes. Put on the same element as .ff-pattern. */
@@ -30,7 +30,7 @@
 /* Bottom sheets are lighter than the page, so they get their own tint (same 5% / 38% Night Navy rule). */
 .ff-pattern.ff-on-sheet { --ff-pattern-color: #f4f5f7; }  /* 5% over white */
 .dark .ff-pattern.ff-on-sheet,
-[data-theme="dark"] .ff-pattern.ff-on-sheet { --ff-pattern-color: #212631; }  /* 38% over #221A15 */
+[data-theme="dark"] .ff-pattern.ff-on-sheet { --ff-pattern-color: #1a2432; }  /* 38% over #171717 */
 
 /* The pattern layer. An empty, aria-hidden element inside a positioned parent. */
 .ff-pattern {

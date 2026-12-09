@@ -557,7 +557,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
           <button
             type="button"
             onClick={finish}
-            className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-[#1F3A5F] text-lg font-medium text-[#fff7f2] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1F3A5F]"
+            className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-[#1F3A5F] text-lg font-medium text-[#ffffff] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1F3A5F]"
           >
             U redu
           </button>

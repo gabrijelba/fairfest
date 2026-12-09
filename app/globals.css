@@ -75,34 +75,34 @@
 }
 
 :root {
-  /* Sunlight palette. Change colors here; the manifest reads --primary and --background. */
-  --background: #fff7f2;
-  --foreground: #1c1410;
+  /* Brand book palette: Paper #F2F2F2, Ink #0A0A0A, Festival Orange. The manifest reads --primary and --background. */
+  --background: #f2f2f2;
+  --foreground: #0a0a0a;
   --card: #ffffff;
-  --card-foreground: #1c1410;
+  --card-foreground: #0a0a0a;
   --popover: #ffffff;
-  --popover-foreground: #1c1410;
+  --popover-foreground: #0a0a0a;
   --primary: #c2410c;
-  --primary-foreground: #fff7f2;
-  --secondary: #f6ebe3;
-  --secondary-foreground: #1c1410;
-  --muted: #f3ebe4;
-  --muted-foreground: #5c4a3e;
-  --accent: #f6ebe3;
-  --accent-foreground: #1c1410;
+  --primary-foreground: #ffffff;
+  --secondary: #e6e6e6;
+  --secondary-foreground: #0a0a0a;
+  --muted: #e6e6e6;
+  --muted-foreground: #595959;
+  --accent: #e6e6e6;
+  --accent-foreground: #0a0a0a;
   --destructive: #b42318;
-  --border: #eadfd4;
-  --input: #eadfd4;
+  --border: #dedede;
+  --input: #dedede;
   --ring: #c2410c;
   --chart-1: #c2410c;
   --chart-2: #9a3412;
-  --chart-3: #5c4a3e;
+  --chart-3: #595959;
   --chart-4: #3f6212;
   --chart-5: #1e3a5f;
   /* Offline / queued state. */
   --navy: #1f3a5f;
   --radius: 1rem;
-  --shell: #efe4d8;
+  --shell: #e6e6e6;
   --map-paper: #f4ece3;
   --map-festival: #f6d8c4;
   --map-facility: #3e4c45;
@@ -134,37 +134,38 @@
 }
 
 /*
- * Night palette: warm browns with a brighter orange so it still reads as text.
- * Buttons put dark ink on the orange (6:1). The venue map keeps its light "paper"
- * colors and QR codes stay black on white so gates and vendors can scan them.
+ * Night palette: brand book Ink #0A0A0A with neutral greys. --primary stays the lighter
+ * orange #F0703A because Festival Orange #C2410C has only 3.8:1 on #0A0A0A, too weak for
+ * text. Buttons put dark ink on it (6:1). The venue map keeps its light "paper" colors and
+ * QR codes stay black on white so gates and vendors can scan them.
  */
 .dark {
   color-scheme: dark;
-  --background: #17110d;
-  --foreground: #f6ede6;
-  --card: #221a15;
-  --card-foreground: #f6ede6;
-  --popover: #221a15;
-  --popover-foreground: #f6ede6;
+  --background: #0a0a0a;
+  --foreground: #f2f2f2;
+  --card: #171717;
+  --card-foreground: #f2f2f2;
+  --popover: #171717;
+  --popover-foreground: #f2f2f2;
   --primary: #f0703a;
-  --primary-foreground: #1c1410;
-  --secondary: #2e241d;
-  --secondary-foreground: #f6ede6;
-  --muted: #2e241d;
-  --muted-foreground: #b8a698;
-  --accent: #2e241d;
-  --accent-foreground: #f6ede6;
+  --primary-foreground: #0a0a0a;
+  --secondary: #262626;
+  --secondary-foreground: #f2f2f2;
+  --muted: #262626;
+  --muted-foreground: #a6a6a6;
+  --accent: #262626;
+  --accent-foreground: #f2f2f2;
   --destructive: #ff7b6b;
-  --border: #3a2e26;
-  --input: #4a3b31;
+  --border: #2e2e2e;
+  --input: #404040;
   --ring: #f0703a;
   --chart-1: #f0703a;
   --chart-2: #fb923c;
-  --chart-3: #b8a698;
+  --chart-3: #a6a6a6;
   --chart-4: #84cc16;
   --chart-5: #a9c1e3;
   --navy: #a9c1e3;
-  --shell: #0d0907;
+  --shell: #000000;
   --pay-apple: #ffffff;
   --pay-apple-foreground: #000000;
   --sidebar: oklch(0.205 0 0);

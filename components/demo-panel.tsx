@@ -35,7 +35,7 @@ export function DemoBanner() {
   const offline = useSyncExternalStore(subscribeDemo, readOffline, serverOffline);
   if (!offline) return null;
   return (
-    <p className="flex items-center gap-2 bg-[#1F3A5F] px-4 py-2 text-sm font-normal text-[#fff7f2]">
+    <p className="flex items-center gap-2 bg-[#1F3A5F] px-4 py-2 text-sm font-normal text-[#ffffff]">
       <FfOffline size={18} className="shrink-0" aria-hidden />
       Nema mreže · plaćanja se spremaju na mobitel
     </p>
@@ -61,7 +61,7 @@ export function QueueRow({ item }: { item: QueueEntry }) {
           <p className="mt-1 text-sm">Sinkronizirano ✓</p>
         ) : (
           <p className="mt-1">
-            <span className="inline-flex rounded-full bg-[#1F3A5F] px-2 py-0.5 text-xs font-medium text-[#fff7f2]">
+            <span className="inline-flex rounded-full bg-[#1F3A5F] px-2 py-0.5 text-xs font-medium text-[#ffffff]">
               Na čekanju
             </span>
           </p>

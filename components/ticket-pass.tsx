@@ -76,14 +76,14 @@ export function TicketPass({ ticket, fresh = false }: { ticket: OwnedTicket; fre
       )}
     >
       {/* Navy header with the Ulaznice pattern. Same navy in both themes, so the text is fixed light. */}
-      <div className="relative overflow-hidden bg-[#1F3A5F] px-5 py-4 text-[#fff7f2]">
+      <div className="relative overflow-hidden bg-[#1F3A5F] px-5 py-4 text-[#ffffff]">
         <Pattern name="ulaznice" on="navy" />
         <LiveShimmer />
         <img src="/brand/symbol-blush.svg" alt="" className="absolute top-4 right-4 z-10 h-[28px] w-auto" />
         <div className="relative pr-10">
           <p className="text-sm font-medium">Ulaznica #{ticket.tokenId}</p>
           <h3 className="mt-1 text-xl font-medium tracking-tight">{details?.festivalName ?? "Festival"}</h3>
-          <p className="mt-1 text-sm text-[#fff7f2]/85">{details?.dateLabel ?? "Datum festivala"}</p>
+          <p className="mt-1 text-sm text-[#ffffff]/85">{details?.dateLabel ?? "Datum festivala"}</p>
         </div>
       </div>
       <div className="flex flex-col items-center gap-3 px-4 py-5">
@@ -120,7 +120,7 @@ export function TicketPass({ ticket, fresh = false }: { ticket: OwnedTicket; fre
               level="M"
               marginSize={4}
               bgColor="#ffffff"
-              fgColor="#1c1410"
+              fgColor="#0a0a0a"
               title="Ulaznica"
             />
           </div>
