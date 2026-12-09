@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { MotionConfig, motion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
+import { BasescanLink } from "@/components/basescan-link";
 import { basescanTxUrl } from "@/lib/contracts";
 import { QR_TTL_SECONDS, describeTicket, ticketQrValue, type OwnedTicket } from "@/lib/tickets";
 import { cn } from "@/lib/utils";
@@ -126,14 +127,9 @@ export function TicketPass({ ticket, fresh = false }: { ticket: OwnedTicket; fre
         </p>
         <p className="text-center text-sm text-muted-foreground">QR se mijenja svakih 30 s</p>
         {ticket.hash ? (
-          <a
-            href={basescanTxUrl(ticket.hash)}
-            target="_blank"
-            rel="noreferrer"
-            className="text-base font-semibold text-primary underline-offset-4 hover:underline"
-          >
+          <BasescanLink href={basescanTxUrl(ticket.hash)} className="text-base text-primary">
             Izdano na Basescanu
-          </a>
+          </BasescanLink>
         ) : null}
       </div>
     </article>

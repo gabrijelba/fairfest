@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { AppleMark, Check, GoogleMark } from "@/components/icons";
+import { BasescanLink } from "@/components/basescan-link";
+import { AppleMark, Check, FfTopUp, GoogleMark } from "@/components/icons";
 import { useWallet } from "@/components/wallet-provider";
 import { basescanTxUrl, formatKM, toCents } from "@/lib/contracts";
 import { txErrorMessage } from "@/lib/errors";
@@ -55,35 +56,33 @@ export function TopUpSheet({ open, onOpenChange }: { open: boolean; onOpenChange
 
   if (phase === "success") {
     return (
-      <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-5 bg-background px-6 text-center">
+      <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-5 bg-success-screen px-6 text-center text-success-ink">
         <motion.div
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 420, damping: 22 }}
-          className="flex size-24 items-center justify-center rounded-full bg-primary text-primary-foreground"
+          className="flex size-24 items-center justify-center rounded-full bg-success-ink text-success-screen"
         >
           <Check className="size-12" strokeWidth={3} aria-hidden />
         </motion.div>
         <div>
-          <p className="text-2xl font-semibold tracking-tight">Nadoplata uspjela</p>
-          <p className="mt-2 text-4xl font-semibold tabular-nums">{formatKM(toCents(amount))}</p>
+          <p className="flex items-center justify-center gap-2 text-2xl font-medium tracking-tight">
+            <FfTopUp size={28} aria-hidden />
+            Nadoplata uspjela
+          </p>
+          <p className="mt-2 text-4xl font-medium tabular-nums">{formatKM(toCents(amount))}</p>
         </div>
         {hash ? (
-          <a
-            href={basescanTxUrl(hash)}
-            target="_blank"
-            rel="noreferrer"
-            className="text-base font-semibold text-primary underline-offset-4 hover:underline"
-          >
+          <BasescanLink href={basescanTxUrl(hash)} className="text-base">
             Pogledaj na Basescanu
-          </a>
+          </BasescanLink>
         ) : (
-          <p className="text-base text-muted-foreground">Demo saldo je spremljen na ovom telefonu.</p>
+          <p className="text-base">Demo saldo je spremljen na ovom telefonu.</p>
         )}
         <button
           type="button"
           onClick={close}
-          className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-success-ink text-lg font-medium text-success-screen focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-success-ink"
         >
           Gotovo
         </button>
@@ -109,7 +108,10 @@ export function TopUpSheet({ open, onOpenChange }: { open: boolean; onOpenChange
           <>
             <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-border" />
             <SheetHeader className="px-5 pt-4">
-              <SheetTitle className="text-2xl font-semibold tracking-tight">Nadoplata</SheetTitle>
+              <SheetTitle className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+                <FfTopUp size={24} aria-hidden />
+                Nadoplata
+              </SheetTitle>
               <SheetDescription className="text-base">Odaberi iznos, pa plati.</SheetDescription>
             </SheetHeader>
             <div className="grid grid-cols-3 gap-2 px-5">

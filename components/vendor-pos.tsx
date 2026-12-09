@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { createPublicClient, http, keccak256, parseAbiItem, toBytes } from "viem";
-import { Check, Minus } from "@/components/icons";
+import { BasescanLink } from "@/components/basescan-link";
+import { Check, FfSplit, Minus } from "@/components/icons";
 import { addresses, basescanTxUrl, chain, formatKM, toCents } from "@/lib/contracts";
 import { cn } from "@/lib/utils";
 
@@ -389,34 +390,32 @@ export function VendorPos({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-[#0f7a3a] px-6 pb-[env(safe-area-inset-bottom)] text-center text-white"
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-success-screen px-6 pb-[env(safe-area-inset-bottom)] text-center text-success-ink"
           >
             <motion.div
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 420, damping: 22 }}
-              className="flex size-24 items-center justify-center rounded-full bg-white text-[#0f7a3a]"
+              className="flex size-24 items-center justify-center rounded-full bg-success-ink text-success-screen"
             >
               <Check className="size-12" strokeWidth={3} aria-hidden />
             </motion.div>
-            <h2 className="text-5xl font-semibold tracking-tight sm:text-7xl">Plaćeno ✓</h2>
-            <p className="text-2xl font-semibold sm:text-3xl">
-              Vama {formatKM(paid.vendorPart)} · Organizator {formatKM(paid.organizerPart)}
+            <h2 className="text-5xl font-medium tracking-tight sm:text-7xl">Plaćeno ✓</h2>
+            <p className="flex flex-wrap items-center justify-center gap-2 text-balance text-2xl font-medium sm:text-3xl">
+              <FfSplit size={28} className="shrink-0" aria-hidden />
+              <span>
+                Vama {formatKM(paid.vendorPart)} · Organizator {formatKM(paid.organizerPart)}
+              </span>
             </p>
             {paid.hash ? (
-              <a
-                href={basescanTxUrl(paid.hash)}
-                target="_blank"
-                rel="noreferrer"
-                className="text-lg font-semibold underline underline-offset-4"
-              >
+              <BasescanLink href={basescanTxUrl(paid.hash)} className="text-lg">
                 Pogledaj na Basescanu
-              </a>
+              </BasescanLink>
             ) : null}
             <button
               type="button"
               onClick={newOrder}
-              className="mt-2 inline-flex min-h-16 min-w-64 touch-manipulation items-center justify-center rounded-2xl bg-white px-8 text-xl font-semibold text-[#0f7a3a] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white"
+              className="mt-2 inline-flex min-h-16 min-w-64 touch-manipulation items-center justify-center rounded-2xl bg-success-ink px-8 text-xl font-medium text-success-screen focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-success-ink"
             >
               Nova narudžba
             </button>

@@ -5,7 +5,26 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
-import { Heart, Info, List, Map as MapIcon, Minus, Music, Navigation, Plus } from "@/components/icons";
+import {
+  FfCocktail,
+  FfDrink,
+  FfEntranceExit,
+  FfFirstAid,
+  FfFood,
+  FfInfoPoint,
+  FfParking,
+  FfPay,
+  FfSponsor,
+  FfStage,
+  FfWc,
+  Heart,
+  List,
+  Map as MapIcon,
+  Minus,
+  Navigation,
+  Plus,
+  type AppIcon,
+} from "@/components/icons";
 import type { Vendor } from "@/data/types";
 import { formatKM } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -31,7 +50,6 @@ const PATH = "var(--map-path)";
 const LABEL = "var(--chart-2)";
 const ON_MARKER = "var(--primary-foreground)";
 const INK = "var(--foreground)";
-const STAR = "var(--map-star)";
 const TRUNK = "var(--map-trunk)";
 const LEAF = "var(--map-leaf)";
 const LEAF_LIGHT = "var(--map-leaf-light)";
@@ -43,7 +61,25 @@ const KIDS_STALLS = new Set([1, 2]);
 const categoryLabel = {
   food: "Hrana",
   drink: "Piće",
+  cocktail: "Koktel",
   merch: "Suveniri",
+} as const;
+
+type StallKind = keyof typeof categoryLabel;
+
+const categoryIcon: Partial<Record<StallKind, AppIcon>> = {
+  food: FfFood,
+  drink: FfDrink,
+  cocktail: FfCocktail,
+};
+
+const facilityIcon = {
+  music: FfStage,
+  door: FfEntranceExit,
+  wc: FfWc,
+  aid: FfFirstAid,
+  parking: FfParking,
+  info: FfInfoPoint,
 } as const;
 
 const filters = [
@@ -86,6 +122,20 @@ function fold(value: string) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+}
+
+function stallKind(vendor: Vendor): StallKind {
+  if (vendor.category === "merch") return "merch";
+  if (vendor.category !== "drink") return "food";
+  const name = fold(vendor.name);
+  if (name.includes("cocktail") || name.includes("koktel")) return "cocktail";
+  return "drink";
+}
+
+function CategoryGlyph({ kind, size }: { kind: StallKind; size: number }) {
+  const Icon = categoryIcon[kind];
+  if (!Icon) return null;
+  return <Icon size={size} aria-hidden />;
 }
 
 function stallMatches(vendor: Vendor, filter: MapFilter) {
@@ -186,10 +236,12 @@ export function VenueMap({
               aria-pressed={selected}
               onClick={() => setFilter(item.id)}
               className={cn(
-                "h-10 rounded-full px-2.5 text-sm font-semibold touch-manipulation focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
+                "flex h-10 items-center gap-1 rounded-full px-2.5 text-sm font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
                 selected ? "bg-primary text-primary-foreground" : "bg-card text-foreground",
               )}
             >
+              {item.id === "food" ? <FfFood size={16} aria-hidden /> : null}
+              {item.id === "drink" ? <FfDrink size={16} aria-hidden /> : null}
               {item.label}
             </button>
           );
@@ -367,7 +419,7 @@ function Plan({ slug }: { slug: string }) {
             y="272"
             fill={LABEL}
             fontSize="15"
-            fontWeight="700"
+            fontWeight="500"
             textLength="210"
             lengthAdjust="spacing"
             style={{ fontFamily: FONT }}
@@ -438,22 +490,15 @@ function StallMarker({
           dominantBaseline="central"
           fill={ON_MARKER}
           fontSize="14"
-          fontWeight="700"
+          fontWeight="500"
           style={{ fontFamily: FONT }}
         >
           {vendor.id}
         </text>
         {vendor.sponsored ? (
           <>
-            <circle cx="13" cy="-15" r="6.4" fill={PAPER} />
-            <path
-              transform="translate(13 -15)"
-              d="M0 -5.2 L1.45 -1.7 L5.2 -1.45 L2.2 1.15 L3.2 4.9 L0 2.9 L-3.2 4.9 L-2.2 1.15 L-5.2 -1.45 L-1.45 -1.7 Z"
-              fill={STAR}
-              stroke={LABEL}
-              strokeWidth="0.6"
-              strokeLinejoin="round"
-            />
+            <circle cx="13" cy="-15" r="8" fill={PAPER} />
+            <FfSponsor size={12} color={LABEL} x={7} y={-21} />
           </>
         ) : null}
       </g>
@@ -472,7 +517,7 @@ function FacilityMarker({ facility }: { facility: Facility }) {
           textAnchor="middle"
           fill={FACILITY}
           fontSize={facility.label.length > 8 ? 7.5 : 8.5}
-          fontWeight="700"
+          fontWeight="500"
           style={{ fontFamily: FONT }}
         >
           {facility.label}
@@ -483,45 +528,8 @@ function FacilityMarker({ facility }: { facility: Facility }) {
 }
 
 function FacilityIcon({ icon }: { icon: Facility["icon"] }) {
-  if (icon === "music") {
-    return (
-      <g fill="none" stroke={ON_MARKER} strokeWidth="1.5" strokeLinecap="round">
-        <path d="M-1 5 V-4.2 L5.5 -5.6 V3.6" />
-        <circle cx="-3" cy="5" r="2" fill={ON_MARKER} stroke="none" />
-        <circle cx="3.5" cy="3.6" r="2" fill={ON_MARKER} stroke="none" />
-      </g>
-    );
-  }
-  if (icon === "door") {
-    return (
-      <path
-        d="M-5 0 H3.2 M0.6 -3.2 L4.6 0 L0.6 3.2"
-        fill="none"
-        stroke={ON_MARKER}
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    );
-  }
-  if (icon === "aid") {
-    return (
-      <path d="M0 -5.2 V5.2 M-5.2 0 H5.2" stroke={ON_MARKER} strokeWidth="2" strokeLinecap="round" />
-    );
-  }
-  const glyph = icon === "wc" ? "WC" : icon === "info" ? "i" : "P";
-  return (
-    <text
-      textAnchor="middle"
-      dominantBaseline="central"
-      fill={ON_MARKER}
-      fontSize={icon === "wc" ? 9 : 13}
-      fontWeight="700"
-      style={{ fontFamily: FONT }}
-    >
-      {glyph}
-    </text>
-  );
+  const Icon = facilityIcon[icon];
+  return <Icon size={18} color={ON_MARKER} x={-9} y={-9} />;
 }
 
 function StallList({
@@ -558,7 +566,7 @@ function StallList({
         {showFacilities
           ? facilityRows.map((facility) => (
               <li key={facility.id} className="flex items-center gap-3 rounded-2xl bg-card p-3">
-                <span className="flex size-12 items-center justify-center rounded-xl bg-map-facility text-sm font-bold text-primary-foreground">
+                <span className="flex size-12 items-center justify-center rounded-xl bg-map-facility text-primary-foreground">
                   <FacilityListIcon icon={facility.icon} />
                 </span>
                 <span className="text-base font-semibold">{facility.label}</span>
@@ -573,16 +581,19 @@ function StallList({
                     onClick={() => onSelect(vendor.id)}
                     className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 text-left touch-manipulation focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
                   >
-                    <span className="relative flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground">
-                      {vendor.id}
+                    <span className="relative flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-medium text-primary-foreground">
+                      <CategoryGlyph kind={stallKind(vendor)} size={22} />
+                      <span className="absolute -bottom-1 -left-1 flex size-5 items-center justify-center rounded-full bg-foreground text-[11px] text-background">
+                        {vendor.id}
+                      </span>
                       {vendor.sponsored ? (
-                        <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-map-star text-[10px] text-chart-2">
-                          ★
+                        <span className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-map-star text-chart-2">
+                          <FfSponsor size={12} aria-hidden />
                         </span>
                       ) : null}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm text-muted-foreground">{categoryLabel[vendor.category]}</span>
+                      <span className="block text-sm text-muted-foreground">{categoryLabel[stallKind(vendor)]}</span>
                       <span className="block truncate text-base font-semibold">{vendor.name}</span>
                     </span>
                   </button>
@@ -600,11 +611,8 @@ function StallList({
 }
 
 function FacilityListIcon({ icon }: { icon: Facility["icon"] }) {
-  if (icon === "music") return <Music className="size-5" aria-hidden />;
-  if (icon === "info") return <Info className="size-5" aria-hidden />;
-  if (icon === "aid") return <Plus className="size-5" aria-hidden />;
-  if (icon === "door") return <span aria-hidden>↪</span>;
-  return <span aria-hidden>{icon === "wc" ? "WC" : "P"}</span>;
+  const Icon = facilityIcon[icon];
+  return <Icon size={22} aria-hidden />;
 }
 
 function HeartButton({ saved, label, onClick }: { saved: boolean; label: string; onClick: () => void }) {
@@ -647,19 +655,23 @@ function StallSheet({
             <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-border" />
             <SheetHeader className="px-5 pt-2">
               <div className="flex items-start gap-3">
-                <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground">
-                  {stall.id}
+                <span className="relative flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                  <CategoryGlyph kind={stallKind(stall)} size={28} />
+                  <span className="absolute -bottom-1 -left-1 flex size-6 items-center justify-center rounded-full bg-foreground text-xs text-background">
+                    {stall.id}
+                  </span>
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <SheetTitle className="text-2xl font-semibold tracking-tight">{stall.name}</SheetTitle>
                     {stall.sponsored ? (
-                      <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
+                        <FfSponsor size={14} aria-hidden />
                         Sponzor
                       </span>
                     ) : null}
                   </div>
-                  <SheetDescription className="text-base">{categoryLabel[stall.category]}</SheetDescription>
+                  <SheetDescription className="text-base">{categoryLabel[stallKind(stall)]}</SheetDescription>
                 </div>
                 <HeartButton
                   saved={favorite}
@@ -682,8 +694,9 @@ function StallSheet({
             <div className="flex flex-col gap-2 px-5 pt-3">
               <Link
                 href={`/wallet?vendor=${stall.id}`}
-                className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
+                <FfPay size={22} aria-hidden />
                 Plati ovdje
               </Link>
               <a

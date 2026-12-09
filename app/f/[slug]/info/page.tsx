@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFestival } from "@/data";
 import { FestivalSection } from "@/components/festival-section";
+import { MladifestInfo } from "@/components/mladifest-info";
 import { formatDateRange } from "@/lib/format";
-import { dressCode } from "@/data/info";
 
 export async function generateMetadata({
   params,
@@ -22,15 +22,16 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
 
   return (
     <FestivalSection slug={festival.slug} name={festival.name} title="Info">
-      <p className="text-base">
-        {formatDateRange(festival.dateFrom, festival.dateTo)} · {festival.location}
-      </p>
       {festival.slug === "mladifest" ? (
-        <section className="rounded-2xl bg-muted px-4 py-4">
-          <h2 className="text-base font-semibold">Odjeća</h2>
-          <p className="mt-1 text-base text-muted-foreground">{dressCode.hr}</p>
-        </section>
-      ) : null}
+        <MladifestInfo
+          when={formatDateRange(festival.dateFrom, festival.dateTo)}
+          where={festival.location}
+        />
+      ) : (
+        <p className="text-base">
+          {formatDateRange(festival.dateFrom, festival.dateTo)} · {festival.location}
+        </p>
+      )}
     </FestivalSection>
   );
 }

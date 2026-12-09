@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
-import { Check } from "@/components/icons";
+import { BasescanLink } from "@/components/basescan-link";
+import { Check, FfPay } from "@/components/icons";
 import { LoginSheet } from "@/components/login-sheet";
 import { TicketPass } from "@/components/ticket-pass";
 import { useWallet } from "@/components/wallet-provider";
@@ -193,36 +194,31 @@ function BuyTicketSheet({
 
   if (phase === "success" && minted) {
     return (
-      <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-5 bg-background px-6 text-center">
+      <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-5 bg-success-screen px-6 text-center text-success-ink">
         <motion.div
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 420, damping: 22 }}
-          className="flex size-24 items-center justify-center rounded-full bg-primary text-primary-foreground"
+          className="flex size-24 items-center justify-center rounded-full bg-success-ink text-success-screen"
         >
           <Check className="size-12" strokeWidth={3} aria-hidden />
         </motion.div>
         <div>
-          <p className="text-2xl font-semibold tracking-tight">Ulaznica je tvoja</p>
-          <p className="mt-2 text-lg font-semibold">{offer.type.name}</p>
-          <p className="mt-1 text-3xl font-semibold tabular-nums">{price}</p>
+          <p className="text-2xl font-medium tracking-tight">Ulaznica je tvoja</p>
+          <p className="mt-2 text-lg font-medium">{offer.type.name}</p>
+          <p className="mt-1 text-3xl font-medium tabular-nums">{price}</p>
         </div>
         {minted.hash ? (
-          <a
-            href={basescanTxUrl(minted.hash)}
-            target="_blank"
-            rel="noreferrer"
-            className="text-base font-semibold text-primary underline-offset-4 hover:underline"
-          >
+          <BasescanLink href={basescanTxUrl(minted.hash)} className="text-base">
             Pogledaj na Basescanu
-          </a>
+          </BasescanLink>
         ) : (
-          <p className="text-base text-muted-foreground">Demo ulaznica je spremljena na ovom telefonu.</p>
+          <p className="text-base">Demo ulaznica je spremljena na ovom telefonu.</p>
         )}
         <button
           type="button"
           onClick={onClose}
-          className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-success-ink text-lg font-medium text-success-screen focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-success-ink"
         >
           Gotovo
         </button>
@@ -269,8 +265,9 @@ function BuyTicketSheet({
               <button
                 type="button"
                 onClick={() => void pay()}
-                className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
+                <FfPay size={22} aria-hidden />
                 Plati {price}
               </button>
               {error ? (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FfTopUp } from "@/components/icons";
 import { LoginSheet } from "@/components/login-sheet";
 import { TopUpSheet } from "@/components/top-up-sheet";
 import { useWallet } from "@/components/wallet-provider";
@@ -30,8 +31,9 @@ export function BalanceCard() {
           type="button"
           onClick={() => (connected ? setTopUpOpen(true) : wallet.openLogin())}
           disabled={!wallet.booted}
-          className="mt-4 flex h-12 w-full touch-manipulation items-center justify-center rounded-xl bg-primary-foreground text-base font-semibold text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-background disabled:opacity-60"
+          className="mt-4 flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-xl bg-primary-foreground text-base font-semibold text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-background disabled:opacity-60"
         >
+          {connected ? <FfTopUp size={20} aria-hidden /> : null}
           {!wallet.booted ? "…" : connected ? "Nadoplati" : "Prijavi se"}
         </button>
       </section>

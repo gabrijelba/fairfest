@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import type { IDetectedBarcode } from "@yudiel/react-qr-scanner";
-import { Check, XIcon } from "@/components/icons";
+import { BasescanLink } from "@/components/basescan-link";
+import { Check, FfQrScan, XIcon } from "@/components/icons";
 import { basescanTxUrl } from "@/lib/contracts";
 import { txErrorMessage } from "@/lib/errors";
 import { parseTicketQr } from "@/lib/tickets";
@@ -88,7 +89,7 @@ export function GateScan() {
   return (
     <div className="flex min-h-[calc(100dvh-env(safe-area-inset-top))] w-full flex-1 flex-col">
       <header className="px-4 pt-4 pb-3">
-        <p className="text-sm font-bold tracking-wide text-primary">FairFest</p>
+        <p className="text-sm font-medium tracking-tight text-primary">FairFest</p>
         <h1 className="text-3xl font-semibold tracking-tight">Ulaz</h1>
       </header>
       <div className="flex min-h-72 flex-1 items-center justify-center overflow-hidden bg-foreground">
@@ -106,7 +107,8 @@ export function GateScan() {
         />
       </div>
       <div className="px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <p className={cn("text-center text-base", cameraError ? "font-medium text-destructive" : "text-muted-foreground")}>
+        <p className={cn("flex items-center justify-center gap-2 text-center text-base", cameraError ? "font-medium text-destructive" : "text-muted-foreground")}>
+          <FfQrScan size={20} className="shrink-0" aria-hidden />
           {cameraError ?? "Usmjeri kameru na QR ulaznice."}
         </p>
       </div>
@@ -118,8 +120,8 @@ export function GateScan() {
           className={cn(
             "fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]",
             phase === "checking" && "bg-background text-foreground",
-            phase === "done" && ok && "bg-[#0d7a3a] text-white",
-            phase === "done" && !ok && "bg-[#b42318] text-white",
+            phase === "done" && ok && "bg-success-screen text-success-ink",
+            phase === "done" && !ok && "bg-primary text-blush",
           )}
         >
           <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
@@ -134,20 +136,15 @@ export function GateScan() {
                   initial={{ scale: 0.6, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ type: "spring", stiffness: 420, damping: 22 }}
-                  className="flex size-28 items-center justify-center rounded-full bg-white text-[#0d7a3a]"
+                  className="flex size-28 items-center justify-center rounded-full bg-success-ink text-success-screen"
                 >
                   <Check className="size-16" strokeWidth={3} aria-hidden />
                 </motion.div>
-                <h2 className="text-balance text-4xl font-semibold tracking-tight">Dobrodošli ✓</h2>
+                <h2 className="text-balance text-4xl font-medium tracking-tight">Dobrodošli ✓</h2>
                 {result.hash ? (
-                  <a
-                    href={basescanTxUrl(result.hash)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-lg font-semibold underline underline-offset-4"
-                  >
+                  <BasescanLink href={basescanTxUrl(result.hash)} className="text-lg">
                     Pogledaj na Basescanu
-                  </a>
+                  </BasescanLink>
                 ) : null}
               </>
             ) : (
@@ -156,7 +153,7 @@ export function GateScan() {
                   initial={{ scale: 0.6, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ type: "spring", stiffness: 420, damping: 22 }}
-                  className="flex size-28 items-center justify-center rounded-full bg-white text-[#b42318]"
+                  className="flex size-28 items-center justify-center rounded-full bg-blush text-primary"
                 >
                   <XIcon className="size-16" strokeWidth={3} aria-hidden />
                 </motion.div>
@@ -171,8 +168,8 @@ export function GateScan() {
               type="button"
               onClick={again}
               className={cn(
-                "flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-white text-lg font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white",
-                ok ? "text-[#0d7a3a]" : "text-[#b42318]",
+                "flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl text-lg font-medium focus-visible:outline-none focus-visible:ring-3",
+                ok ? "bg-success-ink text-success-screen focus-visible:ring-success-ink" : "bg-blush text-primary focus-visible:ring-blush",
               )}
             >
               {ok ? "Sljedeći" : "Pokušaj ponovno"}

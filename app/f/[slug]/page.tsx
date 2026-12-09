@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, MapPin } from "@/components/icons";
+import { ChevronLeft, FfSponsor, MapPin } from "@/components/icons";
 import { getFestival } from "@/data";
 import { FestivalModules } from "@/components/festival-modules";
 import { formatDateRange, formatFestivalTiming } from "@/lib/format";
@@ -61,7 +61,10 @@ export default async function FestivalPage({
               style={{ backgroundImage: `url(${festival.sponsor.logo})` }}
             />
             <div className="min-w-0">
-              <p className="text-sm font-semibold">{festival.sponsor.name}</p>
+              <p className="flex items-center gap-1.5 text-sm font-medium">
+                <FfSponsor size={16} className="shrink-0" aria-hidden />
+                {festival.sponsor.name}
+              </p>
               {festival.sponsor.offer ? (
                 <p className="text-base leading-snug font-semibold">{festival.sponsor.offer}</p>
               ) : null}

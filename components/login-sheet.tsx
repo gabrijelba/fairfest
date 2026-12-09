@@ -23,7 +23,7 @@ export function LoginSheet() {
       >
         <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-border" />
         <SheetHeader className="px-5 pt-4">
-          <p className="text-sm font-bold tracking-wide text-primary">FairFest</p>
+          <p className="text-sm font-medium tracking-tight text-primary">FairFest</p>
           <SheetTitle className="text-2xl font-semibold tracking-tight">Prijavi se</SheetTitle>
           <SheetDescription className="text-base">
             Google račun otvara tvoj festival novčanik. Jedan telefon za ulaznicu i plaćanje.

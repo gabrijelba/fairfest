@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFestival, getProgram } from "@/data";
 import { FestivalSection } from "@/components/festival-section";
-import { formatClock, formatDayLabel } from "@/lib/format";
+import { ProgramSchedule } from "@/components/program-schedule";
 
 export async function generateMetadata({
   params,
@@ -22,22 +22,11 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
 
   return (
     <FestivalSection slug={festival.slug} name={festival.name} title="Program">
-      {items.length === 0 ? (
-        <p className="text-base text-muted-foreground">Program još nije objavljen.</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {items.map((item) => (
-            <li key={item.start + item.title.hr} className="rounded-2xl bg-card px-4 py-4 ring-1 ring-foreground/10">
-              <p className="text-sm font-semibold text-primary">{formatDayLabel(item.start)}</p>
-              <h2 className="mt-1 text-lg font-semibold">{item.title.hr}</h2>
-              <p className="text-sm text-muted-foreground">
-                {formatClock(item.start)}–{formatClock(item.end)}
-                {item.stage ? ` · ${item.stage}` : ""}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ProgramSchedule
+        slug={festival.slug}
+        items={items}
+        multilingual={festival.modules.includes("multilingual")}
+      />
     </FestivalSection>
   );
 }

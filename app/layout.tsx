@@ -1,19 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import { ThirdwebProvider } from "thirdweb/react";
 import { AppShell } from "@/components/app-shell";
 import { WalletProvider } from "@/components/wallet-provider";
 import { themeColor } from "@/lib/brand";
 import "./globals.css";
 
-const sans = Geist({
+const sans = Inter({
   variable: "--font-app-sans",
   subsets: ["latin", "latin-ext"],
-});
-
-const mono = Geist_Mono({
-  variable: "--font-app-mono",
-  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -45,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="hr"
-      className={`${sans.variable} ${mono.variable} h-full antialiased`}
+      className={`${sans.variable} h-full antialiased`}
     >
       <body className="min-h-dvh bg-shell font-sans text-foreground">
         <ThirdwebProvider>

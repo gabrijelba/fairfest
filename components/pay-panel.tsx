@@ -7,7 +7,8 @@ import { keccak256, toBytes } from "viem";
 import type { IDetectedBarcode } from "@yudiel/react-qr-scanner";
 import { getContract, prepareContractCall, sendAndConfirmTransaction } from "thirdweb";
 import { useActiveAccount } from "thirdweb/react";
-import { Check } from "@/components/icons";
+import { BasescanLink } from "@/components/basescan-link";
+import { Check, FfPay, FfQrScan, FfRefund, FfSplit } from "@/components/icons";
 import { useWallet } from "@/components/wallet-provider";
 import {
   Sheet,
@@ -17,7 +18,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { getVendor } from "@/data";
-import { addresses, basescanTxUrl, festivalPayAbi, formatKM } from "@/lib/contracts";
+import { addresses, basescanTxUrl, fairKmAbi, festivalPayAbi, formatKM } from "@/lib/contracts";
 import { txErrorMessage } from "@/lib/errors";
 import { readPayments, rememberPayment, serverPayments, subscribePayments } from "@/lib/payment-history";
 import { client, thirdwebChain } from "@/lib/thirdweb";
@@ -60,6 +61,12 @@ function appendKey(current: string, key: string) {
   if (whole.length >= 4) return current;
   if (whole === "0") return key;
   return `${whole}${key}`;
+}
+
+/** FestivalPay's default vendor share is 90%. The tablet shows the real Payment split. */
+function splitPreview(cents: number) {
+  const vendorPart = Math.floor((cents * 90) / 100);
+  return { vendorPart, organizerPart: cents - vendorPart };
 }
 
 function newOrderId() {
@@ -112,6 +119,9 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
   const [error, setError] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
+  const [refunding, setRefunding] = useState(false);
+  const [refundError, setRefundError] = useState<string | null>(null);
+  const [refunded, setRefunded] = useState<{ amount: number; hash: string | null } | null>(null);
   const payments = useSyncExternalStore(subscribePayments, readPayments, serverPayments);
   const busy = useRef(false);
   const seenScan = useRef(false);
@@ -233,6 +243,45 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
     }
   }
 
+  async function refundRest() {
+    if (refunding || wallet.cents <= 0) return;
+    if (wallet.status === "logged-out") {
+      wallet.openLogin();
+      return;
+    }
+    const amount = wallet.cents;
+    setRefunding(true);
+    setRefundError(null);
+    try {
+      let paidHash: string | null = null;
+      if (wallet.status === "demo") {
+        wallet.deductDemo(amount);
+      } else if (account && client && addresses.fairKm) {
+        const contract = getContract({
+          client,
+          chain: thirdwebChain,
+          address: addresses.fairKm,
+          abi: fairKmAbi,
+        });
+        const transaction = prepareContractCall({
+          contract,
+          method: "function burn(uint256 value)",
+          params: [BigInt(amount)],
+        });
+        const receipt = await sendAndConfirmTransaction({ account, transaction });
+        paidHash = receipt.transactionHash;
+        void wallet.refreshBalance();
+      } else {
+        throw new Error(txErrorMessage());
+      }
+      setRefunded({ amount, hash: paidHash });
+    } catch (caught) {
+      setRefundError(caught instanceof Error ? caught.message : txErrorMessage(caught));
+    } finally {
+      setRefunding(false);
+    }
+  }
+
   function finish() {
     setPhase("idle");
     setDraft(null);
@@ -242,6 +291,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
   }
 
   const sheetOpen = phase === "choose" || phase === "amount" || phase === "confirm";
+  const split = draft ? splitPreview(draft.amount) : null;
 
   return (
     <>
@@ -249,8 +299,9 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
         type="button"
         onClick={start}
         disabled={!wallet.booted}
-        className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-foreground text-lg font-semibold text-background focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+        className="flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-2xl bg-foreground text-lg font-semibold text-background focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
       >
+        <FfPay size={22} aria-hidden />
         Plati
       </button>
 
@@ -269,14 +320,9 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                 <div className="text-right">
                   <p className="font-semibold tabular-nums">{formatKM(item.amount)}</p>
                   {item.hash ? (
-                    <a
-                      href={basescanTxUrl(item.hash)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-                    >
+                    <BasescanLink href={basescanTxUrl(item.hash)} className="text-sm text-primary">
                       Basescan
-                    </a>
+                    </BasescanLink>
                   ) : null}
                 </div>
               </li>
@@ -285,10 +331,28 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
         )}
       </section>
 
+      <button
+        type="button"
+        onClick={() => void refundRest()}
+        disabled={!wallet.booted || refunding || wallet.cents <= 0}
+        className="flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-2xl border border-border bg-card text-lg font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-40"
+      >
+        <FfRefund size={22} aria-hidden />
+        {refunding ? "Vraćam…" : "Vrati ostatak"}
+      </button>
+      {refundError ? (
+        <p className="text-base font-medium text-destructive" role="alert">
+          {refundError}
+        </p>
+      ) : null}
+
       {phase === "scan" ? (
         <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col bg-background">
           <div className="flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
-            <h2 className="text-xl font-semibold">Skeniraj QR</h2>
+            <h2 className="flex items-center gap-2 text-xl font-semibold">
+              <FfQrScan size={22} aria-hidden />
+              Skeniraj QR
+            </h2>
             <button
               type="button"
               onClick={() => {
@@ -359,8 +423,9 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                     setScanError(null);
                     setPhase("scan");
                   }}
-                  className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                  className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
                 >
+                  <FfQrScan size={22} aria-hidden />
                   Skeniraj QR
                 </button>
                 <button
@@ -424,8 +489,9 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                   type="button"
                   onClick={() => void confirmPay()}
                   disabled={paying}
-                  className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+                  className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
                 >
+                  <FfPay size={22} aria-hidden />
                   {paying ? "Plaćam…" : wallet.status === "logged-out" ? "Prijavi se" : "Plati"}
                 </button>
                 <button
@@ -451,34 +517,58 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
       </Sheet>
 
       {phase === "success" && draft ? (
-        <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-5 bg-[#0f7a3a] px-6 text-center text-white">
+        <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-5 bg-success-screen px-6 text-center text-success-ink">
           <motion.div
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 420, damping: 22 }}
-            className="flex size-24 items-center justify-center rounded-full bg-white text-[#0f7a3a]"
+            className="flex size-24 items-center justify-center rounded-full bg-success-ink text-success-screen"
           >
             <Check className="size-12" strokeWidth={3} aria-hidden />
           </motion.div>
           <div>
-            <p className="text-4xl font-semibold tracking-tight">Plaćeno ✓</p>
-            <p className="mt-3 text-4xl font-semibold tabular-nums">{formatKM(draft.amount)}</p>
-            <p className="mt-2 text-xl font-semibold">{draft.name}</p>
+            <p className="text-4xl font-medium tracking-tight">Plaćeno ✓</p>
+            <p className="mt-3 text-4xl font-medium tabular-nums">{formatKM(draft.amount)}</p>
+            <p className="mt-2 text-xl font-medium">{draft.name}</p>
+            <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-balance text-lg">
+              <FfSplit size={22} className="shrink-0" aria-hidden />
+              <span>
+                Štand {formatKM(split?.vendorPart ?? 0)} · Organizator {formatKM(split?.organizerPart ?? 0)}
+              </span>
+            </p>
           </div>
-          {hash ? (
-            <a
-              href={basescanTxUrl(hash)}
-              target="_blank"
-              rel="noreferrer"
-              className="text-lg font-semibold underline underline-offset-4"
-            >
-              Pogledaj na Basescanu
-            </a>
-          ) : null}
+          {hash ? <BasescanLink href={basescanTxUrl(hash)} className="text-lg">Pogledaj na Basescanu</BasescanLink> : null}
           <button
             type="button"
             onClick={finish}
-            className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-white text-lg font-semibold text-[#0f7a3a] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white"
+            className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-success-ink text-lg font-medium text-success-screen focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-success-ink"
+          >
+            Gotovo
+          </button>
+        </div>
+      ) : null}
+      {refunded ? (
+        <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-5 bg-success-screen px-6 text-center text-success-ink">
+          <motion.div
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 420, damping: 22 }}
+            className="flex size-24 items-center justify-center rounded-full bg-success-ink text-success-screen"
+          >
+            <FfRefund size={48} aria-hidden />
+          </motion.div>
+          <p className="text-balance text-3xl font-medium tracking-tight">
+            {formatKM(refunded.amount)} vraćeno na tvoju karticu
+          </p>
+          {refunded.hash ? (
+            <BasescanLink href={basescanTxUrl(refunded.hash)} className="text-lg">
+              Pogledaj na Basescanu
+            </BasescanLink>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setRefunded(null)}
+            className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-success-ink text-lg font-medium text-success-screen focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-success-ink"
           >
             Gotovo
           </button>

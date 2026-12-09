@@ -28,16 +28,52 @@ const festivalSeeds: Omit<Festival, "status">[] = [
   {
     slug: "moba-fest",
     name: "Moba Street Food Festival",
-    dateFrom: "2026-08-21",
-    dateTo: "2026-08-23",
+    dateFrom: "2026-08-26",
+    dateTo: "2026-09-06",
     location: "Plato iza Stare gimnazije, Mostar",
     heroImage: "/festivals/moba.svg",
-    modules: ["tickets", "program", "wallet"],
+    modules: ["program", "info"],
+  },
+  {
+    slug: "jala-buba-daleka-obala",
+    name: "Jala Brat & Buba Corelli",
+    dateFrom: "2026-08-14",
+    dateTo: "2026-08-14",
+    location: "Daleka Obala, Mostar",
+    heroImage: "/festivals/moba.svg",
+    modules: ["tickets", "program", "info"],
     ticketTypes: [
-      { id: 1, name: "Dnevna ulaznica", priceKM: 15, maxResaleKM: 15 },
-      { id: 2, name: "Festivalska ulaznica (3 dana)", priceKM: 35, maxResaleKM: 35 },
+      { id: 1, name: "Ulaznica", priceKM: 40, maxResaleKM: 40 },
+      { id: 2, name: "VIP ulaznica", priceKM: 80, maxResaleKM: 80 },
     ],
   },
+  {
+    slug: "zvjezdano-nebo",
+    name: "Zvjezdano nebo festival",
+    dateFrom: "2026-09-11",
+    dateTo: "2026-09-12",
+    location: "Mostar",
+    heroImage: "/festivals/moba.svg",
+    modules: ["tickets", "program", "info"],
+    ticketTypes: [
+      { id: 3, name: "Dnevna ulaznica", priceKM: 30, maxResaleKM: 30 },
+      { id: 4, name: "Festivalska ulaznica (2 dana)", priceKM: 50, maxResaleKM: 50 },
+    ],
+  },
+  {
+    slug: "ultra-europe",
+    name: "Ultra Europe 2027",
+    dateFrom: "2027-07-09",
+    dateTo: "2027-07-11",
+    location: "Park mladeži, Split",
+    heroImage: "/festivals/moba.svg",
+    modules: ["tickets", "program", "info"],
+    ticketTypes: [
+      { id: 5, name: "GA ulaznica (3 dana)", priceKM: 460, maxResaleKM: 460 },
+      { id: 6, name: "Fan Pit (3 dana)", priceKM: 585, maxResaleKM: 585 },
+    ],
+  },
+
 ];
 
 export const festivals: Festival[] = festivalSeeds.map((festival) => ({

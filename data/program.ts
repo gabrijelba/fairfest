@@ -3,6 +3,55 @@ import type { ProgramItem } from "./types";
 /** Demo content (Jakov, 9. 12.). */
 export const program: ProgramItem[] = [
   {
+    "festivalSlug": "jala-buba-daleka-obala",
+    "start": "2026-08-14T20:00",
+    "end": "2026-08-14T21:30",
+    "stage": "Daleka Obala",
+    "title": { "hr": "Otvaranje vrata i DJ zagrijavanje" }
+  },
+  {
+    "festivalSlug": "jala-buba-daleka-obala",
+    "start": "2026-08-14T22:00",
+    "end": "2026-08-15T00:30",
+    "stage": "Glavna pozornica",
+    "title": { "hr": "Jala Brat & Buba Corelli: GOAT Tour" }
+  },
+  {
+    "festivalSlug": "zvjezdano-nebo",
+    "start": "2026-09-11T21:30",
+    "end": "2026-09-11T23:30",
+    "stage": "Glavna pozornica",
+    "title": { "hr": "Aleksandra Prijović" }
+  },
+  {
+    "festivalSlug": "zvjezdano-nebo",
+    "start": "2026-09-12T21:30",
+    "end": "2026-09-12T23:30",
+    "stage": "Glavna pozornica",
+    "title": { "hr": "Jakov Jozinović" }
+  },
+  {
+    "festivalSlug": "ultra-europe",
+    "start": "2027-07-09T16:00",
+    "end": "2027-07-10T05:00",
+    "stage": "Main Stage i RESISTANCE",
+    "title": { "hr": "1. dan · lineup 2027. još nije objavljen" }
+  },
+  {
+    "festivalSlug": "ultra-europe",
+    "start": "2027-07-10T16:00",
+    "end": "2027-07-11T05:00",
+    "stage": "Main Stage i RESISTANCE",
+    "title": { "hr": "2. dan" }
+  },
+  {
+    "festivalSlug": "ultra-europe",
+    "start": "2027-07-11T16:00",
+    "end": "2027-07-12T05:00",
+    "stage": "Main Stage i RESISTANCE",
+    "title": { "hr": "3. dan" }
+  },
+  {
     "festivalSlug": "siroki-food-fest",
     "start": "2026-08-03T17:00",
     "end": "2026-08-03T19:30",
@@ -85,56 +134,110 @@ export const program: ProgramItem[] = [
   },
   {
     "festivalSlug": "moba-fest",
-    "start": "2026-08-21T18:00",
-    "end": "2026-08-21T20:30",
+    "start": "2026-08-26T21:00",
+    "end": "2026-08-26T23:30",
     "stage": "Plato iza Stare gimnazije",
     "title": {
-      "hr": "Otvaranje platoa, gastro kućice i Wala Concept radionice"
+      "hr": "Grše · otvaranje festivala"
     }
   },
   {
     "festivalSlug": "moba-fest",
-    "start": "2026-08-21T21:00",
-    "end": "2026-08-21T23:30",
-    "stage": "Glavna pozornica",
-    "title": {
-      "hr": "Grše"
-    }
-  },
-  {
-    "festivalSlug": "moba-fest",
-    "start": "2026-08-22T18:00",
-    "end": "2026-08-22T20:30",
+    "start": "2026-08-27T21:00",
+    "end": "2026-08-27T23:30",
     "stage": "Plato iza Stare gimnazije",
     "title": {
-      "hr": "Gastro druženje i Neša Galija (acoustic duo)"
+      "hr": "Neša Galija (akustični duo)"
     }
   },
   {
     "festivalSlug": "moba-fest",
-    "start": "2026-08-22T21:00",
-    "end": "2026-08-22T23:30",
-    "stage": "Glavna pozornica",
+    "start": "2026-08-28T21:00",
+    "end": "2026-08-28T23:30",
+    "stage": "Plato iza Stare gimnazije",
+    "title": {
+      "hr": "Berin Buturović"
+    }
+  },
+  {
+    "festivalSlug": "moba-fest",
+    "start": "2026-08-29T21:00",
+    "end": "2026-08-29T23:30",
+    "stage": "Plato iza Stare gimnazije",
     "title": {
       "hr": "Džejla Ramović"
     }
   },
   {
     "festivalSlug": "moba-fest",
-    "start": "2026-08-23T18:00",
-    "end": "2026-08-23T20:30",
+    "start": "2026-08-30T21:00",
+    "end": "2026-08-30T23:30",
     "stage": "Plato iza Stare gimnazije",
     "title": {
-      "hr": "Brod u boci (Oliver & Gibonni tribute) i Moba Resident DJs"
+      "hr": "Naopaka bajka (Balašević tribute)"
     }
   },
   {
     "festivalSlug": "moba-fest",
-    "start": "2026-08-23T21:00",
-    "end": "2026-08-23T23:30",
-    "stage": "Glavna pozornica",
+    "start": "2026-08-31T21:00",
+    "end": "2026-08-31T23:30",
+    "stage": "Plato iza Stare gimnazije",
+    "title": {
+      "hr": "Brod u boci (Oliver & Gibonni tribute)"
+    }
+  },
+  {
+    "festivalSlug": "moba-fest",
+    "start": "2026-09-01T21:00",
+    "end": "2026-09-01T23:30",
+    "stage": "Plato iza Stare gimnazije",
+    "title": {
+      "hr": "Tajna veza (Indexi & Bijelo dugme tribute)"
+    }
+  },
+  {
+    "festivalSlug": "moba-fest",
+    "start": "2026-09-02T21:00",
+    "end": "2026-09-02T23:30",
+    "stage": "Plato iza Stare gimnazije",
+    "title": {
+      "hr": "Josip Drinovac"
+    }
+  },
+  {
+    "festivalSlug": "moba-fest",
+    "start": "2026-09-03T21:00",
+    "end": "2026-09-03T23:30",
+    "stage": "Plato iza Stare gimnazije",
+    "title": {
+      "hr": "Zdravko Čolić Tribute Band"
+    }
+  },
+  {
+    "festivalSlug": "moba-fest",
+    "start": "2026-09-04T21:00",
+    "end": "2026-09-04T23:30",
+    "stage": "Plato iza Stare gimnazije",
+    "title": {
+      "hr": "Amadeus Band"
+    }
+  },
+  {
+    "festivalSlug": "moba-fest",
+    "start": "2026-09-05T21:00",
+    "end": "2026-09-05T23:30",
+    "stage": "Plato iza Stare gimnazije",
     "title": {
       "hr": "Vesna Pisarović"
+    }
+  },
+  {
+    "festivalSlug": "moba-fest",
+    "start": "2026-09-06T21:00",
+    "end": "2026-09-06T23:30",
+    "stage": "Plato iza Stare gimnazije",
+    "title": {
+      "hr": "Laka · zatvaranje festivala"
     }
   },
   {
