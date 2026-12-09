@@ -1,85 +1,99 @@
 import type { Vendor } from "./types";
 
-/** mapPos is in a 360×520 venue SVG. Vendor 3 is the demo pay stall. */
+/**
+ * Demo content (Jakov, 9. 12.). mapPos is in a 360×520 venue SVG.
+ * id = vendorId registered in FestivalPay. Vendor 3 is the sponsored demo pay stall.
+ * Wallets are placeholders until the Web3 teammate sends real vendor addresses.
+ */
 export const vendors: Vendor[] = [
   {
     id: 1,
     festivalSlug: "siroki-food-fest",
-    name: "Ćevapi kod Stipe",
+    name: "Von Herzog",
     category: "food",
     mapPos: { x: 28, y: 56, w: 128, h: 76 },
     wallet: "0x1111111111111111111111111111111111111111",
     menu: [
-      { name: "Ćevapi 10 kom", priceKM: 10 },
-      { name: "Somun", priceKM: 1 },
-      { name: "Ajvar", priceKM: 1.5 },
+      { name: "The Classic Burger", priceKM: 8.5 },
+      { name: "Don Bacone Burger", priceKM: 9.5 },
+      { name: "Autorski Street Tacos (2 kom)", priceKM: 10 },
+      { name: "Pomfrit", priceKM: 4 },
     ],
   },
   {
     id: 2,
     festivalSlug: "siroki-food-fest",
-    name: "Sir i med",
+    name: "Bjørn Pizzerija",
     category: "food",
     mapPos: { x: 200, y: 150, w: 120, h: 72 },
     wallet: "0x2222222222222222222222222222222222222222",
     menu: [
-      { name: "Sir", priceKM: 6 },
-      { name: "Med", priceKM: 8 },
+      { name: "Margherita Napoletana", priceKM: 11 },
+      { name: "Mortadella & Pistacchio", priceKM: 15 },
+      { name: "Truffle Pizza", priceKM: 16 },
     ],
   },
   {
     id: 3,
     festivalSlug: "siroki-food-fest",
-    name: "Hercegovačko pivo",
+    name: "Carlsberg Beer & Craft Zona",
     category: "drink",
     mapPos: { x: 70, y: 300, w: 150, h: 84 },
     wallet: "0x3333333333333333333333333333333333333333",
     sponsored: true,
     menu: [
-      { name: "Pivo 0,5 l", priceKM: 5 },
-      { name: "Pivo 0,3 l", priceKM: 3 },
+      { name: "Carlsberg točeno 0,5 l", priceKM: 5 },
+      { name: "Hercegovačko pivo 0,5 l", priceKM: 5 },
+      { name: "Točeno pivo 0,3 l", priceKM: 3.5 },
+      { name: "Voda Leda 0,25 l", priceKM: 2 },
     ],
   },
   {
     id: 4,
     festivalSlug: "siroki-food-fest",
-    name: "Pečenje",
+    name: "Moderuša by Antonija Rittuper",
     category: "food",
     mapPos: { x: 188, y: 36, w: 140, h: 80 },
     wallet: "0x4444444444444444444444444444444444444444",
     menu: [
-      { name: "Janjetina", priceKM: 14 },
-      { name: "Ražnjići", priceKM: 9 },
+      { name: "Nagrađivana Pura Moderuša", priceKM: 11 },
+      { name: "Sporo kuhana janjetina u pecivu", priceKM: 14 },
+      { name: "Kreativni domaći desert", priceKM: 6.5 },
     ],
   },
   {
     id: 5,
     festivalSlug: "siroki-food-fest",
-    name: "Kolači kod Ane",
+    name: "Profa23 Street Food",
     category: "food",
     mapPos: { x: 24, y: 168, w: 150, h: 80 },
     wallet: "0x5555555555555555555555555555555555555555",
     menu: [
-      { name: "Hurmašica", priceKM: 2 },
-      { name: "Baklava", priceKM: 3 },
-      { name: "Kava", priceKM: 1.5 },
+      { name: "Azijski wok s piletinom", priceKM: 12 },
+      { name: "Sushi rolice (8 kom)", priceKM: 14 },
+      { name: "Kreativni street sendvič", priceKM: 9.5 },
     ],
   },
   {
     id: 6,
     festivalSlug: "siroki-food-fest",
-    name: "Domaći sokovi",
+    name: "Cocktail & Refresh Bar",
     category: "drink",
     mapPos: { x: 200, y: 408, w: 136, h: 80 },
     wallet: "0x6666666666666666666666666666666666666666",
     menu: [
-      { name: "Sok od jabuke", priceKM: 3 },
-      { name: "Sok od višnje", priceKM: 3 },
-      { name: "Limunada", priceKM: 2.5 },
+      { name: "Signature ljetni koktel", priceKM: 9 },
+      { name: "Gin Tonic", priceKM: 8 },
+      { name: "Homemade Ice Tea 0,3 l", priceKM: 3 },
+      { name: "Gazirani sok 0,25 l", priceKM: 3 },
     ],
   },
 ];
 
 export function getVendors(festivalSlug: string) {
   return vendors.filter((vendor) => vendor.festivalSlug === festivalSlug);
+}
+
+export function getVendor(id: number) {
+  return vendors.find((vendor) => vendor.id === id);
 }

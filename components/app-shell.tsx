@@ -8,10 +8,16 @@ import { cn } from "@/lib/utils";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const showNav = showsBottomNav(pathname);
+  const tablet = pathname.startsWith("/vendor");
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-background">
+      <div
+        className={cn(
+          "mx-auto flex min-h-dvh w-full flex-col bg-background",
+          tablet ? "max-w-none" : "max-w-md",
+        )}
+      >
         <div
           className={cn(
             "flex flex-1 flex-col pt-[env(safe-area-inset-top)]",

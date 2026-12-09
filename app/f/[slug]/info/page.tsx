@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getFestival } from "@/data";
 import { FestivalSection } from "@/components/festival-section";
 import { formatDateRange } from "@/lib/format";
+import { dressCode } from "@/data/info";
 
 export async function generateMetadata({
   params,
@@ -27,7 +28,7 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
       {festival.slug === "mladifest" ? (
         <section className="rounded-2xl bg-muted px-4 py-4">
           <h2 className="text-base font-semibold">Odjeća</h2>
-          <p className="mt-1 text-base text-muted-foreground">U crkvi pokrij ramena i koljena.</p>
+          <p className="mt-1 text-base text-muted-foreground">{dressCode.hr}</p>
         </section>
       ) : null}
     </FestivalSection>

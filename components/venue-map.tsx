@@ -37,8 +37,8 @@ const LEAF = "var(--map-leaf)";
 const LEAF_LIGHT = "var(--map-leaf-light)";
 const FONT = "var(--font-sans)";
 
-/** Sweets and juice are the kids' corner on this demo map. */
-const KIDS_STALLS = new Set([5, 6]);
+/** Burgers and pizza are the family-friendly picks on this demo map. */
+const KIDS_STALLS = new Set([1, 2]);
 
 const categoryLabel = {
   food: "Hrana",
