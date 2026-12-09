@@ -10,6 +10,7 @@ import { useActiveAccount } from "thirdweb/react";
 import { BasescanLink } from "@/components/basescan-link";
 import { QueueRow } from "@/components/demo-panel";
 import { Check, FfNfc, FfPay, FfQrScan, FfRefund, FfSplit, FfSync } from "@/components/icons";
+import { TopUpSheet } from "@/components/top-up-sheet";
 import { useWallet } from "@/components/wallet-provider";
 import {
   Sheet,
@@ -25,17 +26,22 @@ import { txErrorMessage } from "@/lib/errors";
 import { readPayments, rememberPayment, serverPayments, subscribePayments } from "@/lib/payment-history";
 import { submitFestivalPayment } from "@/lib/submit-payment";
 import { client, thirdwebChain } from "@/lib/thirdweb";
+import { cn } from "@/lib/utils";
 
 const QrScanner = dynamic(() => import("@yudiel/react-qr-scanner").then((mod) => mod.Scanner), { ssr: false });
 
 type Phase = "idle" | "choose" | "scan" | "nfc" | "amount" | "confirm" | "queued" | "success";
 type Entry = "manual" | "nfc";
+type OrderLine = { name: string; qty: number; cents: number };
+type Order = { lines: OrderLine[]; total: number };
 type Draft = {
   vendorId: number;
   name: string;
   amount: number;
   orderId: string;
   source: "scan" | "manual" | "nfc";
+  /** Items picked in the stall sheet. Only set for that path. */
+  lines?: OrderLine[];
 };
 
 const keys = [
@@ -99,14 +105,30 @@ function formatWhen(at: number) {
   return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
-export function PayPanel({ vendorId, autoScan = false }: { vendorId: number | null; autoScan?: boolean }) {
+export function PayPanel({
+  vendorId,
+  autoScan = false,
+  order = null,
+}: {
+  vendorId: number | null;
+  autoScan?: boolean;
+  /** Items picked in the stall sheet: the panel opens straight on the confirm step. */
+  order?: Order | null;
+}) {
   const wallet = useWallet();
   const router = useRouter();
   const account = useActiveAccount();
   const stall = vendorId ? getVendor(vendorId) : undefined;
-  const [phase, setPhase] = useState<Phase>(autoScan ? "scan" : stall ? "choose" : "idle");
+  const picked = order && stall ? order : null;
+  const [phase, setPhase] = useState<Phase>(picked ? "confirm" : autoScan ? "scan" : stall ? "choose" : "idle");
   const [entry, setEntry] = useState<Entry>("manual");
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(() =>
+    picked && stall
+      ? { vendorId: stall.id, name: stall.name, amount: picked.total, orderId: newOrderId(), source: "manual", lines: picked.lines }
+      : null,
+  );
+  const [topUpOpen, setTopUpOpen] = useState(false);
+  const [payStage, setPayStage] = useState<"send" | "wait">("send");
   const [keypad, setKeypad] = useState("");
   const [hash, setHash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -224,7 +246,9 @@ export function PayPanel({ vendorId, autoScan = false }: { vendorId: number | nu
 
     busy.current = true;
     setPaying(true);
+    setPayStage("send");
     setError(null);
+    const stageTimer = window.setTimeout(() => setPayStage("wait"), 2000);
     try {
       const paidHash = await submitFestivalPayment({
         draft,
@@ -244,10 +268,12 @@ export function PayPanel({ vendorId, autoScan = false }: { vendorId: number | nu
         source: draft.source,
       });
       setHash(paidHash);
+      navigator.vibrate?.(60);
       setPhase("success");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : txErrorMessage(caught));
     } finally {
+      window.clearTimeout(stageTimer);
       busy.current = false;
       setPaying(false);
     }
@@ -303,6 +329,8 @@ export function PayPanel({ vendorId, autoScan = false }: { vendorId: number | nu
 
   const sheetOpen = phase === "choose" || phase === "amount" || phase === "confirm";
   const split = draft ? splitPreview(draft.amount) : null;
+  // How much the visitor still needs before this payment can go through. Not shown when logged out.
+  const missing = draft && wallet.status !== "logged-out" ? Math.max(0, draft.amount - wallet.cents) : 0;
 
   return (
     <>
@@ -366,6 +394,8 @@ export function PayPanel({ vendorId, autoScan = false }: { vendorId: number | nu
           {refundError}
         </p>
       ) : null}
+
+      <TopUpSheet open={topUpOpen} onOpenChange={setTopUpOpen} />
 
       {phase === "scan" ? (
         <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col bg-background">
@@ -513,40 +543,81 @@ export function PayPanel({ vendorId, autoScan = false }: { vendorId: number | nu
           {phase === "confirm" && draft ? (
             <>
               <SheetHeader className="px-5 pt-4">
-                <SheetTitle className="text-2xl font-medium tracking-tight text-balance">
-                  Plati {formatKM(draft.amount)} — {draft.name}?
-                </SheetTitle>
-                <SheetDescription className="text-base">Iznos ide štandu i organizatoru.</SheetDescription>
+                <SheetTitle className="text-[22px] leading-tight font-medium tracking-tight text-balance">{draft.name}</SheetTitle>
+                <SheetDescription className="sr-only">Potvrdi plaćanje.</SheetDescription>
+                <p className="text-[44px] leading-none font-medium tracking-tight tabular-nums">{formatKM(draft.amount)}</p>
               </SheetHeader>
-              <div className="flex flex-col gap-3 px-5">
+              <div className="flex flex-col gap-4 px-5">
+                <ul className="flex flex-col rounded-2xl bg-card px-4 ring-1 ring-foreground/10">
+                  {draft.lines?.map((line) => (
+                    <li key={line.name} className="flex items-baseline justify-between gap-3 border-b border-border py-3 text-base">
+                      <span className="min-w-0">
+                        {line.qty} × {line.name}
+                      </span>
+                      <span className="shrink-0 tabular-nums">{formatKM(line.cents)}</span>
+                    </li>
+                  ))}
+                  <li className="flex items-baseline justify-between gap-3 py-3 text-base">
+                    <span>Naknada</span>
+                    <span className="tabular-nums">{formatKM(0)}</span>
+                  </li>
+                </ul>
+                {split ? (
+                  <div>
+                    <div className="flex h-2 gap-1" role="img" aria-label={`Štand ${formatKM(split.vendorPart)}, organizator ${formatKM(split.organizerPart)}`}>
+                      <span className="rounded-full bg-primary" style={{ flexGrow: split.vendorPart }} />
+                      {split.organizerPart > 0 ? <span className="rounded-full bg-navy" style={{ flexGrow: split.organizerPart }} /> : null}
+                    </div>
+                    <p className="mt-2 flex justify-between gap-3 text-sm">
+                      <span>Štand {formatKM(split.vendorPart)}</span>
+                      <span>Organizator {formatKM(split.organizerPart)}</span>
+                    </p>
+                  </div>
+                ) : null}
+                {wallet.status !== "logged-out" ? (
+                  <p className={cn("text-base", missing > 0 ? "font-medium text-destructive" : "text-muted-foreground")}>
+                    {missing > 0
+                      ? `Nedostaje ti ${formatKM(missing)}.`
+                      : `Nakon plaćanja ostaje ti ${formatKM(wallet.cents - draft.amount)}.`}
+                  </p>
+                ) : null}
                 {error ? <p className="text-base font-medium text-destructive">{error}</p> : null}
-                <button
-                  type="button"
-                  onClick={() => void confirmPay()}
-                  disabled={paying}
-                  className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
-                >
-                  <FfPay size={22} aria-hidden />
-                  {paying ? "Plaćam…" : wallet.status === "logged-out" ? "Prijavi se" : "Plati"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (paying) return;
-                    setError(null);
-                    if (draft.source === "scan") {
-                      seenScan.current = false;
-                      setPhase("scan");
-                    } else {
-                      setEntry(draft.source === "nfc" ? "nfc" : "manual");
-                      setPhase("amount");
-                    }
-                  }}
-                  disabled={paying}
-                  className="flex h-12 touch-manipulation items-center justify-center rounded-2xl text-base font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
-                >
-                  Odustani
-                </button>
+                {paying ? (
+                  <div role="status" className="flex h-14 items-center justify-center gap-3 text-lg font-medium">
+                    <span className="size-6 animate-spin rounded-full border-4 border-muted border-t-primary" aria-hidden />
+                    {payStage === "send" ? "Šaljem plaćanje…" : "Čekam potvrdu…"}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => (missing > 0 ? setTopUpOpen(true) : void confirmPay())}
+                    className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                  >
+                    <FfPay size={22} aria-hidden />
+                    {wallet.status === "logged-out" ? "Prijavi se" : missing > 0 ? "Nadoplati" : `Plati ${formatKM(draft.amount)}`}
+                  </button>
+                )}
+                {paying ? null : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      if (draft.lines && stall) {
+                        // A picked order goes back to the map with the same stall open.
+                        router.push(`/f/${stall.festivalSlug}/map?stall=${stall.id}`);
+                      } else if (draft.source === "scan") {
+                        seenScan.current = false;
+                        setPhase("scan");
+                      } else {
+                        setEntry(draft.source === "nfc" ? "nfc" : "manual");
+                        setPhase("amount");
+                      }
+                    }}
+                    className="flex h-12 touch-manipulation items-center justify-center rounded-2xl text-base font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                  >
+                    Odustani
+                  </button>
+                )}
               </div>
             </>
           ) : null}

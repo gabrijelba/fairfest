@@ -629,6 +629,8 @@ function HeartButton({ saved, label, onClick }: { saved: boolean; label: string;
   );
 }
 
+const MAX_QTY = 9;
+
 function StallSheet({
   stall,
   place,
@@ -647,71 +649,153 @@ function StallSheet({
       <SheetContent
         side="bottom"
         showCloseButton={false}
-        className="max-h-[min(85dvh,36rem)] overflow-y-auto rounded-t-3xl pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className="max-h-[min(85dvh,36rem)] gap-0 overflow-y-auto rounded-t-3xl pb-0"
         style={{ left: "50%", right: "auto", width: "min(100%, 28rem)", translate: "-50% 0" }}
       >
+        {/* Keyed by stall, so the picked quantities reset when another stall opens. */}
         {stall ? (
-          <>
-            <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-border" />
-            <SheetHeader className="px-5 pt-2">
-              <div className="flex items-start gap-3">
-                <span className="relative flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                  <CategoryGlyph kind={stallKind(stall)} size={28} />
-                  <span className="absolute -bottom-1 -left-1 flex size-6 items-center justify-center rounded-full bg-foreground text-xs text-background">
-                    {stall.id}
-                  </span>
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <SheetTitle className="text-2xl font-medium tracking-tight">{stall.name}</SheetTitle>
-                    {stall.sponsored ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
-                        <FfSponsor size={14} aria-hidden />
-                        Sponzor
-                      </span>
-                    ) : null}
-                  </div>
-                  <SheetDescription className="text-base">{categoryLabel[stallKind(stall)]}</SheetDescription>
-                </div>
-                <HeartButton
-                  saved={favorite}
-                  label={favorite ? "Ukloni iz spremljenih" : "Spremi"}
-                  onClick={onToggleFavorite}
-                />
-              </div>
-            </SheetHeader>
-            <ul className="mx-5 flex flex-col">
-              {stall.menu.map((item) => (
-                <li
-                  key={item.name}
-                  className="flex items-center justify-between gap-3 border-b border-border py-3 text-base"
-                >
-                  <span>{item.name}</span>
-                  <span className="shrink-0 font-medium tabular-nums">{formatKM(item.priceKM)}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-col gap-2 px-5 pt-3">
-              <Link
-                href={`/wallet?vendor=${stall.id}`}
-                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-              >
-                <FfPay size={22} aria-hidden />
-                Plati ovdje
-              </Link>
-              <a
-                href={mapsDirections(`${stall.name}, ${place}`)}
-                target="_blank"
-                rel="noreferrer"
-                className="flex h-12 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-border bg-card text-base font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-              >
-                <Navigation className="size-5" aria-hidden />
-                Upute
-              </a>
-            </div>
-          </>
+          <StallBody key={stall.id} stall={stall} place={place} favorite={favorite} onToggleFavorite={onToggleFavorite} />
         ) : null}
       </SheetContent>
     </Sheet>
+  );
+}
+
+function StallBody({
+  stall,
+  place,
+  favorite,
+  onToggleFavorite,
+}: {
+  stall: Vendor;
+  place: string;
+  favorite: boolean;
+  onToggleFavorite: () => void;
+}) {
+  const [quantities, setQuantities] = useState<number[]>(() => stall.menu.map(() => 0));
+  const count = quantities.reduce((sum, qty) => sum + qty, 0);
+  const totalCents = quantities.reduce((sum, qty, index) => sum + qty * Math.round(stall.menu[index].priceKM * 100), 0);
+  // Menu index, dash, quantity, joined with underscores: "0-2_3-1".
+  const items = quantities
+    .map((qty, index) => (qty > 0 ? `${index}-${qty}` : null))
+    .filter((part): part is string => part !== null)
+    .join("_");
+
+  function setQty(index: number, qty: number) {
+    setQuantities((current) => current.map((value, position) => (position === index ? Math.min(MAX_QTY, Math.max(0, qty)) : value)));
+  }
+
+  return (
+    <>
+      <div className="mx-auto mt-3 h-1.5 w-10 shrink-0 rounded-full bg-border" />
+      <SheetHeader className="px-5 pt-2">
+        <div className="flex items-start gap-3">
+          <span className="relative flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+            <CategoryGlyph kind={stallKind(stall)} size={28} />
+            <span className="absolute -bottom-1 -left-1 flex size-6 items-center justify-center rounded-full bg-foreground text-xs text-background">
+              {stall.id}
+            </span>
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <SheetTitle className="text-2xl font-medium tracking-tight">{stall.name}</SheetTitle>
+              {stall.sponsored ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
+                  <FfSponsor size={14} aria-hidden />
+                  Sponzor
+                </span>
+              ) : null}
+            </div>
+            <SheetDescription className="text-base">{categoryLabel[stallKind(stall)]}</SheetDescription>
+          </div>
+          <HeartButton
+            saved={favorite}
+            label={favorite ? "Ukloni iz spremljenih" : "Spremi"}
+            onClick={onToggleFavorite}
+          />
+        </div>
+      </SheetHeader>
+      <ul className="mx-5 flex flex-col">
+        {stall.menu.map((item, index) => (
+          <li key={item.name} className="flex items-center justify-between gap-3 border-b border-border py-3 text-base">
+            <span className="min-w-0">
+              <span className="block">{item.name}</span>
+              <span className="block text-sm text-muted-foreground tabular-nums">{formatKM(item.priceKM)}</span>
+            </span>
+            <Stepper name={item.name} qty={quantities[index]} onChange={(qty) => setQty(index, qty)} />
+          </li>
+        ))}
+      </ul>
+      <div className="px-5 pt-3 pb-3">
+        <a
+          href={mapsDirections(`${stall.name}, ${place}`)}
+          target="_blank"
+          rel="noreferrer"
+          className="flex h-12 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-border bg-card text-base font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          <Navigation className="size-5" aria-hidden />
+          Upute
+        </a>
+      </div>
+      {/* Sticky, not fixed: the page animates a transform, which would make a fixed bar jump. */}
+      <div className="sticky bottom-0 mt-auto border-t border-border bg-popover px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {count === 0 ? (
+          <Link
+            href={`/wallet?vendor=${stall.id}`}
+            className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            <FfPay size={22} aria-hidden />
+            Plati ovdje
+          </Link>
+        ) : (
+          <Link
+            href={`/wallet?vendor=${stall.id}&items=${items}`}
+            className="grid h-14 touch-manipulation grid-cols-[2rem_1fr_auto] items-center gap-3 rounded-2xl bg-primary px-3 text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            <span
+              aria-label={`${count} u košarici`}
+              className="flex size-8 items-center justify-center rounded-full bg-primary-foreground text-base text-primary tabular-nums"
+            >
+              {count}
+            </span>
+            <span className="text-center">Plati</span>
+            <span className="tabular-nums">{formatKM(totalCents / 100)}</span>
+          </Link>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** Quantity 0 shows a single round plus; from 1 it grows into minus, count and plus. */
+function Stepper({ name, qty, onChange }: { name: string; qty: number; onChange: (qty: number) => void }) {
+  const button =
+    "flex size-12 shrink-0 touch-manipulation items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-40";
+  if (qty === 0) {
+    return (
+      <button type="button" aria-label={`Dodaj ${name}`} onClick={() => onChange(1)} className={cn(button, "bg-muted")}>
+        <Plus className="size-5" aria-hidden />
+      </button>
+    );
+  }
+  return (
+    <div className="flex h-12 shrink-0 items-center rounded-full bg-muted">
+      <button type="button" aria-label={`Ukloni ${name}`} onClick={() => onChange(qty - 1)} className={button}>
+        <Minus className="size-5" aria-hidden />
+      </button>
+      <motion.span
+        key={qty}
+        initial={{ scale: 1.25 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+        aria-live="polite"
+        className="min-w-5 text-center text-base font-medium tabular-nums"
+      >
+        {qty}
+      </motion.span>
+      <button type="button" aria-label={`Dodaj ${name}`} disabled={qty >= MAX_QTY} onClick={() => onChange(qty + 1)} className={button}>
+        <Plus className="size-5" aria-hidden />
+      </button>
+    </div>
   );
 }
