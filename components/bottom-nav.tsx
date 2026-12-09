@@ -78,7 +78,7 @@ export function BottomNav() {
             <NavLink key={item.href} item={item} pathname={pathname} />
           ))}
           {pay ? (
-            <li role="presentation" className="flex h-16 items-end justify-center pb-3">
+            <li role="presentation" className="flex h-16 items-end justify-center pb-1.5">
               <span className="text-xs leading-[14px] font-medium text-foreground">Plati</span>
             </li>
           ) : null}
