@@ -54,7 +54,7 @@ export function BottomNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-16 touch-manipulation flex-col items-center justify-center gap-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset",
+                  "flex min-h-16 touch-manipulation flex-col items-center justify-center gap-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
               >

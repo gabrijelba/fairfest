@@ -27,7 +27,7 @@ export function HomeFestivals({ festivals }: { festivals: Festival[] }) {
               role="tab"
               aria-selected={selected}
               className={cn(
-                "h-12 touch-manipulation rounded-xl text-base font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
+                "h-12 touch-manipulation rounded-xl text-base font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
                 selected ? "bg-background text-foreground shadow-sm" : "text-muted-foreground",
               )}
               onClick={() => setTab(item.id)}
@@ -47,7 +47,10 @@ export function HomeFestivals({ festivals }: { festivals: Festival[] }) {
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
         >
           {visible.length === 0 ? (
-            <p className="px-1 py-8 text-center text-muted-foreground">Nema festivala.</p>
+            <div className="flex flex-col items-center gap-4 px-1 py-8">
+              <img src="/brand/logo-stacked-orange.svg" alt="FairFest" className="h-[64px] w-auto" />
+              <p className="text-center text-muted-foreground">Nema festivala.</p>
+            </div>
           ) : (
             <ul className="flex flex-col gap-3">
               {visible.map((festival) => (

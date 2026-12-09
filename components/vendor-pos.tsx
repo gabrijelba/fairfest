@@ -236,9 +236,12 @@ export function VendorPos({
 
   return (
     <div className="flex min-h-dvh flex-1 flex-col">
-      <header className="border-b border-border px-5 py-4 md:px-8">
-        <p className="text-sm font-semibold text-muted-foreground">Štand</p>
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{name}</h1>
+      <header className="flex items-center gap-3 border-b border-border px-5 py-4 md:px-8">
+        <img src="/brand/symbol-orange.svg" alt="FairFest" className="h-[28px] w-auto shrink-0" />
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">Štand</p>
+          <h1 className="text-3xl font-medium tracking-tight md:text-4xl">{name}</h1>
+        </div>
       </header>
 
       <div className="grid flex-1 md:grid-cols-[minmax(0,1.2fr)_minmax(22rem,28rem)]">
@@ -247,7 +250,7 @@ export function VendorPos({
           inert={locked}
           className={cn("px-5 py-4 md:px-8 md:py-6", locked && "opacity-40")}
         >
-          <h2 className="text-sm font-semibold text-muted-foreground">Jelovnik</h2>
+          <h2 className="text-sm font-medium text-muted-foreground">Jelovnik</h2>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {menu.map((item) => {
               const qty = source === "menu" ? (lines.find((line) => line.name === item.name)?.qty ?? 0) : 0;
@@ -261,10 +264,10 @@ export function VendorPos({
                     qty > 0 ? "border-primary ring-2 ring-primary" : "border-border",
                   )}
                 >
-                  <span className="text-lg font-semibold leading-tight">{item.name}</span>
-                  <span className="text-base font-semibold text-primary tabular-nums">{formatKM(toCents(item.priceKM))}</span>
+                  <span className="text-lg font-medium leading-tight">{item.name}</span>
+                  <span className="text-base font-medium text-primary tabular-nums">{formatKM(toCents(item.priceKM))}</span>
                   {qty > 0 ? (
-                    <span className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+                    <span className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
                       {qty}
                     </span>
                   ) : null}
@@ -291,7 +294,7 @@ export function VendorPos({
                 />
               </div>
               <div>
-                <p className="text-lg font-semibold">Neka gost skenira kod</p>
+                <p className="text-lg font-medium">Neka gost skenira kod</p>
                 <p className="mt-1 flex items-center justify-center gap-2 text-base text-muted-foreground">
                   <motion.span
                     aria-hidden
@@ -305,7 +308,7 @@ export function VendorPos({
               <button
                 type="button"
                 onClick={() => setCharge(null)}
-                className="min-h-12 touch-manipulation px-4 text-base font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                className="min-h-12 touch-manipulation px-4 text-base font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
                 Odustani
               </button>
@@ -313,11 +316,11 @@ export function VendorPos({
           ) : (
             <>
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold text-muted-foreground">Narudžba</h2>
+                <h2 className="text-sm font-medium text-muted-foreground">Narudžba</h2>
                 <button
                   type="button"
                   onClick={clearOrder}
-                  className="min-h-10 touch-manipulation rounded-xl px-3 text-sm font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                  className="min-h-10 touch-manipulation rounded-xl px-3 text-sm font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
                 >
                   Obriši
                 </button>
@@ -325,7 +328,7 @@ export function VendorPos({
 
               <div className="min-h-16">
                 {source === "keypad" && draftCents > 0 ? (
-                  <div className="flex items-center justify-between gap-3 text-lg font-semibold">
+                  <div className="flex items-center justify-between gap-3 text-lg font-medium">
                     <span>Ručni iznos</span>
                     <span className="tabular-nums">{formatKM(draftCents)}</span>
                   </div>
@@ -341,10 +344,10 @@ export function VendorPos({
                         >
                           <Minus className="size-5" aria-hidden />
                         </button>
-                        <span className="flex-1 text-base font-semibold">
+                        <span className="flex-1 text-base font-medium">
                           {line.qty}× {line.name}
                         </span>
-                        <span className="text-base font-semibold tabular-nums">{formatKM(line.priceCents * line.qty)}</span>
+                        <span className="text-base font-medium tabular-nums">{formatKM(line.priceCents * line.qty)}</span>
                       </li>
                     ))}
                   </ul>
@@ -360,7 +363,7 @@ export function VendorPos({
                     type="button"
                     aria-label={key === "back" ? "Obriši znamenku" : key === "," ? "Zarez" : key}
                     onClick={() => typeKey(key)}
-                    className="flex min-h-16 touch-manipulation items-center justify-center rounded-2xl bg-background text-2xl font-semibold ring-1 ring-border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
+                    className="flex min-h-16 touch-manipulation items-center justify-center rounded-2xl bg-background text-2xl font-medium ring-1 ring-border focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring active:bg-muted"
                   >
                     {key === "back" ? "⌫" : key}
                   </button>
@@ -373,7 +376,7 @@ export function VendorPos({
                 type="button"
                 onClick={naplati}
                 disabled={draftCents <= 0}
-                className="flex min-h-16 touch-manipulation items-center justify-center rounded-2xl bg-primary text-xl font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-40"
+                className="flex min-h-16 touch-manipulation items-center justify-center rounded-2xl bg-primary text-xl font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-40"
               >
                 Naplati
               </button>
@@ -446,8 +449,8 @@ function Total({
       onPointerCancel={onPointerCancel}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <p className="text-sm font-semibold text-muted-foreground">Ukupno</p>
-      <p className="text-5xl font-semibold tracking-tight tabular-nums">{formatKM(amount)}</p>
+      <p className="text-sm font-medium text-muted-foreground">Ukupno</p>
+      <p className="text-5xl font-medium tracking-tight tabular-nums">{formatKM(amount)}</p>
     </div>
   );
 }

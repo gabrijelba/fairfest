@@ -76,14 +76,15 @@ export function TicketPass({ ticket, fresh = false }: { ticket: OwnedTicket; fre
     >
       <div className="relative overflow-hidden bg-primary px-5 py-4 text-primary-foreground">
         <LiveShimmer />
-        <div className="relative">
-          <p className="text-sm font-semibold">Ulaznica #{ticket.tokenId}</p>
-          <h3 className="mt-1 text-xl font-semibold tracking-tight">{details?.festivalName ?? "Festival"}</h3>
+        <img src="/brand/symbol-blush.svg" alt="" className="absolute top-4 right-4 z-10 h-[28px] w-auto" />
+        <div className="relative pr-10">
+          <p className="text-sm font-medium">Ulaznica #{ticket.tokenId}</p>
+          <h3 className="mt-1 text-xl font-medium tracking-tight">{details?.festivalName ?? "Festival"}</h3>
           <p className="mt-1 text-sm text-primary-foreground/85">{details?.dateLabel ?? "Datum festivala"}</p>
         </div>
       </div>
       <div className="flex flex-col items-center gap-3 px-4 py-5">
-        <p className="text-lg font-semibold">{details?.typeName ?? "Ulaznica"}</p>
+        <p className="text-lg font-medium">{details?.typeName ?? "Ulaznica"}</p>
         <div className="relative size-[220px]">
           <svg viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`} className="absolute inset-0 size-full -rotate-90" aria-hidden>
             <circle
@@ -121,9 +122,9 @@ export function TicketPass({ ticket, fresh = false }: { ticket: OwnedTicket; fre
             />
           </div>
         </div>
-        <p className="text-3xl font-semibold tabular-nums tracking-tight">
+        <p className="text-3xl font-medium tabular-nums tracking-tight">
           {secondsLeft}
-          <span className="ml-1 text-base font-semibold text-muted-foreground">s</span>
+          <span className="ml-1 text-base font-medium text-muted-foreground">s</span>
         </p>
         <p className="text-center text-sm text-muted-foreground">QR se mijenja svakih 30 s</p>
         {ticket.hash ? (

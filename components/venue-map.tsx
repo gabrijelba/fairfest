@@ -250,7 +250,7 @@ export function VenueMap({
           type="button"
           aria-pressed={view === "list"}
           onClick={() => setView((current) => (current === "map" ? "list" : "map"))}
-          className="flex h-10 items-center gap-1 rounded-full bg-card px-2.5 text-sm font-semibold touch-manipulation focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="flex h-10 items-center gap-1 rounded-full bg-card px-2.5 text-sm font-medium touch-manipulation focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           {view === "map" ? <List className="size-4" aria-hidden /> : <MapIcon className="size-4" aria-hidden />}
           {view === "map" ? "Popis" : "Karta"}
@@ -313,7 +313,7 @@ export function VenueMap({
             rel="noreferrer"
             className="absolute bottom-3 left-3 z-10 max-w-[15rem] rounded-2xl bg-card px-3 py-2 shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
           >
-            <span className="block text-sm font-semibold leading-snug">Parking Pecara · izvan plana · Google Maps</span>
+            <span className="block text-sm font-medium leading-snug">Parking Pecara · izvan plana · Google Maps</span>
           </a>
         </div>
       ) : (
@@ -569,7 +569,7 @@ function StallList({
                 <span className="flex size-12 items-center justify-center rounded-xl bg-map-facility text-primary-foreground">
                   <FacilityListIcon icon={facility.icon} />
                 </span>
-                <span className="text-base font-semibold">{facility.label}</span>
+                <span className="text-base font-medium">{facility.label}</span>
               </li>
             ))
           : stalls.map((vendor) => {
@@ -594,7 +594,7 @@ function StallList({
                     </span>
                     <span className="min-w-0">
                       <span className="block text-sm text-muted-foreground">{categoryLabel[stallKind(vendor)]}</span>
-                      <span className="block truncate text-base font-semibold">{vendor.name}</span>
+                      <span className="block truncate text-base font-medium">{vendor.name}</span>
                     </span>
                   </button>
                   <HeartButton
@@ -663,7 +663,7 @@ function StallSheet({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <SheetTitle className="text-2xl font-semibold tracking-tight">{stall.name}</SheetTitle>
+                    <SheetTitle className="text-2xl font-medium tracking-tight">{stall.name}</SheetTitle>
                     {stall.sponsored ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
                         <FfSponsor size={14} aria-hidden />
@@ -687,14 +687,14 @@ function StallSheet({
                   className="flex items-center justify-between gap-3 border-b border-border py-3 text-base"
                 >
                   <span>{item.name}</span>
-                  <span className="shrink-0 font-semibold tabular-nums">{formatKM(item.priceKM)}</span>
+                  <span className="shrink-0 font-medium tabular-nums">{formatKM(item.priceKM)}</span>
                 </li>
               ))}
             </ul>
             <div className="flex flex-col gap-2 px-5 pt-3">
               <Link
                 href={`/wallet?vendor=${stall.id}`}
-                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
                 <FfPay size={22} aria-hidden />
                 Plati ovdje
@@ -703,7 +703,7 @@ function StallSheet({
                 href={mapsDirections(`${stall.name}, ${place}`)}
                 target="_blank"
                 rel="noreferrer"
-                className="flex h-12 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-border bg-card text-base font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                className="flex h-12 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-border bg-card text-base font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
                 <Navigation className="size-5" aria-hidden />
                 Upute

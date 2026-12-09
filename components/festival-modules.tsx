@@ -27,7 +27,7 @@ export function FestivalModules({ festival }: { festival: Festival }) {
           <Link
             key={tab.module}
             href={tab.href(festival.slug)}
-            className="flex min-h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-muted px-3 text-base font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+            className="flex min-h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-muted px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
           >
             <Icon className="size-5" aria-hidden />
             {tab.label}

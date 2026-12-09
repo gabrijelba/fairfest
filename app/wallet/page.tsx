@@ -20,7 +20,7 @@ export default async function WalletPage({
   return (
     <div className="flex flex-col gap-4 px-4 pt-6 pb-8">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Novčanik</h1>
+        <h1 className="text-3xl font-medium tracking-tight">Novčanik</h1>
         <p className="text-base text-muted-foreground">Stanje, nadoplata i povijest plaćanja.</p>
       </div>
       <BalanceCard />

@@ -108,7 +108,7 @@ export function TopUpSheet({ open, onOpenChange }: { open: boolean; onOpenChange
           <>
             <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-border" />
             <SheetHeader className="px-5 pt-4">
-              <SheetTitle className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+              <SheetTitle className="flex items-center gap-2 text-2xl font-medium tracking-tight">
                 <FfTopUp size={24} aria-hidden />
                 Nadoplata
               </SheetTitle>
@@ -124,7 +124,7 @@ export function TopUpSheet({ open, onOpenChange }: { open: boolean; onOpenChange
                     aria-pressed={selected}
                     onClick={() => setAmount(value)}
                     className={cn(
-                      "h-14 touch-manipulation rounded-2xl text-lg font-semibold tabular-nums focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
+                      "h-14 touch-manipulation rounded-2xl text-lg font-medium tabular-nums focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
                       selected ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
                     )}
                   >
@@ -138,7 +138,7 @@ export function TopUpSheet({ open, onOpenChange }: { open: boolean; onOpenChange
                 type="button"
                 aria-label="Apple Pay"
                 onClick={() => void pay()}
-                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-pay-apple text-base font-semibold text-pay-apple-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-pay-apple text-base font-medium text-pay-apple-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
                 <AppleMark />
                 Pay
@@ -147,7 +147,7 @@ export function TopUpSheet({ open, onOpenChange }: { open: boolean; onOpenChange
                 type="button"
                 aria-label="Google Pay"
                 onClick={() => void pay()}
-                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-border bg-pay-google text-base font-semibold text-pay-google-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-border bg-pay-google text-base font-medium text-pay-google-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
                 <GoogleMark />
                 Pay
@@ -158,7 +158,7 @@ export function TopUpSheet({ open, onOpenChange }: { open: boolean; onOpenChange
         ) : (
           <div className="flex flex-col items-center gap-5 px-5 py-12 text-center">
             <div className="size-16 animate-spin rounded-full border-4 border-muted border-t-primary" />
-            <p className="text-lg font-semibold">
+            <p className="text-lg font-medium">
               {phase === "processing" ? "Obrađujem plaćanje…" : "Dodajem saldo…"}
             </p>
             <div className="h-2 w-full overflow-hidden rounded-full bg-muted">

@@ -15,12 +15,12 @@ export function BalanceCard() {
   return (
     <>
       <section className="rounded-3xl bg-primary px-5 py-5 text-primary-foreground">
-        <p className="text-sm font-semibold">Stanje</p>
+        <p className="text-sm font-medium">Stanje</p>
         {wallet.status === "demo" ? <p className="mt-1 text-sm text-primary-foreground/80">Demo korisnik</p> : null}
         {wallet.status === "account" && wallet.address ? (
           <p className="mt-1 text-sm text-primary-foreground/80">{shortAddress(wallet.address)}</p>
         ) : null}
-        <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">
+        <p className="mt-1 text-4xl font-medium tracking-tight tabular-nums">
           {wallet.booted ? formatKM(wallet.cents) : "\u00a0"}
         </p>
         {wallet.settingUp ? <p className="mt-2 text-sm">Pripremam novčanik…</p> : null}
@@ -31,7 +31,7 @@ export function BalanceCard() {
           type="button"
           onClick={() => (connected ? setTopUpOpen(true) : wallet.openLogin())}
           disabled={!wallet.booted}
-          className="mt-4 flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-xl bg-primary-foreground text-base font-semibold text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-background disabled:opacity-60"
+          className="mt-4 flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-xl bg-primary-foreground text-base font-medium text-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-background disabled:opacity-60"
         >
           {connected ? <FfTopUp size={20} aria-hidden /> : null}
           {!wallet.booted ? "…" : connected ? "Nadoplati" : "Prijavi se"}

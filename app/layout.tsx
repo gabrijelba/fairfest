@@ -3,7 +3,6 @@ import { Inter } from "next/font/google";
 import { ThirdwebProvider } from "thirdweb/react";
 import { AppShell } from "@/components/app-shell";
 import { WalletProvider } from "@/components/wallet-provider";
-import { themeColor } from "@/lib/brand";
 import "./globals.css";
 
 const sans = Inter({
@@ -31,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor,
+  themeColor: "#C2410C",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
@@ -44,6 +43,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="hr"
       className={`${sans.variable} h-full antialiased`}
     >
+      <head>
+        <meta name="theme-color" content="#C2410C" />
+      </head>
       <body className="min-h-dvh bg-shell font-sans text-foreground">
         <ThirdwebProvider>
           <WalletProvider>

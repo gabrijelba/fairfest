@@ -299,14 +299,14 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
         type="button"
         onClick={start}
         disabled={!wallet.booted}
-        className="flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-2xl bg-foreground text-lg font-semibold text-background focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+        className="flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-2xl bg-foreground text-lg font-medium text-background focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
       >
         <FfPay size={22} aria-hidden />
         Plati
       </button>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">Povijest</h2>
+        <h2 className="text-lg font-medium">Povijest</h2>
         {payments.length === 0 ? (
           <p className="text-base text-muted-foreground">Još nema plaćanja.</p>
         ) : (
@@ -314,11 +314,11 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
             {payments.map((item) => (
               <li key={item.orderId} className="flex items-center justify-between gap-3 border-b border-border py-3">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">{item.vendorName}</p>
+                  <p className="truncate font-medium">{item.vendorName}</p>
                   <p className="text-sm text-muted-foreground">{formatWhen(item.at)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold tabular-nums">{formatKM(item.amount)}</p>
+                  <p className="font-medium tabular-nums">{formatKM(item.amount)}</p>
                   {item.hash ? (
                     <BasescanLink href={basescanTxUrl(item.hash)} className="text-sm text-primary">
                       Basescan
@@ -349,7 +349,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
       {phase === "scan" ? (
         <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col bg-background">
           <div className="flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
-            <h2 className="flex items-center gap-2 text-xl font-semibold">
+            <h2 className="flex items-center gap-2 text-xl font-medium">
               <FfQrScan size={22} aria-hidden />
               Skeniraj QR
             </h2>
@@ -360,7 +360,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                 setScanError(null);
                 setPhase(stall ? "choose" : "idle");
               }}
-              className="min-h-12 touch-manipulation rounded-xl px-3 text-base font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              className="min-h-12 touch-manipulation rounded-xl px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
             >
               Zatvori
             </button>
@@ -387,7 +387,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                   setScanError(null);
                   setPhase("amount");
                 }}
-                className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
                 Unesi iznos
               </button>
@@ -412,7 +412,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
           {phase === "choose" && stall ? (
             <>
               <SheetHeader className="px-5 pt-4">
-                <SheetTitle className="text-2xl font-semibold tracking-tight">{stall.name}</SheetTitle>
+                <SheetTitle className="text-2xl font-medium tracking-tight">{stall.name}</SheetTitle>
                 <SheetDescription className="text-base">Skeniraj kod sa štanda ili upiši iznos.</SheetDescription>
               </SheetHeader>
               <div className="flex flex-col gap-3 px-5">
@@ -423,7 +423,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                     setScanError(null);
                     setPhase("scan");
                   }}
-                  className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                  className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
                 >
                   <FfQrScan size={22} aria-hidden />
                   Skeniraj QR
@@ -434,7 +434,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                     setError(null);
                     setPhase("amount");
                   }}
-                  className="flex h-14 touch-manipulation items-center justify-center rounded-2xl border border-border bg-card text-lg font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                  className="flex h-14 touch-manipulation items-center justify-center rounded-2xl border border-border bg-card text-lg font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
                 >
                   Unesi iznos
                 </button>
@@ -445,11 +445,11 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
           {phase === "amount" && stall ? (
             <>
               <SheetHeader className="px-5 pt-4">
-                <SheetTitle className="text-2xl font-semibold tracking-tight">Unesi iznos</SheetTitle>
+                <SheetTitle className="text-2xl font-medium tracking-tight">Unesi iznos</SheetTitle>
                 <SheetDescription className="text-base">{stall.name}</SheetDescription>
               </SheetHeader>
               <div className="flex flex-col gap-4 px-5">
-                <p className="text-center text-4xl font-semibold tabular-nums">{formatKM(keypadToCents(keypad))}</p>
+                <p className="text-center text-4xl font-medium tabular-nums">{formatKM(keypadToCents(keypad))}</p>
                 <div className="grid grid-cols-3 gap-2">
                   {keys.flat().map((key) => (
                     <button
@@ -457,7 +457,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                       type="button"
                       aria-label={key === "back" ? "Obriši znamenku" : key === "," ? "Zarez" : key}
                       onClick={() => setKeypad((current) => (key === "back" ? current.slice(0, -1) : appendKey(current, key)))}
-                      className="flex min-h-14 touch-manipulation items-center justify-center rounded-2xl bg-muted text-2xl font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                      className="flex min-h-14 touch-manipulation items-center justify-center rounded-2xl bg-muted text-2xl font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
                     >
                       {key === "back" ? "⌫" : key}
                     </button>
@@ -467,7 +467,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                   type="button"
                   onClick={continueManual}
                   disabled={keypadToCents(keypad) <= 0}
-                  className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-40"
+                  className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-40"
                 >
                   Nastavi
                 </button>
@@ -478,7 +478,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
           {phase === "confirm" && draft ? (
             <>
               <SheetHeader className="px-5 pt-4">
-                <SheetTitle className="text-2xl font-semibold tracking-tight text-balance">
+                <SheetTitle className="text-2xl font-medium tracking-tight text-balance">
                   Plati {formatKM(draft.amount)} — {draft.name}?
                 </SheetTitle>
                 <SheetDescription className="text-base">Iznos ide štandu i organizatoru.</SheetDescription>
@@ -489,7 +489,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                   type="button"
                   onClick={() => void confirmPay()}
                   disabled={paying}
-                  className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+                  className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
                 >
                   <FfPay size={22} aria-hidden />
                   {paying ? "Plaćam…" : wallet.status === "logged-out" ? "Prijavi se" : "Plati"}
@@ -506,7 +506,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                     }
                   }}
                   disabled={paying}
-                  className="flex h-12 touch-manipulation items-center justify-center rounded-2xl text-base font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+                  className="flex h-12 touch-manipulation items-center justify-center rounded-2xl text-base font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
                 >
                   Odustani
                 </button>

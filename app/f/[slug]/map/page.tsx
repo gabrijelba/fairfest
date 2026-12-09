@@ -53,8 +53,8 @@ export default async function MapPage({
           <span className="sr-only">Natrag</span>
         </Link>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-primary">{festival.name}</p>
-          <h1 className="text-xl font-semibold tracking-tight">Karta</h1>
+          <p className="truncate text-sm font-medium text-primary">{festival.name}</p>
+          <h1 className="text-xl font-medium tracking-tight">Karta</h1>
         </div>
       </div>
       <Suspense fallback={<p className="px-4 py-6 text-base text-muted-foreground">Učitavam kartu…</p>}>

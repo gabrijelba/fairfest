@@ -23,8 +23,8 @@ export function LoginSheet() {
       >
         <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-border" />
         <SheetHeader className="px-5 pt-4">
-          <p className="text-sm font-medium tracking-tight text-primary">FairFest</p>
-          <SheetTitle className="text-2xl font-semibold tracking-tight">Prijavi se</SheetTitle>
+          <img src="/brand/logo-stacked-orange.svg" alt="FairFest" className="mx-auto h-[64px] w-auto" />
+          <SheetTitle className="text-2xl font-medium tracking-tight">Prijavi se</SheetTitle>
           <SheetDescription className="text-base">
             Google račun otvara tvoj festival novčanik. Jedan telefon za ulaznicu i plaćanje.
           </SheetDescription>
@@ -34,7 +34,7 @@ export function LoginSheet() {
             type="button"
             onClick={() => void wallet.loginWithGoogle()}
             disabled={wallet.connecting}
-            className="flex h-14 touch-manipulation items-center justify-center gap-3 rounded-2xl border border-border bg-card text-base font-semibold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+            className="flex h-14 touch-manipulation items-center justify-center gap-3 rounded-2xl border border-border bg-card text-base font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
           >
             <GoogleMark />
             {wallet.connecting ? "Prijava…" : "Prijavi se Googleom"}
@@ -44,7 +44,7 @@ export function LoginSheet() {
             type="button"
             onClick={wallet.continueAsDemo}
             disabled={wallet.connecting}
-            className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-base font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+            className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-base font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
           >
             Nastavi kao demo korisnik
           </button>

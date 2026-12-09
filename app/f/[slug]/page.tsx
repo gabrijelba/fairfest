@@ -43,10 +43,10 @@ export default async function FestivalPage({
       </div>
       <div className="flex flex-col gap-5 px-4 py-5">
         <header className="flex flex-col gap-1">
-          <p className="text-sm font-semibold text-primary">
+          <p className="text-sm font-medium text-primary">
             {formatFestivalTiming(festival.dateFrom, festival.dateTo)}
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight text-balance">{festival.name}</h1>
+          <h1 className="text-3xl font-medium tracking-tight text-balance">{festival.name}</h1>
           <p className="text-base text-foreground">{formatDateRange(festival.dateFrom, festival.dateTo)}</p>
           <p className="flex items-center gap-1.5 text-base text-muted-foreground">
             <MapPin className="size-4 shrink-0" aria-hidden />
@@ -66,12 +66,16 @@ export default async function FestivalPage({
                 {festival.sponsor.name}
               </p>
               {festival.sponsor.offer ? (
-                <p className="text-base leading-snug font-semibold">{festival.sponsor.offer}</p>
+                <p className="text-base leading-snug font-medium">{festival.sponsor.offer}</p>
               ) : null}
             </div>
           </div>
         ) : null}
         <FestivalModules festival={festival} />
+        <p className="flex items-center justify-center gap-1.5 font-sans text-[12px] font-normal text-[#1F3A5F]">
+          <img src="/brand/symbol-ink.svg" alt="" className="h-[16px] w-auto" />
+          Powered by FairFest
+        </p>
       </div>
     </div>
   );

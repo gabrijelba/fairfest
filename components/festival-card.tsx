@@ -20,7 +20,7 @@ export function FestivalCard({ festival }: { festival: Festival }) {
           />
           <span
             className={cn(
-              "absolute top-3 left-3 rounded-full px-3 py-1 text-sm font-semibold",
+              "absolute top-3 left-3 rounded-full px-3 py-1 text-sm font-medium",
               live
                 ? "bg-primary text-primary-foreground"
                 : "bg-foreground text-background",
@@ -30,7 +30,7 @@ export function FestivalCard({ festival }: { festival: Festival }) {
           </span>
         </div>
         <div className="flex flex-col gap-1 px-4 py-4">
-          <h2 className="text-lg font-semibold tracking-tight">{festival.name}</h2>
+          <h2 className="text-lg font-medium tracking-tight">{festival.name}</h2>
           <p className="text-sm text-muted-foreground">
             {formatDateRange(festival.dateFrom, festival.dateTo)} · {festival.location}
           </p>

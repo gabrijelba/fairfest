@@ -89,8 +89,8 @@ export function GateScan() {
   return (
     <div className="flex min-h-[calc(100dvh-env(safe-area-inset-top))] w-full flex-1 flex-col">
       <header className="px-4 pt-4 pb-3">
-        <p className="text-sm font-medium tracking-tight text-primary">FairFest</p>
-        <h1 className="text-3xl font-semibold tracking-tight">Ulaz</h1>
+        <img src="/brand/symbol-orange.svg" alt="FairFest" className="h-[28px] w-auto" />
+        <h1 className="text-3xl font-medium tracking-tight">Ulaz</h1>
       </header>
       <div className="flex min-h-72 flex-1 items-center justify-center overflow-hidden bg-foreground">
         <QrScanner
@@ -128,7 +128,7 @@ export function GateScan() {
             {phase === "checking" ? (
               <>
                 <div className="size-16 animate-spin rounded-full border-4 border-muted border-t-primary" />
-                <p className="text-2xl font-semibold">Provjeravam…</p>
+                <p className="text-2xl font-medium">Provjeravam…</p>
               </>
             ) : ok ? (
               <>
@@ -157,7 +157,7 @@ export function GateScan() {
                 >
                   <XIcon className="size-16" strokeWidth={3} aria-hidden />
                 </motion.div>
-                <h2 className="text-balance text-3xl font-semibold tracking-tight">
+                <h2 className="text-balance text-3xl font-medium tracking-tight">
                   {result?.kind === "bad" ? result.reason : txErrorMessage()}
                 </h2>
               </>

@@ -58,12 +58,12 @@ export function TicketsScreen() {
   return (
     <div className="flex flex-col gap-8 px-4 pt-6 pb-8">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Ulaznice</h1>
+        <h1 className="text-3xl font-medium tracking-tight">Ulaznice</h1>
         <p className="text-base text-muted-foreground">Kupi ulaznicu ili pokaži QR na ulazu.</p>
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">Kupi ulaznicu</h2>
+        <h2 className="text-xl font-medium tracking-tight">Kupi ulaznicu</h2>
         {upcoming.length === 0 ? (
           <p className="rounded-2xl bg-muted px-4 py-5 text-base text-muted-foreground">
             Nema ulaznica za nadolazeće festivale.
@@ -78,7 +78,7 @@ export function TicketsScreen() {
               />
               <div className="flex flex-col gap-3 p-4">
                 <div>
-                  <h3 className="text-lg font-semibold tracking-tight">{festival.name}</h3>
+                  <h3 className="text-lg font-medium tracking-tight">{festival.name}</h3>
                   <p className="text-sm text-muted-foreground">
                     {formatDateRange(festival.dateFrom, festival.dateTo)} · {festival.location}
                   </p>
@@ -92,12 +92,12 @@ export function TicketsScreen() {
                     className="flex touch-manipulation flex-col gap-3 rounded-2xl bg-muted p-4 text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
                   >
                     <span className="flex items-start justify-between gap-3">
-                      <span className="min-w-0 flex-1 text-lg font-semibold">{type.name}</span>
-                      <span className="shrink-0 text-lg font-semibold whitespace-nowrap tabular-nums">
+                      <span className="min-w-0 flex-1 text-lg font-medium">{type.name}</span>
+                      <span className="shrink-0 text-lg font-medium whitespace-nowrap tabular-nums">
                         {formatKM(type.priceKM)}
                       </span>
                     </span>
-                    <span className="flex h-12 items-center justify-center rounded-xl bg-primary text-base font-semibold text-primary-foreground">
+                    <span className="flex h-12 items-center justify-center rounded-xl bg-primary text-base font-medium text-primary-foreground">
                       {wallet.booted ? (wallet.address ? "Kupi" : "Prijavi se") : "…"}
                     </span>
                   </button>
@@ -109,7 +109,7 @@ export function TicketsScreen() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">Moje ulaznice</h2>
+        <h2 className="text-xl font-medium tracking-tight">Moje ulaznice</h2>
         {tickets.length === 0 ? (
           <p className="rounded-2xl bg-muted px-4 py-5 text-base text-muted-foreground">
             Još nemaš ulaznica. Kupi jednu iznad.
@@ -243,29 +243,29 @@ function BuyTicketSheet({
           <>
             <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-border" />
             <SheetHeader className="px-5 pt-4">
-              <SheetTitle className="text-2xl font-semibold tracking-tight">Plaćanje karticom</SheetTitle>
+              <SheetTitle className="text-2xl font-medium tracking-tight">Plaćanje karticom</SheetTitle>
               <SheetDescription className="text-base">
                 {offer.type.name} · {offer.festival.name}
               </SheetDescription>
             </SheetHeader>
             <div className="mx-5 overflow-hidden rounded-2xl bg-foreground px-4 py-4 text-background">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold tracking-wide">FAIRFEST</p>
-                <p className="text-xs font-semibold tracking-widest opacity-70">KARTICA</p>
+                <p className="text-sm font-medium tracking-wide">FAIRFEST</p>
+                <p className="text-xs font-medium tracking-widest opacity-70">KARTICA</p>
               </div>
               <div className="mt-5 h-8 w-11 rounded-md bg-[#e2b15a]" aria-hidden />
               <p className="mt-5 font-mono text-lg tracking-[0.18em]">•••• •••• •••• 4242</p>
-              <div className="mt-4 flex justify-between text-xs font-semibold tracking-wide opacity-80">
+              <div className="mt-4 flex justify-between text-xs font-medium tracking-wide opacity-80">
                 <span>DEMO KORISNIK</span>
                 <span>12/28</span>
               </div>
             </div>
             <div className="flex flex-col gap-3 px-5">
-              <p className="text-center text-3xl font-semibold tabular-nums">{price}</p>
+              <p className="text-center text-3xl font-medium tabular-nums">{price}</p>
               <button
                 type="button"
                 onClick={() => void pay()}
-                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
                 <FfPay size={22} aria-hidden />
                 Plati {price}
@@ -281,10 +281,10 @@ function BuyTicketSheet({
           <div className="flex flex-col items-center gap-5 px-5 py-12 text-center">
             <div className="size-16 animate-spin rounded-full border-4 border-muted border-t-primary" />
             <div>
-              <p className="text-lg font-semibold">
+              <p className="text-lg font-medium">
                 {phase === "processing" ? "Obrađujem plaćanje…" : "Izdajem ulaznicu…"}
               </p>
-              <p className="mt-2 text-3xl font-semibold tabular-nums">{price}</p>
+              <p className="mt-2 text-3xl font-medium tabular-nums">{price}</p>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
               <motion.div

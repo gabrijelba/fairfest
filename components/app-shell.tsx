@@ -24,6 +24,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             showNav && "pb-[calc(4.75rem+env(safe-area-inset-bottom))]",
           )}
         >
+          {showNav ? (
+            <header className="px-4 pt-5">
+              <img src="/brand/logo-horizontal-orange.svg" alt="FairFest" className="h-[24px] w-auto" />
+            </header>
+          ) : null}
           {children}
         </div>
         {showNav ? <BottomNav /> : null}
