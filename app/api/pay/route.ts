@@ -1,4 +1,4 @@
-import { createPublicClient, createWalletClient, http, keccak256, maxUint256, toBytes } from "viem";
+import { createPublicClient, createWalletClient, http, isAddress, keccak256, maxUint256, toBytes } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { addresses, chain, fairKmAbi, festivalPayAbi } from "@/lib/contracts";
 import { txErrorMessage } from "@/lib/errors";
@@ -6,11 +6,13 @@ import { txErrorMessage } from "@/lib/errors";
 /** amount is FairKM cents (5,00 KM = 500). orderId is hashed as keccak256(utf8 bytes). */
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
+  const payer = body?.payer;
   const vendorId = Number(body?.vendorId);
   const amount = Number(body?.amount);
   const orderId = typeof body?.orderId === "string" ? body.orderId.trim() : "";
 
   if (
+    !isAddress(payer) ||
     !Number.isInteger(vendorId) ||
     vendorId <= 0 ||
     !Number.isInteger(amount) ||
@@ -37,7 +39,18 @@ export async function POST(request: Request) {
     const publicClient = createPublicClient({ chain, transport });
     const walletClient = createWalletClient({ account, chain, transport });
     const value = BigInt(amount);
+    const held = (await publicClient.readContract({
+      address: token,
+      abi: fairKmAbi,
+      functionName: "balanceOf",
+      args: [payer],
+    })) as bigint;
+    if (held < value) {
+      return Response.json({ error: "Nemaš dovoljno sredstava" }, { status: 402 });
+    }
 
+    // Stage fallback when sponsored gas never lands. Do not burn the visitor.
+    // Mint only this charge, which they already hold.
     const mintHash = await walletClient.writeContract({
       address: token,
       abi: fairKmAbi,

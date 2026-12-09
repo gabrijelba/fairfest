@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStor
 import { motion } from "framer-motion";
 import { usePathname, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { useActiveAccount } from "thirdweb/react";
+import type { Account } from "thirdweb/wallets";
 import { FfOffline, FfRefund, FfReminder, FfSponsor, FfTopUp } from "@/components/icons";
 import { useWallet } from "@/components/wallet-provider";
 import {
@@ -73,54 +73,63 @@ export function QueueRow({ item }: { item: QueueEntry }) {
   );
 }
 
+const FLUSH_TIMEOUT_MS = 20_000;
+let flushing = false;
+
+export async function flushQueue(walletCtx: {
+  status: "logged-out" | "demo" | "account";
+  account: Account | undefined;
+  deductDemo: (cents: number) => void;
+  refreshBalance: () => Promise<void>;
+}) {
+  if (flushing || readOffline() || readQueue().length === 0) return;
+  flushing = true;
+  try {
+    const pending = readQueue();
+    for (const item of pending) {
+      if (readOffline()) break;
+      try {
+        const hash = await withTimeout(
+          submitFestivalPayment({
+            draft: { vendorId: item.vendorId, amount: item.cents, orderId: item.id },
+            status: walletCtx.status,
+            account: walletCtx.account,
+            deductDemo: walletCtx.deductDemo,
+            refreshBalance: walletCtx.refreshBalance,
+          }),
+          FLUSH_TIMEOUT_MS,
+        );
+        markQueueSynced(item.id);
+        await wait(900);
+        rememberPayment({
+          orderId: item.id,
+          vendorId: item.vendorId,
+          vendorName: item.vendorName,
+          amount: item.cents,
+          hash,
+          at: Date.now(),
+        });
+        removeQueued(item.id);
+      } catch (caught) {
+        const message = caught instanceof Error && caught.message ? caught.message : txErrorMessage(caught);
+        markQueueError(item.id, message);
+      }
+    }
+  } finally {
+    flushing = false;
+  }
+}
+
 export function DemoPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const wallet = useWallet();
-  const account = useActiveAccount();
   const queue = useSyncExternalStore(subscribeDemo, readQueue, serverQueue);
   const offline = useSyncExternalStore(subscribeDemo, readOffline, serverOffline);
-  const flushing = useRef(false);
   const noticeTimer = useRef<number | null>(null);
   const [adding, setAdding] = useState(false);
   const openPanel = useCallback(() => onOpenChange(true), [onOpenChange]);
 
-  async function toggleOffline() {
-    if (offline) {
-      setOffline(false);
-      if (flushing.current) return;
-      flushing.current = true;
-      try {
-        const pending = readQueue();
-        for (const item of pending) {
-          if (readOffline()) break;
-          try {
-            const hash = await submitFestivalPayment({
-              draft: { vendorId: item.vendorId, amount: item.cents, orderId: item.id },
-              status: wallet.status,
-              account,
-              deductDemo: wallet.deductDemo,
-              refreshBalance: wallet.refreshBalance,
-            });
-            markQueueSynced(item.id);
-            await wait(900);
-            rememberPayment({
-              orderId: item.id,
-              vendorId: item.vendorId,
-              vendorName: item.vendorName,
-              amount: item.cents,
-              hash,
-              at: Date.now(),
-            });
-            removeQueued(item.id);
-          } catch (caught) {
-            markQueueError(item.id, txErrorMessage(caught));
-          }
-        }
-      } finally {
-        flushing.current = false;
-      }
-      return;
-    }
-    setOffline(true);
+  function toggleOffline() {
+    setOffline(!offline);
   }
 
   async function addFifty() {
@@ -270,4 +279,20 @@ function keepOnReset(key: string) {
 
 function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function withTimeout<T>(work: Promise<T>, ms: number) {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Nešto je pošlo po zlu, pokušaj ponovno")), ms);
+    work.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
 }

@@ -3,7 +3,10 @@ import type { Account } from "thirdweb/wallets";
 import { keccak256, toBytes } from "viem";
 import { addresses, festivalPayAbi } from "@/lib/contracts";
 import { txErrorMessage } from "@/lib/errors";
+import { readFairKmBalance } from "@/lib/fairkm";
 import { client, thirdwebChain } from "@/lib/thirdweb";
+
+const UNKNOWN_TX_ERROR = "Nešto je pošlo po zlu, pokušaj ponovno";
 
 type WalletStatus = "logged-out" | "demo" | "account";
 
@@ -13,7 +16,7 @@ export type PaymentDraft = {
   orderId: string;
 };
 
-/** The same send the wallet uses for "Plati": sponsored pay, then the server route, then the demo balance. */
+/** Sponsored visitor payment. A known contract failure never falls back to the server. */
 export async function submitFestivalPayment(input: {
   draft: PaymentDraft;
   status: WalletStatus;
@@ -22,7 +25,16 @@ export async function submitFestivalPayment(input: {
   refreshBalance: () => Promise<void>;
 }): Promise<`0x${string}` | null> {
   let paidHash: `0x${string}` | null = null;
-  if (input.status === "account" && input.account && client && addresses.festivalPay) {
+  const payer = input.account?.address as `0x${string}` | undefined;
+
+  if (input.status === "account" && payer) {
+    const balance = await readFairKmBalance(payer);
+    if (balance < input.draft.amount) {
+      throw new Error("Nemaš dovoljno sredstava");
+    }
+  }
+
+  if (input.status === "account" && input.account && payer && client && addresses.festivalPay) {
     try {
       const contract = getContract({
         client,
@@ -39,11 +51,16 @@ export async function submitFestivalPayment(input: {
       paidHash = receipt.transactionHash;
     } catch (caught) {
       console.error("sponsored pay failed", caught);
-      paidHash = await payWithServer(input.draft);
+      const message = txErrorMessage(caught);
+      if (message !== UNKNOWN_TX_ERROR) {
+        throw new Error(message);
+      }
+      paidHash = await payWithServer(input.draft, payer);
     }
   } else {
     try {
-      paidHash = await payWithServer(input.draft);
+      if (!payer) throw new Error(txErrorMessage());
+      paidHash = await payWithServer(input.draft, payer);
     } catch (caught) {
       if (input.status !== "demo") throw caught;
       paidHash = null;
@@ -54,11 +71,16 @@ export async function submitFestivalPayment(input: {
   return paidHash;
 }
 
-async function payWithServer(draft: PaymentDraft) {
+async function payWithServer(draft: PaymentDraft, payer: `0x${string}`) {
   const response = await fetch("/api/pay", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ vendorId: draft.vendorId, amount: draft.amount, orderId: draft.orderId }),
+    body: JSON.stringify({
+      vendorId: draft.vendorId,
+      amount: draft.amount,
+      orderId: draft.orderId,
+      payer,
+    }),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || typeof data.hash !== "string") {
