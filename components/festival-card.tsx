@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { getFestivalTheme } from "@/data/festival-themes";
 import type { Festival } from "@/data/types";
-import { formatDateRange, formatFestivalTiming } from "@/lib/format";
+import { formatFestivalTiming } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function FestivalCard({ festival }: { festival: Festival }) {
-  const live = festival.status === "now";
   const theme = getFestivalTheme(festival.slug);
+  // The city is what follows the last comma: "Park ..., Široki Brijeg" becomes "Široki Brijeg".
+  const city = festival.location.split(",").pop()?.trim() || festival.location;
 
   return (
     <li>
@@ -17,7 +18,7 @@ export function FestivalCard({ festival }: { festival: Festival }) {
         <div className="relative">
           <div
             aria-hidden
-            className="h-40 bg-cover"
+            className="h-[150px] bg-cover"
             style={{ backgroundImage: `url(${festival.heroImage})`, backgroundPosition: festival.heroFocus ?? "50% 50%" }}
           />
           {theme?.logo ? (
@@ -28,22 +29,13 @@ export function FestivalCard({ festival }: { festival: Festival }) {
               <img src={theme.logo} alt="" className="h-[22px] w-auto" />
             </span>
           ) : null}
-          <span
-            className={cn(
-              "absolute top-3 rounded-full px-3 py-1 text-sm font-medium",
-              theme?.logo ? "right-3" : "left-3",
-              live ? "bg-primary text-primary-foreground" : "bg-foreground text-background",
-            )}
-          >
-            {formatFestivalTiming(festival.dateFrom, festival.dateTo)}
-          </span>
         </div>
-        <div className="flex flex-col gap-1 px-4 py-4" style={theme ? { backgroundColor: theme.bg } : undefined}>
+        <div className="flex flex-col gap-0.5 px-4 py-3" style={theme ? { backgroundColor: theme.bg } : undefined}>
           <h2 className="text-lg font-medium tracking-tight" style={theme ? { color: theme.text } : undefined}>
             {festival.name}
           </h2>
           <p className={cn("text-sm", !theme && "text-muted-foreground")} style={theme ? { color: theme.accent } : undefined}>
-            {formatDateRange(festival.dateFrom, festival.dateTo)} · {festival.location}
+            {formatFestivalTiming(festival.dateFrom, festival.dateTo)} · {city}
           </p>
         </div>
       </Link>
