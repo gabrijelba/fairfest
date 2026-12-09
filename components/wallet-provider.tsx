@@ -1,0 +1,221 @@
+"use client";
+
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AutoConnect, useActiveAccount, useActiveWallet, useConnect, useDisconnect } from "thirdweb/react";
+import { chainReady, toCents } from "@/lib/contracts";
+import { addDemoCents, clearDemoMode, DEMO_ADDRESS, readDemoSession, startDemo } from "@/lib/demo-wallet";
+import { readFairKmBalance } from "@/lib/fairkm";
+import { accountIsReady, setupAccount } from "@/lib/setup-account";
+import { client, festivalWallet, thirdwebChain } from "@/lib/thirdweb";
+
+const setupInflight = new Map<string, Promise<void>>();
+
+type WalletStatus = "logged-out" | "demo" | "account";
+
+type WalletContextValue = {
+  ready: boolean;
+  booted: boolean;
+  status: WalletStatus;
+  address: `0x${string}` | null;
+  cents: number;
+  settingUp: boolean;
+  setupError: boolean;
+  loginOpen: boolean;
+  loginError: string | null;
+  connecting: boolean;
+  openLogin: () => void;
+  closeLogin: () => void;
+  loginWithGoogle: () => Promise<void>;
+  continueAsDemo: () => void;
+  topUp: (km: number) => Promise<{ hash: `0x${string}` | null }>;
+};
+
+const WalletContext = createContext<WalletContextValue | null>(null);
+
+export function useWallet() {
+  const value = useContext(WalletContext);
+  if (!value) throw new Error("useWallet must be used within WalletProvider");
+  return value;
+}
+
+export function WalletProvider({ children }: { children: React.ReactNode }) {
+  const account = useActiveAccount();
+  const activeWallet = useActiveWallet();
+  const { connect, isConnecting } = useConnect();
+  const { disconnect } = useDisconnect();
+  const ready = chainReady();
+  const preferDemo = useRef(false);
+  const wallets = useMemo(() => [festivalWallet()], []);
+
+  const [booted, setBooted] = useState(false);
+  const [status, setStatus] = useState<WalletStatus>("logged-out");
+  const [address, setAddress] = useState<`0x${string}` | null>(null);
+  const [cents, setCents] = useState(0);
+  const [settingUp, setSettingUp] = useState(false);
+  const [setupError, setSetupError] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const session = readDemoSession();
+    if (session) {
+      setStatus("demo");
+      setAddress(session.address);
+      setCents(session.cents);
+    }
+    setBooted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!account?.address || preferDemo.current) return;
+    clearDemoMode();
+    setStatus("account");
+    setAddress(account.address as `0x${string}`);
+  }, [account?.address]);
+
+  useEffect(() => {
+    if (!account || status !== "account") return;
+    const current = account.address;
+    if (accountIsReady(current)) return;
+    let active = true;
+    let run = setupInflight.get(current);
+    if (!run) {
+      setSettingUp(true);
+      setSetupError(false);
+      run = setupAccount(account).finally(() => {
+        setupInflight.delete(current);
+      });
+      setupInflight.set(current, run);
+    }
+    run
+      .then(() => {
+        if (active) setSetupError(false);
+      })
+      .catch(() => {
+        if (active) setSetupError(true);
+      })
+      .finally(() => {
+        if (active) setSettingUp(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [account, status]);
+
+  useEffect(() => {
+    if (status === "logged-out") return;
+    let cancelled = false;
+
+    async function tick() {
+      if (status === "demo") {
+        const session = readDemoSession();
+        if (!cancelled && session) setCents(session.cents);
+        return;
+      }
+      if (status === "account" && address) {
+        try {
+          const next = await readFairKmBalance(address);
+          if (!cancelled) setCents(next);
+        } catch {
+          // Keep the last balance if the RPC blips.
+        }
+      }
+    }
+
+    tick();
+    const id = setInterval(tick, 5000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [status, address, settingUp]);
+
+  async function loginWithGoogle() {
+    if (!client || !ready) {
+      setLoginError("Google prijava nije postavljena.");
+      return;
+    }
+    const thirdwebClient = client;
+    preferDemo.current = false;
+    setLoginError(null);
+    try {
+      await connect(async () => {
+        const wallet = festivalWallet();
+        await wallet.connect({
+          client: thirdwebClient,
+          chain: thirdwebChain,
+          strategy: "google",
+        });
+        return wallet;
+      });
+      setLoginOpen(false);
+    } catch {
+      setLoginError("Prijava nije uspjela.");
+    }
+  }
+
+  function continueAsDemo() {
+    preferDemo.current = true;
+    if (activeWallet) disconnect(activeWallet);
+    const next = startDemo();
+    setStatus("demo");
+    setAddress(DEMO_ADDRESS);
+    setCents(next);
+    setSetupError(false);
+    setLoginError(null);
+    setLoginOpen(false);
+  }
+
+  async function topUp(km: number) {
+    if (status === "demo") {
+      const next = addDemoCents(toCents(km));
+      setCents(next);
+      return { hash: null };
+    }
+    if (!address) throw new Error("Nisi prijavljen.");
+    const response = await fetch("/api/topup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ address, amountKM: km }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(typeof data.error === "string" ? data.error : "Nadoplata nije prošla.");
+    }
+    try {
+      setCents(await readFairKmBalance(address));
+    } catch {
+      setCents((current) => current + toCents(km));
+    }
+    const hash = typeof data.hash === "string" ? (data.hash as `0x${string}`) : null;
+    return { hash };
+  }
+
+  return (
+    <WalletContext.Provider
+      value={{
+        ready,
+        booted,
+        status,
+        address,
+        cents,
+        settingUp,
+        setupError,
+        loginOpen,
+        loginError,
+        connecting: isConnecting,
+        openLogin: () => {
+          setLoginError(null);
+          setLoginOpen(true);
+        },
+        closeLogin: () => setLoginOpen(false),
+        loginWithGoogle,
+        continueAsDemo,
+        topUp,
+      }}
+    >
+      {client ? <AutoConnect client={client} wallets={wallets} /> : null}
+      {children}
+    </WalletContext.Provider>
+  );
+}

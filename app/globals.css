@@ -7,9 +7,25 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-app-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-app-mono), ui-monospace, monospace;
+  --font-heading: var(--font-app-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-map-paper: var(--map-paper);
+  --color-map-festival: var(--map-festival);
+  --color-map-facility: var(--map-facility);
+  --color-map-park: var(--map-park);
+  --color-map-park-deep: var(--map-park-deep);
+  --color-map-park-shade: var(--map-park-shade);
+  --color-map-path: var(--map-path);
+  --color-map-trunk: var(--map-trunk);
+  --color-map-leaf: var(--map-leaf);
+  --color-map-leaf-light: var(--map-leaf-light);
+  --color-map-star: var(--map-star);
+  --color-pay-apple: var(--pay-apple);
+  --color-pay-apple-foreground: var(--pay-apple-foreground);
+  --color-pay-google: var(--pay-google);
+  --color-pay-google-foreground: var(--pay-google-foreground);
+  --color-shell: var(--shell);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,30 +65,52 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  /* Sunlight palette. Change colors here; the manifest reads --primary and --background. */
+  --background: #fff7f2;
+  --foreground: #1c1410;
+  --card: #ffffff;
+  --card-foreground: #1c1410;
+  --popover: #ffffff;
+  --popover-foreground: #1c1410;
+  --primary: #c2410c;
+  --primary-foreground: #fff7f2;
+  --secondary: #f6ebe3;
+  --secondary-foreground: #1c1410;
+  --muted: #f3ebe4;
+  --muted-foreground: #5c4a3e;
+  --accent: #f6ebe3;
+  --accent-foreground: #1c1410;
+  --destructive: #b42318;
+  --border: #eadfd4;
+  --input: #eadfd4;
+  --ring: #c2410c;
+  --chart-1: #c2410c;
+  --chart-2: #9a3412;
+  --chart-3: #5c4a3e;
+  --chart-4: #3f6212;
+  --chart-5: #1e3a5f;
+  --radius: 1rem;
+  --shell: #efe4d8;
+  --map-paper: #f4ece3;
+  --map-festival: #f6d8c4;
+  --map-facility: #3e4c45;
+  --map-park: #9dc47a;
+  --map-park-deep: #86b368;
+  --map-park-shade: #7eae5c;
+  --map-path: #fffaf6;
+  --map-trunk: #6b5344;
+  --map-leaf: #4e7c3c;
+  --map-leaf-light: #5e9148;
+  --map-star: #fde68a;
+  --pay-apple: #000000;
+  --pay-apple-foreground: #ffffff;
+  --pay-google: #ffffff;
+  --pay-google-foreground: #3c4043;
+  /* Google "G" mark. Leave these when rebranding FairFest. */
+  --mark-google-blue: #4285f4;
+  --mark-google-green: #34a853;
+  --mark-google-yellow: #fbbc05;
+  --mark-google-red: #ea4335;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -126,5 +164,6 @@
   }
   html {
     @apply font-sans;
+    color-scheme: light;
   }
 }

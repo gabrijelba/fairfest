@@ -1,0 +1,43 @@
+import { createPublicClient, createWalletClient, http, isAddress } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { addresses, chain, fairKmAbi, toCents } from "@/lib/contracts";
+
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => null);
+  const address = body?.address;
+  const amountKM = Number(body?.amountKM);
+
+  if (!isAddress(address) || !Number.isFinite(amountKM) || amountKM <= 0 || amountKM > 500) {
+    return Response.json({ error: "Neispravan zahtjev." }, { status: 400 });
+  }
+
+  const privateKey = process.env.SERVER_PRIVATE_KEY;
+  const token = addresses.fairKm;
+  if (!privateKey || !token) {
+    return Response.json({ error: "Nadoplata nije postavljena." }, { status: 503 });
+  }
+
+  try {
+    const account = privateKeyToAccount(privateKey.startsWith("0x") ? (privateKey as `0x${string}`) : `0x${privateKey}`);
+    const walletClient = createWalletClient({
+      account,
+      chain,
+      transport: http(),
+    });
+    const hash = await walletClient.writeContract({
+      address: token,
+      abi: fairKmAbi,
+      functionName: "mint",
+      args: [address, BigInt(toCents(amountKM))],
+    });
+    const publicClient = createPublicClient({ chain, transport: http() });
+    const receipt = await publicClient.waitForTransactionReceipt({ hash });
+    if (receipt.status !== "success") {
+      return Response.json({ error: "Transakcija nije uspjela." }, { status: 500 });
+    }
+    return Response.json({ hash });
+  } catch (error) {
+    console.error("topup failed", error);
+    return Response.json({ error: "Nadoplata nije prošla." }, { status: 500 });
+  }
+}
