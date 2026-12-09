@@ -30,7 +30,6 @@ import { formatKM } from "@/lib/contracts";
 import { txErrorMessage } from "@/lib/errors";
 import { rememberPayment } from "@/lib/payment-history";
 import { submitFestivalPayment } from "@/lib/submit-payment";
-import { cn } from "@/lib/utils";
 
 export function DemoBanner() {
   const offline = useSyncExternalStore(subscribeDemo, readOffline, serverOffline);
@@ -144,6 +143,10 @@ export function DemoPanel({ open, onOpenChange }: { open: boolean; onOpenChange:
       toast("Carlsberg Beer & Craft Zona", {
         description: "−20% na točeno pivo sljedećih sat vremena · Happy Hour zona",
         icon: <FfSponsor size={20} />,
+        classNames: {
+          title: "font-sans !font-medium !text-[#0A0A0A]",
+          description: "font-sans !font-normal !text-[14px] !leading-[1.4] !text-[#1F3A5F] !opacity-100",
+        },
       });
       navigator.vibrate?.(200);
     }, 1500);
@@ -189,12 +192,20 @@ export function DemoPanel({ open, onOpenChange }: { open: boolean; onOpenChange:
                 <FfOffline size={22} aria-hidden />
                 Offline način
               </span>
-              <span className={cn("relative h-6 w-11 shrink-0 rounded-full", offline ? "bg-[#1F3A5F]" : "bg-border")} aria-hidden>
+              <span
+                aria-hidden
+                className="relative shrink-0 rounded-full"
+                style={{ width: 44, height: 24, backgroundColor: offline ? "#1F3A5F" : "#E5E0DA" }}
+              >
                 <span
-                  className={cn(
-                    "absolute top-0.5 size-5 rounded-full bg-white",
-                    offline ? "translate-x-5" : "translate-x-0.5",
-                  )}
+                  className="absolute rounded-full bg-white"
+                  style={{
+                    width: 20,
+                    height: 20,
+                    top: 2,
+                    left: 2,
+                    transform: offline ? "translateX(20px)" : "translateX(0)",
+                  }}
                 />
               </span>
             </button>
