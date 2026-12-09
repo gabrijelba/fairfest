@@ -2,6 +2,7 @@ import { maxUint256 } from "viem";
 import { getContract, prepareContractCall, sendAndConfirmTransaction } from "thirdweb";
 import type { Account } from "thirdweb/wallets";
 import { addresses, chainReady, fairKmAbi } from "@/lib/contracts";
+import { txErrorMessage } from "@/lib/errors";
 import { client, thirdwebChain } from "@/lib/thirdweb";
 
 function setupKey(address: string) {
@@ -42,7 +43,7 @@ export async function setupAccount(account: Account) {
     body: JSON.stringify({ address: account.address, amountKM: 20 }),
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Nadoplata nije prošla.");
+  if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : txErrorMessage());
 
   localStorage.setItem(setupKey(account.address), "1");
 }

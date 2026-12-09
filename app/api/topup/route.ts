@@ -1,6 +1,7 @@
 import { createPublicClient, createWalletClient, http, isAddress } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { addresses, chain, fairKmAbi, toCents } from "@/lib/contracts";
+import { txErrorMessage } from "@/lib/errors";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -33,11 +34,11 @@ export async function POST(request: Request) {
     const publicClient = createPublicClient({ chain, transport: http() });
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
     if (receipt.status !== "success") {
-      return Response.json({ error: "Transakcija nije uspjela." }, { status: 500 });
+      return Response.json({ error: txErrorMessage() }, { status: 500 });
     }
     return Response.json({ hash });
   } catch (error) {
     console.error("topup failed", error);
-    return Response.json({ error: "Nadoplata nije prošla." }, { status: 500 });
+    return Response.json({ error: txErrorMessage(error) }, { status: 500 });
   }
 }

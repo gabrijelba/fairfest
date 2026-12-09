@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { AppleMark, Check, GoogleMark } from "@/components/icons";
 import { useWallet } from "@/components/wallet-provider";
 import { basescanTxUrl, formatKM, toCents } from "@/lib/contracts";
+import { txErrorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import {
   Sheet,
@@ -48,7 +49,7 @@ export function TopUpSheet({ open, onOpenChange }: { open: boolean; onOpenChange
       setPhase("success");
     } catch (caught) {
       setPhase("choose");
-      setError(caught instanceof Error ? caught.message : "Nadoplata nije prošla.");
+      setError(caught instanceof Error ? caught.message : txErrorMessage(caught));
     }
   }
 

@@ -1,6 +1,7 @@
 import { createPublicClient, createWalletClient, http, keccak256, maxUint256, toBytes } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { addresses, chain, fairKmAbi, festivalPayAbi } from "@/lib/contracts";
+import { txErrorMessage } from "@/lib/errors";
 
 /** amount is FairKM cents (5,00 KM = 500). orderId is hashed as keccak256(utf8 bytes). */
 export async function POST(request: Request) {
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
       }),
     ]);
     if (mintReceipt.status !== "success") {
-      return Response.json({ error: "Plaćanje nije prošlo." }, { status: 500 });
+      return Response.json({ error: txErrorMessage() }, { status: 500 });
     }
 
     if ((allowance as bigint) < value) {
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
       });
       const approveReceipt = await publicClient.waitForTransactionReceipt({ hash: approveHash });
       if (approveReceipt.status !== "success") {
-        return Response.json({ error: "Plaćanje nije prošlo." }, { status: 500 });
+        return Response.json({ error: txErrorMessage() }, { status: 500 });
       }
     }
 
@@ -77,11 +78,11 @@ export async function POST(request: Request) {
     });
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
     if (receipt.status !== "success") {
-      return Response.json({ error: "Plaćanje nije prošlo." }, { status: 500 });
+      return Response.json({ error: txErrorMessage() }, { status: 500 });
     }
     return Response.json({ hash });
   } catch (error) {
     console.error("pay failed", error);
-    return Response.json({ error: "Plaćanje nije prošlo." }, { status: 500 });
+    return Response.json({ error: txErrorMessage(error) }, { status: 500 });
   }
 }

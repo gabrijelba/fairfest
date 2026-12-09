@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AutoConnect, useActiveAccount, useActiveWallet, useConnect, useDisconnect } from "thirdweb/react";
 import { chainReady, toCents } from "@/lib/contracts";
+import { txErrorMessage } from "@/lib/errors";
 import { addDemoCents, clearDemoMode, DEMO_ADDRESS, readDemoSession, spendDemoCents, startDemo } from "@/lib/demo-wallet";
 import { readFairKmBalance } from "@/lib/fairkm";
 import { accountIsReady, setupAccount } from "@/lib/setup-account";
@@ -201,7 +202,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(typeof data.error === "string" ? data.error : "Nadoplata nije prošla.");
+      throw new Error(typeof data.error === "string" ? data.error : txErrorMessage());
     }
     try {
       setCents(await readFairKmBalance(address));

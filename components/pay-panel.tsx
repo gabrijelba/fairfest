@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/sheet";
 import { getVendor } from "@/data";
 import { addresses, basescanTxUrl, festivalPayAbi, formatKM } from "@/lib/contracts";
+import { txErrorMessage } from "@/lib/errors";
 import { readPayments, rememberPayment, serverPayments, subscribePayments } from "@/lib/payment-history";
 import { client, thirdwebChain } from "@/lib/thirdweb";
 
@@ -95,7 +96,7 @@ async function payWithServer(draft: Draft) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || typeof data.hash !== "string") {
-    throw new Error(typeof data.error === "string" ? data.error : "Plaćanje nije prošlo.");
+    throw new Error(typeof data.error === "string" ? data.error : txErrorMessage());
   }
   return data.hash as `0x${string}`;
 }
@@ -225,7 +226,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
       setPhase("success");
       if (wallet.status === "account") void wallet.refreshBalance();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Plaćanje nije prošlo.");
+      setError(caught instanceof Error ? caught.message : txErrorMessage(caught));
     } finally {
       busy.current = false;
       setPaying(false);
