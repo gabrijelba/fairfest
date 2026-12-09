@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import type { IDetectedBarcode } from "@yudiel/react-qr-scanner";
 import { getContract, prepareContractCall, sendAndConfirmTransaction } from "thirdweb";
@@ -98,11 +99,12 @@ function formatWhen(at: number) {
   return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
-export function PayPanel({ vendorId }: { vendorId: number | null }) {
+export function PayPanel({ vendorId, autoScan = false }: { vendorId: number | null; autoScan?: boolean }) {
   const wallet = useWallet();
+  const router = useRouter();
   const account = useActiveAccount();
   const stall = vendorId ? getVendor(vendorId) : undefined;
-  const [phase, setPhase] = useState<Phase>(stall ? "choose" : "idle");
+  const [phase, setPhase] = useState<Phase>(autoScan ? "scan" : stall ? "choose" : "idle");
   const [entry, setEntry] = useState<Entry>("manual");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [keypad, setKeypad] = useState("");
@@ -117,6 +119,12 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
   const queue = useSyncExternalStore(subscribeDemo, readQueue, serverQueue);
   const busy = useRef(false);
   const seenScan = useRef(false);
+
+  // Opened from the Plati button (?pay=scan): once the visitor closes, cancels or finishes,
+  // drop the parameter so the next tap on Plati opens the scanner again.
+  useEffect(() => {
+    if (autoScan && phase === "idle") router.replace("/wallet", { scroll: false });
+  }, [autoScan, phase, router]);
 
   useEffect(() => {
     if (phase !== "nfc") return;

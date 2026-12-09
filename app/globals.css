@@ -102,6 +102,8 @@
   /* Offline / queued state. */
   --navy: #1f3a5f;
   --radius: 1rem;
+  /* Room the floating bottom bar needs: bar, gap and the raised Plati button. */
+  --nav-space: calc(6.5rem + env(safe-area-inset-bottom));
   --shell: #e6e6e6;
   --map-paper: #f4ece3;
   --map-festival: #f6d8c4;
@@ -177,6 +179,15 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
+
+/* Floating bottom bar. The mask cuts a round hole for the raised Plati button; it is a mask, not a gradient. */
+.ff-nav { filter: drop-shadow(0 4px 14px rgb(10 10 10 / 0.16)); }
+.ff-nav-bar {
+  -webkit-mask: radial-gradient(circle at 50% 6px, transparent 35.5px, #000 36.5px);
+  mask: radial-gradient(circle at 50% 6px, transparent 35.5px, #000 36.5px);
+}
+/* No Plati button (Mladifest): no cut-out either. */
+.ff-nav-bar.ff-nav-flat { -webkit-mask: none; mask: none; }
 
 @layer base {
   * {

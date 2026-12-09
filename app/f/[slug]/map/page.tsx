@@ -43,7 +43,7 @@ export default async function MapPage({
   const initialStallId = stalls.some((vendor) => vendor.id === stallId) ? stallId : null;
 
   return (
-    <div className="flex h-[calc(100dvh-4.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col overflow-hidden">
+    <div className="flex h-[calc(100dvh-2.75rem-env(safe-area-inset-top)-var(--nav-space))] flex-col overflow-hidden">
       <div className="flex shrink-0 items-center gap-1 px-2 pt-2">
         <Link
           href={`/f/${festival.slug}`}

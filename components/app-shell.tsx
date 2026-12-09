@@ -35,11 +35,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
       >
         {/* Home page pattern. Lives here, outside the page's motion wrapper, so it stays put while
-            scrolling. It ends above the bottom nav, and the content below is `relative` so it paints on top. */}
+            scrolling. The floating bottom bar is opaque and the content below is `relative`, so both paint on top. */}
         {pathname === "/" && showNav ? (
           <div
             aria-hidden
-            className="pointer-events-none fixed top-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 w-full max-w-md -translate-x-1/2"
+            className="pointer-events-none fixed inset-y-0 left-1/2 w-full max-w-md -translate-x-1/2"
           >
             <Pattern name="znak" soft />
           </div>
@@ -47,7 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div
           className={cn(
             "relative flex flex-1 flex-col pt-[env(safe-area-inset-top)]",
-            showNav && "pb-[calc(4.75rem+env(safe-area-inset-bottom))]",
+            showNav && "pb-[var(--nav-space)]",
           )}
         >
           {showNav ? (
