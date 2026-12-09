@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { AutoConnect, useActiveAccount, useActiveWallet, useConnect, useDisconnect } from "thirdweb/react";
+import type { ThirdwebClient } from "thirdweb";
+import { useActiveAccount, useActiveWallet, useAutoConnect, useConnect, useDisconnect } from "thirdweb/react";
+import type { Wallet } from "thirdweb/wallets";
 import { chainReady, toCents } from "@/lib/contracts";
 import { txErrorMessage } from "@/lib/errors";
 import { addDemoCents, clearDemoMode, DEMO_ADDRESS, readDemoSession, spendDemoCents, startDemo } from "@/lib/demo-wallet";
@@ -16,6 +18,8 @@ type WalletStatus = "logged-out" | "demo" | "account";
 type WalletContextValue = {
   ready: boolean;
   booted: boolean;
+  /** True while a saved Google session is being restored after a reload. */
+  restoring: boolean;
   status: WalletStatus;
   address: `0x${string}` | null;
   cents: number;
@@ -31,6 +35,7 @@ type WalletContextValue = {
   topUp: (km: number) => Promise<{ hash: `0x${string}` | null }>;
   deductDemo: (cents: number) => void;
   refreshBalance: () => Promise<void>;
+  signOut: () => Promise<void>;
 };
 
 const WalletContext = createContext<WalletContextValue | null>(null);
@@ -51,6 +56,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const wallets = useMemo(() => [festivalWallet()], []);
 
   const [booted, setBooted] = useState(false);
+  const [restoring, setRestoring] = useState(client != null);
   const [status, setStatus] = useState<WalletStatus>("logged-out");
   const [address, setAddress] = useState<`0x${string}` | null>(null);
   const [cents, setCents] = useState(0);
@@ -169,6 +175,25 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     setLoginOpen(false);
   }
 
+  async function signOut() {
+    preferDemo.current = false;
+    clearDemoMode();
+    if (activeWallet) {
+      try {
+        await disconnect(activeWallet);
+      } catch {
+        // The wallet is gone locally either way; still clear our session below.
+      }
+    }
+    setStatus("logged-out");
+    setAddress(null);
+    setCents(0);
+    setSettingUp(false);
+    setSetupError(false);
+    setLoginError(null);
+    setLoginOpen(false);
+  }
+
   function deductDemo(cents: number) {
     setCents(spendDemoCents(cents));
   }
@@ -218,6 +243,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       value={{
         ready,
         booted,
+        restoring,
         status,
         address,
         cents,
@@ -236,10 +262,33 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         topUp,
         deductDemo,
         refreshBalance,
+        signOut,
       }}
     >
-      {client ? <AutoConnect client={client} wallets={wallets} /> : null}
+      {client ? <SessionRestore client={client} wallets={wallets} onSettled={() => setRestoring(false)} /> : null}
       {children}
     </WalletContext.Provider>
   );
+}
+
+/**
+ * Same as thirdweb's <AutoConnect>, but reports when the restore attempt is over.
+ * A query paused by react-query (device offline) also counts as over, so screens
+ * can show their offline state instead of waiting forever.
+ */
+function SessionRestore({
+  client,
+  wallets,
+  onSettled,
+}: {
+  client: ThirdwebClient;
+  wallets: Wallet[];
+  onSettled: () => void;
+}) {
+  const query = useAutoConnect({ client, wallets });
+  const settled = !query.isPending || query.fetchStatus === "paused";
+  useEffect(() => {
+    if (settled) onSettled();
+  }, [settled, onSettled]);
+  return null;
 }

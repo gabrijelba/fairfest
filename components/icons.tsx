@@ -1,14 +1,19 @@
 import type { ReactNode, SVGProps } from "react";
 import type { LucideProps } from "lucide-react";
 import {
+  Camera as LucideCamera,
   Check as LucideCheck,
   ChevronLeft as LucideChevronLeft,
   List as LucideList,
   Loader2Icon as LucideLoader2Icon,
+  LogOut as LucideLogOut,
   Minus as LucideMinus,
   Navigation as LucideNavigation,
+  Pencil as LucidePencil,
   Plus as LucidePlus,
+  Trash2 as LucideTrash2,
   TriangleAlertIcon as LucideTriangleAlertIcon,
+  UserRound as LucideUserRound,
   XIcon as LucideXIcon,
 } from "lucide-react";
 
@@ -109,14 +114,19 @@ export const Ticket = FfTicket;
 export const Wallet = FfWallet;
 
 // No brand icon yet: lucide drawn in brand style.
+export const Camera = lucide(LucideCamera);
 export const Check = lucide(LucideCheck);
 export const ChevronLeft = lucide(LucideChevronLeft);
 export const List = lucide(LucideList);
 export const Loader2Icon = lucide(LucideLoader2Icon);
+export const LogOut = lucide(LucideLogOut);
 export const Minus = lucide(LucideMinus);
 export const Navigation = lucide(LucideNavigation);
+export const Pencil = lucide(LucidePencil);
 export const Plus = lucide(LucidePlus);
+export const Trash = lucide(LucideTrash2);
 export const TriangleAlertIcon = lucide(LucideTriangleAlertIcon);
+export const User = lucide(LucideUserRound);
 export const XIcon = lucide(LucideXIcon);
 
 export function AppleMark({ className = "size-5" }: { className?: string }) {
