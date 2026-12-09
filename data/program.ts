@@ -3,6 +3,69 @@ import type { ProgramItem } from "./types";
 /** Demo content (Jakov, 9. 12.). */
 export const program: ProgramItem[] = [
   {
+    "festivalSlug": "beer-fest-ljubuski",
+    "start": "2026-08-08T20:00",
+    "end": "2026-08-09T01:00",
+    "stage": "Trg dr. Franje Tuđmana",
+    "title": { "hr": "1. večer · lineup 2026: Grše, Neno Belan, Zoster, Who See" }
+  },
+  {
+    "festivalSlug": "beer-fest-ljubuski",
+    "start": "2026-08-09T20:00",
+    "end": "2026-08-10T01:00",
+    "stage": "Trg dr. Franje Tuđmana",
+    "title": { "hr": "2. večer festivala" }
+  },
+  {
+    "festivalSlug": "advent-mostar",
+    "start": "2026-12-09T20:30",
+    "end": "2026-12-09T22:30",
+    "stage": "Bina · Park Zrinjevac",
+    "title": { "hr": "Djeca iz podruma" }
+  },
+  {
+    "festivalSlug": "advent-mostar",
+    "start": "2026-12-11T20:30",
+    "end": "2026-12-11T22:30",
+    "stage": "Bina · Park Zrinjevac",
+    "title": { "hr": "Grupa Neretva" }
+  },
+  {
+    "festivalSlug": "advent-mostar",
+    "start": "2026-12-13T20:30",
+    "end": "2026-12-13T22:30",
+    "stage": "Bina · Park Zrinjevac",
+    "title": { "hr": "Mateo Alpeza Unplugged" }
+  },
+  {
+    "festivalSlug": "advent-mostar",
+    "start": "2026-12-31T22:00",
+    "end": "2027-01-01T02:00",
+    "stage": "Plato iza Gimnazije Mostar",
+    "title": { "hr": "Doček Nove 2027.: Željko Samardžić" }
+  },
+  {
+    "festivalSlug": "vision-days",
+    "start": "2027-05-19T10:00",
+    "end": "2027-05-19T17:00",
+    "stage": "Mepas Mall",
+    "title": { "hr": "Preconference day" }
+  },
+  {
+    "festivalSlug": "vision-days",
+    "start": "2027-05-20T09:00",
+    "end": "2027-05-20T18:00",
+    "stage": "CineStar Mostar",
+    "title": { "hr": "1. dan · predavanja i keynote (IT sigurnost)" }
+  },
+  {
+    "festivalSlug": "vision-days",
+    "start": "2027-05-21T09:00",
+    "end": "2027-05-21T23:00",
+    "stage": "CineStar Mostar",
+    "title": { "hr": "2. dan · predavanja, networking i konferencijska zabava" }
+  },
+  {
     "festivalSlug": "jala-buba-daleka-obala",
     "start": "2026-08-14T20:00",
     "end": "2026-08-14T21:30",

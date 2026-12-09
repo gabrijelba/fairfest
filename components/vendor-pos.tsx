@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { createPublicClient, http, keccak256, parseAbiItem, toBytes } from "viem";
 import { BasescanLink } from "@/components/basescan-link";
-import { Check, FfSplit, Minus } from "@/components/icons";
+import { Check, FfNfc, FfSplit, Minus } from "@/components/icons";
 import { addresses, basescanTxUrl, chain, formatKM, toCents } from "@/lib/contracts";
 import { cn } from "@/lib/utils";
 
@@ -103,6 +103,7 @@ export function VendorPos({
     if (!charge || paid?.hash || !festivalPay) return;
     const payAddress = festivalPay;
     const orderId = charge.orderId;
+    const amount = charge.amount;
     const orderHash = keccak256(toBytes(orderId));
     let stopped = false;
     let logged = false;
@@ -115,21 +116,53 @@ export function VendorPos({
         }
         const fromBlock = fromBlockRef.current.block;
         const start = latest - fromBlock > BigInt(2000) ? latest - BigInt(2000) : fromBlock;
-        const logs = await publicClient.getLogs({
+        const orderLogs = await publicClient.getLogs({
           address: payAddress,
           event: paymentEvent,
           args: { orderId: orderHash },
           fromBlock: start,
           toBlock: latest,
         });
-        const log = logs.at(-1);
-        if (!log || stopped || !log.transactionHash) return;
-        const { vendorPart, organizerPart } = log.args;
+        let vendorLogs: typeof orderLogs = [];
+        try {
+          vendorLogs = await publicClient.getLogs({
+            address: payAddress,
+            event: paymentEvent,
+            args: { vendorId: BigInt(vendorId) },
+            fromBlock: start,
+            toBlock: latest,
+          });
+        } catch (error) {
+          if (!logged) {
+            console.error("payment poll failed", error);
+            logged = true;
+          }
+        }
+        if (stopped) return;
+        const orderLog = orderLogs.at(-1);
+        if (orderLog) {
+          if (!orderLog.transactionHash) return;
+          const { vendorPart, organizerPart } = orderLog.args;
+          if (vendorPart === undefined || organizerPart === undefined) return;
+          setPaid({
+            vendorPart: Number(vendorPart),
+            organizerPart: Number(organizerPart),
+            hash: orderLog.transactionHash,
+          });
+          return;
+        }
+        // Simulated NFC pays this stall the same amount under a new orderId.
+        const amountLog = vendorLogs.find((payment) => {
+          if (!payment.transactionHash || payment.blockNumber == null || payment.blockNumber <= fromBlock) return false;
+          return payment.args.amount === BigInt(amount);
+        });
+        if (!amountLog?.transactionHash) return;
+        const { vendorPart, organizerPart } = amountLog.args;
         if (vendorPart === undefined || organizerPart === undefined) return;
         setPaid({
           vendorPart: Number(vendorPart),
           organizerPart: Number(organizerPart),
-          hash: log.transactionHash,
+          hash: amountLog.transactionHash,
         });
       } catch (error) {
         if (!logged) {
@@ -145,7 +178,7 @@ export function VendorPos({
       stopped = true;
       window.clearInterval(timer);
     };
-  }, [charge, paid?.hash]);
+  }, [charge, paid?.hash, vendorId]);
 
   function addItem(item: MenuItem) {
     if (locked) return;
@@ -295,6 +328,17 @@ export function VendorPos({
               </div>
               <div>
                 <p className="text-lg font-medium">Neka gost skenira kod</p>
+                <p className="mt-2 flex items-center justify-center gap-2 text-base text-muted-foreground">
+                  <motion.span
+                    aria-hidden
+                    className="inline-flex text-primary"
+                    animate={{ opacity: [0.55, 1, 0.55] }}
+                    transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+                  >
+                    <FfNfc size={22} />
+                  </motion.span>
+                  ili prisloni mobitel
+                </p>
                 <p className="mt-1 flex items-center justify-center gap-2 text-base text-muted-foreground">
                   <motion.span
                     aria-hidden

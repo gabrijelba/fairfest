@@ -74,6 +74,7 @@ export const FfLanguage = brandIcon("language", <><circle cx="16" cy="16" r="12"
 export const FfLocation = brandIcon("location", <><path d="M16 27 L9 19 A9 9 0 1 1 23 19 Z" /> <circle cx="16" cy="13.5" r="3" /></>);
 export const FfLock = brandIcon("lock", <><path d="M7 14 H25 V28 H7 Z" /> <path d="M11 14 V10 A5 5 0 0 1 21 10 V14" /> <path d="M16 19 V23" /></>);
 export const FfMap = brandIcon("map", <><path d="M4 8 L11 5 L21 9 L28 6 V24 L21 27 L11 23 L4 26 Z" /> <path d="M11 5 V23" /> <path d="M21 9 V27" /></>);
+export const FfNfc = brandIcon("nfc", <><path d="M9 12 A4 4 0 0 0 9 20" /> <path d="M9 7 A9 9 0 0 0 9 25" /> <path d="M9 2 A14 14 0 0 0 9 30" /></>);
 export const FfOffline = brandIcon("offline", <><path d="M12.46 21.46 A5 5 0 0 1 19.54 21.46" /> <path d="M8.93 17.93 A10 10 0 0 1 23.07 17.93" /> <path d="M5.39 14.39 A15 15 0 0 1 26.61 14.39" /> <path d="M16 25 V26" /> <path d="M5 5 L27 27" /></>);
 export const FfParking = brandIcon("parking", <><path d="M4 4 H28 V28 H4 Z" /> <path d="M12 23 V9 H19 L21 11 V15 L19 17 H12" /></>);
 export const FfPay = brandIcon("pay", <><path d="M5 4 H16 V28 H5 Z" /> <path d="M9 8 H12" /> <path d="M9 24 H12" /> <path d="M20 12 A5 5 0 0 1 20 20" /> <path d="M22.79 9.11 A9 9 0 0 1 22.79 22.89" /></>);

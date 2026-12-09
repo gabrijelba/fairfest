@@ -1,3 +1,5 @@
+export type PaymentSource = "scan" | "manual" | "nfc";
+
 export type PaymentRecord = {
   orderId: string;
   vendorId: number;
@@ -5,6 +7,7 @@ export type PaymentRecord = {
   amount: number;
   hash: string | null;
   at: number;
+  source?: PaymentSource;
 };
 
 const KEY = "fairfest-payments";
@@ -18,6 +21,10 @@ export function subscribePayments(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+function isSource(value: unknown): value is PaymentSource {
+  return value === "scan" || value === "manual" || value === "nfc";
+}
+
 function isRecord(value: unknown): value is PaymentRecord {
   if (!value || typeof value !== "object") return false;
   const item = value as PaymentRecord;
@@ -27,7 +34,8 @@ function isRecord(value: unknown): value is PaymentRecord {
     typeof item.vendorName === "string" &&
     Number.isInteger(item.amount) &&
     (item.hash === null || typeof item.hash === "string") &&
-    Number.isInteger(item.at)
+    Number.isInteger(item.at) &&
+    (item.source === undefined || isSource(item.source))
   );
 }
 

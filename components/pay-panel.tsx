@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import type { IDetectedBarcode } from "@yudiel/react-qr-scanner";
@@ -8,7 +8,7 @@ import { getContract, prepareContractCall, sendAndConfirmTransaction } from "thi
 import { useActiveAccount } from "thirdweb/react";
 import { BasescanLink } from "@/components/basescan-link";
 import { QueueRow } from "@/components/demo-panel";
-import { Check, FfPay, FfQrScan, FfRefund, FfSplit, FfSync } from "@/components/icons";
+import { Check, FfNfc, FfPay, FfQrScan, FfRefund, FfSplit, FfSync } from "@/components/icons";
 import { useWallet } from "@/components/wallet-provider";
 import {
   Sheet,
@@ -27,13 +27,14 @@ import { client, thirdwebChain } from "@/lib/thirdweb";
 
 const QrScanner = dynamic(() => import("@yudiel/react-qr-scanner").then((mod) => mod.Scanner), { ssr: false });
 
-type Phase = "idle" | "choose" | "scan" | "amount" | "confirm" | "queued" | "success";
+type Phase = "idle" | "choose" | "scan" | "nfc" | "amount" | "confirm" | "queued" | "success";
+type Entry = "manual" | "nfc";
 type Draft = {
   vendorId: number;
   name: string;
   amount: number;
   orderId: string;
-  source: "scan" | "manual";
+  source: "scan" | "manual" | "nfc";
 };
 
 const keys = [
@@ -102,6 +103,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
   const account = useActiveAccount();
   const stall = vendorId ? getVendor(vendorId) : undefined;
   const [phase, setPhase] = useState<Phase>(stall ? "choose" : "idle");
+  const [entry, setEntry] = useState<Entry>("manual");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [keypad, setKeypad] = useState("");
   const [hash, setHash] = useState<string | null>(null);
@@ -116,16 +118,35 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
   const busy = useRef(false);
   const seenScan = useRef(false);
 
+  useEffect(() => {
+    if (phase !== "nfc") return;
+    const timer = window.setTimeout(() => {
+      navigator.vibrate?.(80);
+      setPhase("amount");
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+
   function start() {
     setError(null);
     setScanError(null);
+    setEntry("manual");
     setPhase(stall ? "choose" : "scan");
     seenScan.current = false;
+  }
+
+  function startNfc() {
+    setError(null);
+    setScanError(null);
+    setKeypad("");
+    setEntry("nfc");
+    setPhase("nfc");
   }
 
   function closeSheet() {
     if (paying) return;
     setPhase("idle");
+    setEntry("manual");
     setError(null);
     setKeypad("");
   }
@@ -159,7 +180,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
       name: stall.name,
       amount: cents,
       orderId: newOrderId(),
-      source: "manual",
+      source: entry === "nfc" ? "nfc" : "manual",
     });
     setError(null);
     setPhase("confirm");
@@ -212,6 +233,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
         amount: draft.amount,
         hash: paidHash,
         at: Date.now(),
+        source: draft.source,
       });
       setHash(paidHash);
       setPhase("success");
@@ -264,6 +286,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
 
   function finish() {
     setPhase("idle");
+    setEntry("manual");
     setDraft(null);
     setHash(null);
     setKeypad("");
@@ -297,7 +320,14 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
             {payments.map((item) => (
               <li key={item.orderId} className="flex items-center justify-between gap-3 border-b border-border py-3">
                 <div className="min-w-0">
-                  <p className="truncate font-medium">{item.vendorName}</p>
+                  <p className="flex min-w-0 items-center gap-2 font-medium">
+                    <span className="truncate">{item.vendorName}</span>
+                    {item.source === "nfc" ? (
+                      <span className="shrink-0 rounded-md bg-primary px-1.5 py-0.5 text-xs font-medium leading-none text-primary-foreground">
+                        NFC
+                      </span>
+                    ) : null}
+                  </p>
                   <p className="text-sm text-muted-foreground">{formatWhen(item.at)}</p>
                 </div>
                 <div className="text-right">
@@ -368,6 +398,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                 type="button"
                 onClick={() => {
                   setScanError(null);
+                  setEntry("manual");
                   setPhase("amount");
                 }}
                 className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
@@ -378,6 +409,8 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
           </div>
         </div>
       ) : null}
+
+      {phase === "nfc" ? <NfcTapScreen /> : null}
 
       <Sheet
         open={sheetOpen}
@@ -396,9 +429,17 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
             <>
               <SheetHeader className="px-5 pt-4">
                 <SheetTitle className="text-2xl font-medium tracking-tight">{stall.name}</SheetTitle>
-                <SheetDescription className="text-base">Skeniraj kod sa štanda ili upiši iznos.</SheetDescription>
+                <SheetDescription className="text-base">Prisloni mobitel, skeniraj kod ili upiši iznos.</SheetDescription>
               </SheetHeader>
               <div className="flex flex-col gap-3 px-5">
+                <button
+                  type="button"
+                  onClick={startNfc}
+                  className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                >
+                  <FfNfc size={22} aria-hidden />
+                  Prisloni mobitel
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -415,6 +456,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                   type="button"
                   onClick={() => {
                     setError(null);
+                    setEntry("manual");
                     setPhase("amount");
                   }}
                   className="flex h-14 touch-manipulation items-center justify-center rounded-2xl border border-border bg-card text-lg font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
@@ -429,7 +471,9 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
             <>
               <SheetHeader className="px-5 pt-4">
                 <SheetTitle className="text-2xl font-medium tracking-tight">Unesi iznos</SheetTitle>
-                <SheetDescription className="text-base">{stall.name}</SheetDescription>
+                <SheetDescription className="text-base">
+                  {entry === "nfc" ? "Upiši iznos s terminala · NFC" : stall.name}
+                </SheetDescription>
               </SheetHeader>
               <div className="flex flex-col gap-4 px-5">
                 <p className="text-center text-4xl font-medium tabular-nums">{formatKM(keypadToCents(keypad))}</p>
@@ -482,10 +526,12 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
                   onClick={() => {
                     if (paying) return;
                     setError(null);
-                    if (draft.source === "manual") setPhase("amount");
-                    else {
+                    if (draft.source === "scan") {
                       seenScan.current = false;
                       setPhase("scan");
+                    } else {
+                      setEntry(draft.source === "nfc" ? "nfc" : "manual");
+                      setPhase("amount");
                     }
                   }}
                   disabled={paying}
@@ -577,5 +623,95 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
         </div>
       ) : null}
     </>
+  );
+}
+
+function PhoneOutline() {
+  return (
+    <svg
+      viewBox="0 0 64 112"
+      className="h-36 w-auto text-foreground"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden
+    >
+      <path d="M8 4 H56 V108 H8 Z" />
+      <path d="M24 14 H40" />
+      <path d="M26 98 H38" />
+    </svg>
+  );
+}
+
+function TerminalOutline() {
+  return (
+    <svg
+      viewBox="0 0 80 112"
+      className="h-36 w-auto text-foreground"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden
+    >
+      <path d="M14 8 H66 V74 H14 Z" />
+      <path d="M24 18 H56 V42 H24 Z" />
+      <path d="M28 52 H52" />
+      <path d="M28 60 H44" />
+      <path d="M18 74 H62 V104 H18 Z" />
+    </svg>
+  );
+}
+
+function NfcTapScreen() {
+  // Radii sit just above half the chord so the arcs stay valid. An exact semicircle collapses in some browsers.
+  const arcs = [
+    { d: "M14 33 A16 16 0 0 0 14 63", delay: 0 },
+    { d: "M17 24 A26 26 0 0 0 17 72", delay: 0.16 },
+    { d: "M20 14 A36 36 0 0 0 20 82", delay: 0.32 },
+  ];
+  return (
+    <div
+      role="status"
+      className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-10 bg-background px-6 text-center text-foreground"
+    >
+      <div className="flex w-full items-center justify-center">
+        <motion.div
+          className="shrink-0"
+          initial={{ x: -28 }}
+          animate={{ x: 16 }}
+          transition={{ duration: 1.45, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <PhoneOutline />
+        </motion.div>
+        <svg
+          viewBox="0 0 52 96"
+          className="-mx-1 h-40 w-20 shrink-0 text-primary"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="square"
+          aria-hidden
+        >
+          {arcs.map((arc) => (
+            <motion.path
+              key={arc.d}
+              d={arc.d}
+              animate={{ opacity: [0.4, 1, 0.4] }}
+              transition={{ duration: 1.15, repeat: Infinity, ease: "easeInOut", delay: arc.delay }}
+            />
+          ))}
+        </svg>
+        <div className="shrink-0">
+          <TerminalOutline />
+        </div>
+      </div>
+      <p className="max-w-[18rem] text-balance text-2xl font-medium tracking-tight">
+        Prisloni mobitel uz terminal kućice
+      </p>
+    </div>
   );
 }
