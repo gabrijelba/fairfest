@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { ThemeProvider } from "next-themes";
 import { ThirdwebProvider } from "thirdweb/react";
 import { AppShell } from "@/components/app-shell";
 import { Toaster } from "@/components/ui/sonner";
@@ -43,17 +44,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="hr"
       className={`${sans.variable} h-full antialiased`}
+      // next-themes sets the "dark" class before hydration.
+      suppressHydrationWarning
     >
       <head>
         <meta name="theme-color" content="#C2410C" />
       </head>
       <body className="min-h-dvh bg-shell font-sans text-foreground">
-        <ThirdwebProvider>
-          <WalletProvider>
-            <AppShell>{children}</AppShell>
-            <Toaster position="top-center" />
-          </WalletProvider>
-        </ThirdwebProvider>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
+          <ThirdwebProvider>
+            <WalletProvider>
+              <AppShell>{children}</AppShell>
+              <Toaster position="top-center" />
+            </WalletProvider>
+          </ThirdwebProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

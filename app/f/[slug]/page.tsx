@@ -98,8 +98,9 @@ export default async function FestivalPage({
           </div>
         ) : null}
         <FestivalModules festival={festival} />
-        <p className="flex items-center justify-center gap-1.5 font-sans text-[12px] font-normal text-[#1F3A5F]">
-          <img src="/brand/symbol-ink.svg" alt="" className="h-[16px] w-auto" />
+        <p className="flex items-center justify-center gap-1.5 font-sans text-[12px] font-normal text-navy">
+          <img src="/brand/symbol-ink.svg" alt="" className="h-[16px] w-auto dark:hidden" />
+          <img src="/brand/symbol-blush.svg" alt="" className="hidden h-[16px] w-auto dark:block" />
           Powered by FairFest
         </p>
       </div>

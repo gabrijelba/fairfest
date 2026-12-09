@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BottomNav, showsBottomNav } from "@/components/bottom-nav";
 import { DemoBanner, DemoPanel } from "@/components/demo-panel";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -38,7 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         >
           {showNav ? (
-            <header className="px-4 pt-5">
+            <header className="flex items-center justify-between gap-3 px-4 pt-5">
               <Link
                 href="/"
                 draggable={false}
@@ -73,6 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   style={{ WebkitTouchCallout: "none", userSelect: "none" }}
                 />
               </Link>
+              <ThemeToggle />
             </header>
           ) : null}
           <DemoBanner />

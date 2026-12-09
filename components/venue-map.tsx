@@ -566,7 +566,7 @@ function StallList({
         {showFacilities
           ? facilityRows.map((facility) => (
               <li key={facility.id} className="flex items-center gap-3 rounded-2xl bg-card p-3">
-                <span className="flex size-12 items-center justify-center rounded-xl bg-map-facility text-primary-foreground">
+                <span className="flex size-12 items-center justify-center rounded-xl bg-map-facility text-[#fff7f2]">
                   <FacilityListIcon icon={facility.icon} />
                 </span>
                 <span className="text-base font-medium">{facility.label}</span>

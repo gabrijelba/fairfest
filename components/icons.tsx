@@ -8,9 +8,11 @@ import {
   Loader2Icon as LucideLoader2Icon,
   LogOut as LucideLogOut,
   Minus as LucideMinus,
+  Moon as LucideMoon,
   Navigation as LucideNavigation,
   Pencil as LucidePencil,
   Plus as LucidePlus,
+  Sun as LucideSun,
   Trash2 as LucideTrash2,
   TriangleAlertIcon as LucideTriangleAlertIcon,
   UserRound as LucideUserRound,
@@ -121,9 +123,11 @@ export const List = lucide(LucideList);
 export const Loader2Icon = lucide(LucideLoader2Icon);
 export const LogOut = lucide(LucideLogOut);
 export const Minus = lucide(LucideMinus);
+export const Moon = lucide(LucideMoon);
 export const Navigation = lucide(LucideNavigation);
 export const Pencil = lucide(LucidePencil);
 export const Plus = lucide(LucidePlus);
+export const Sun = lucide(LucideSun);
 export const Trash = lucide(LucideTrash2);
 export const TriangleAlertIcon = lucide(LucideTriangleAlertIcon);
 export const User = lucide(LucideUserRound);

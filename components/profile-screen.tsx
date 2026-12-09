@@ -584,7 +584,7 @@ function SignOutSheet({
             onClick={() => void confirm()}
             disabled={busy}
             className={cn(
-              "flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-destructive text-base font-medium text-white disabled:opacity-60",
+              "flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-destructive text-base font-medium text-background disabled:opacity-60",
               focusRing,
             )}
           >

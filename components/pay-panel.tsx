@@ -547,7 +547,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
 
       {phase === "queued" && draft ? (
         <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-5 bg-background px-6 text-center text-foreground">
-          <FfSync size={64} className="text-[#1F3A5F]" aria-hidden />
+          <FfSync size={64} className="text-navy" aria-hidden />
           <div>
             <p className="text-4xl font-medium tracking-tight">Na čekanju</p>
             <p className="mt-3 text-4xl font-medium tabular-nums">{formatKM(draft.amount)}</p>

@@ -50,7 +50,7 @@ export function QueueRow({ item }: { item: QueueEntry }) {
       initial={false}
       animate={{
         backgroundColor: synced ? "#B8F200" : "rgba(0,0,0,0)",
-        color: synced ? "#003D00" : "#1c1410",
+        color: synced ? "#003D00" : "var(--foreground)",
       }}
       transition={{ duration: 0.35 }}
       className="flex items-center justify-between gap-3 rounded-2xl px-3 py-3"
@@ -144,8 +144,8 @@ export function DemoPanel({ open, onOpenChange }: { open: boolean; onOpenChange:
         description: "−20% na točeno pivo sljedećih sat vremena · Happy Hour zona",
         icon: <FfSponsor size={20} />,
         classNames: {
-          title: "font-sans !font-medium !text-[#0A0A0A]",
-          description: "font-sans !font-normal !text-[14px] !leading-[1.4] !text-[#1F3A5F] !opacity-100",
+          title: "font-sans !font-medium !text-popover-foreground",
+          description: "font-sans !font-normal !text-[14px] !leading-[1.4] !text-navy !opacity-100",
         },
       });
       navigator.vibrate?.(200);
