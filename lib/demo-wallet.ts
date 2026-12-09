@@ -1,4 +1,4 @@
-import { toCents } from "@/lib/contracts";
+import { toCents, WELCOME_KM } from "@/lib/contracts";
 
 /** Fixed visitor used when Google login or env is unavailable. */
 export const DEMO_ADDRESS = "0x000000000000000000000000000000000000de30" as const;
@@ -19,8 +19,8 @@ export function readDemoSession() {
 /** First demo login starts at the 20 KM welcome balance. Later visits keep the saved cents. */
 export function startDemo() {
   const existing = localStorage.getItem(CENTS_KEY);
-  const cents = existing == null ? toCents(20) : Number(existing);
-  const safe = Number.isFinite(cents) ? cents : toCents(20);
+  const cents = existing == null ? toCents(WELCOME_KM) : Number(existing);
+  const safe = Number.isFinite(cents) ? cents : toCents(WELCOME_KM);
   localStorage.setItem(MODE_KEY, "1");
   localStorage.setItem(CENTS_KEY, String(safe));
   return safe;

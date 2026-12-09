@@ -31,6 +31,9 @@ export function chainReady() {
   return Boolean(thirdwebClientId && addresses.fairKm && addresses.festivalPay && addresses.fairTicket);
 }
 
+/** One-time FairKM gift on a visitor's first login. */
+export const WELCOME_KM = 20;
+
 /** KM to FairKM cents. 5 → 500. */
 export function toCents(km: number) {
   return Math.round(km * 100);

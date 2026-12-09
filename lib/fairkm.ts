@@ -17,3 +17,15 @@ export async function readFairKmBalance(account: `0x${string}`) {
   });
   return Number(balance);
 }
+
+/** FairKM.allowance(owner, spender). Approvals are set once at setup and never shrink. */
+export async function readFairKmAllowance(owner: `0x${string}`, spender: `0x${string}`) {
+  if (!addresses.fairKm) return BigInt(0);
+  const allowance = await publicClient.readContract({
+    address: addresses.fairKm,
+    abi: fairKmAbi,
+    functionName: "allowance",
+    args: [owner, spender],
+  });
+  return allowance as bigint;
+}

@@ -26,7 +26,7 @@ import {
   subscribeDemo,
   type QueueEntry,
 } from "@/lib/demo-panel";
-import { formatKM } from "@/lib/contracts";
+import { formatKM, toCents, WELCOME_KM } from "@/lib/contracts";
 import { txErrorMessage } from "@/lib/errors";
 import { rememberPayment } from "@/lib/payment-history";
 import { submitFestivalPayment } from "@/lib/submit-payment";
@@ -152,11 +152,16 @@ export function DemoPanel({ open, onOpenChange }: { open: boolean; onOpenChange:
     }, 1500);
   }
 
+  /** Clears history, tickets, queue and settings, but keeps who is logged in. */
   function resetDemo() {
     try {
+      const demoUser = localStorage.getItem("fairfest-demo") === "1";
       for (const key of Object.keys(localStorage)) {
-        if (key.startsWith("fairfest")) localStorage.removeItem(key);
+        if (!key.startsWith("fairfest") || keepOnReset(key)) continue;
+        localStorage.removeItem(key);
       }
+      // A demo visitor stays logged in and starts again from the welcome balance.
+      if (demoUser) localStorage.setItem("fairfest-demo-cents", String(toCents(WELCOME_KM)));
     } catch {
       // Ignore a blocked storage API and still leave the demo.
     }
@@ -256,6 +261,11 @@ function DemoQuery({ onOpen }: { onOpen: () => void }) {
     if (demo === "1") onOpen();
   }, [demo, pathname, onOpen]);
   return null;
+}
+
+/** Login and account setup survive a reset; Google login itself lives in thirdweb's own keys. */
+function keepOnReset(key: string) {
+  return key === "fairfest-demo" || key.startsWith("fairfest-setup:") || key.startsWith("fairfest-profile:");
 }
 
 function wait(ms: number) {

@@ -3,6 +3,7 @@ import { getContract, prepareContractCall, sendAndConfirmTransaction } from "thi
 import type { Account } from "thirdweb/wallets";
 import { addresses, chainReady, fairKmAbi } from "@/lib/contracts";
 import { txErrorMessage } from "@/lib/errors";
+import { readFairKmAllowance } from "@/lib/fairkm";
 import { client, thirdwebChain } from "@/lib/thirdweb";
 
 function setupKey(address: string) {
@@ -29,21 +30,39 @@ async function approve(account: Account, spender: `0x${string}`) {
   await sendAndConfirmTransaction({ account, transaction });
 }
 
-/** First login: silent allowance for pay and tickets, then the 20 KM welcome mint. */
+/** Server pays the 20 KM gift only while FestivalPay has no allowance, so at most once per wallet. */
+async function claimWelcome(address: string) {
+  const response = await fetch("/api/topup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ address, welcome: true }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 409 && data.alreadyWelcomed === true) return;
+  if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : txErrorMessage());
+}
+
+/**
+ * First login: the 20 KM welcome mint, then silent allowances for pay and tickets.
+ * The local flag only skips work; the chain decides what is still missing, so a demo
+ * reset or a second phone never pays the welcome gift again.
+ */
 export async function setupAccount(account: Account) {
   if (!chainReady() || !addresses.festivalPay || !addresses.fairTicket) return;
   if (accountIsReady(account.address)) return;
 
-  await approve(account, addresses.festivalPay);
-  await approve(account, addresses.fairTicket);
+  const owner = account.address as `0x${string}`;
+  const [payAllowance, ticketAllowance] = await Promise.all([
+    readFairKmAllowance(owner, addresses.festivalPay),
+    readFairKmAllowance(owner, addresses.fairTicket),
+  ]);
 
-  const response = await fetch("/api/topup", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ address: account.address, amountKM: 20 }),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : txErrorMessage());
+  // Welcome must come before the FestivalPay approval, which is what marks it as paid.
+  if (payAllowance === BigInt(0)) {
+    await claimWelcome(owner);
+    await approve(account, addresses.festivalPay);
+  }
+  if (ticketAllowance === BigInt(0)) await approve(account, addresses.fairTicket);
 
   localStorage.setItem(setupKey(account.address), "1");
 }
