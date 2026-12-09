@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { BasescanLink } from "@/components/basescan-link";
+import { ACCENT, Detail, EDGE, INK, MUTED, PAPER, Perforation, TicketPhoto, TRACK, URGENT } from "@/components/ticket-paper";
 import { useWallet } from "@/components/wallet-provider";
 import { basescanTxUrl } from "@/lib/contracts";
 import { readProfile, serverProfile, shortAddress, subscribeProfiles } from "@/lib/profile";
@@ -47,29 +48,19 @@ function useRotatingStamp() {
   };
 }
 
-/** The ticket is paper: white with ink text in both themes, so it uses fixed colours, not theme tokens. */
-const PAPER = "#ffffff";
-const INK = "#0a0a0a";
-const MUTED = "#595959";
-const TRACK = "#e6e6e6";
-const ACCENT = "#c2410c";
-const URGENT = "#b42318";
-const EDGE = "border border-[#dedede] dark:border-0";
-
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[13px] leading-snug" style={{ color: MUTED }}>
-        {label}
-      </dt>
-      <dd className="text-[15px] leading-snug font-medium break-words" style={{ color: INK }}>
-        {value}
-      </dd>
-    </div>
-  );
-}
-
-export function TicketPass({ ticket, fresh = false }: { ticket: OwnedTicket; fresh?: boolean }) {
+export function TicketPass({
+  ticket,
+  fresh = false,
+  surface,
+  compact = false,
+}: {
+  ticket: OwnedTicket;
+  fresh?: boolean;
+  /** Colour of the perforation cut-outs. Defaults to the page background. */
+  surface?: string;
+  /** Shorter photo and only Datum, Početak, Vrsta and Ulaznica. */
+  compact?: boolean;
+}) {
   const details = describeTicket(ticket);
   const wallet = useWallet();
   const profile = useSyncExternalStore(
@@ -90,41 +81,44 @@ export function TicketPass({ ticket, fresh = false }: { ticket: OwnedTicket; fre
       id={`ticket-${ticket.tokenId}`}
       className={cn(
         "relative scroll-mt-6 overflow-hidden rounded-[26px]",
-        EDGE,
+        surface ? "border border-transparent" : EDGE,
         fresh && "ring-2 ring-primary",
       )}
       style={{ backgroundColor: PAPER, color: INK }}
     >
       {/* Photo, inset 8 px. No text on it. */}
-      <div
-        aria-hidden
-        className="m-2 h-[150px] rounded-[18px] bg-cover"
-        style={{
-          backgroundColor: "#1f3a5f",
-          backgroundImage: details ? `url(${details.heroImage})` : undefined,
-          backgroundPosition: details?.heroFocus ?? "50% 50%",
-        }}
+      <TicketPhoto
+        image={details?.heroImage}
+        focus={details?.heroFocus}
+        className={compact ? "m-2 h-[130px]" : "m-2 h-[150px]"}
       />
 
       <div className="px-4 pt-2 pb-4">
         <h3 className="text-[19px] leading-[1.1] font-medium tracking-[-0.03em]">{details?.festivalName ?? "Festival"}</h3>
         <div className="mt-3 h-px" style={{ backgroundColor: TRACK }} />
         <dl className="mt-3 grid grid-cols-[1.25fr_1fr] gap-x-3 gap-y-3">
-          <Detail label="Datum" value={details?.dateLabel ?? "Datum festivala"} />
-          {details?.startLabel ? <Detail label="Početak" value={details.startLabel} /> : <div />}
-          <Detail label="Mjesto" value={details?.location ?? "Festival"} />
-          <Detail label="Vrsta" value={details?.typeName ?? "Ulaznica"} />
-          <Detail label="Vlasnik" value={owner} />
-          <Detail label="Ulaznica" value={`#${ticket.tokenId}`} />
+          {compact ? (
+            <>
+              <Detail label="Datum" value={details?.dateLabel ?? "Datum festivala"} />
+              {details?.startLabel ? <Detail label="Početak" value={details.startLabel} /> : null}
+              <Detail label="Vrsta" value={details?.typeName ?? "Ulaznica"} />
+              <Detail label="Ulaznica" value={`#${ticket.tokenId}`} />
+            </>
+          ) : (
+            <>
+              <Detail label="Datum" value={details?.dateLabel ?? "Datum festivala"} />
+              {details?.startLabel ? <Detail label="Početak" value={details.startLabel} /> : <div />}
+              <Detail label="Mjesto" value={details?.location ?? "Festival"} />
+              <Detail label="Vrsta" value={details?.typeName ?? "Ulaznica"} />
+              <Detail label="Vlasnik" value={owner} />
+              <Detail label="Ulaznica" value={`#${ticket.tokenId}`} />
+            </>
+          )}
         </dl>
       </div>
 
       {/* Perforation: dashed line and two page-coloured circles that the article clips to half circles. */}
-      <div aria-hidden className="relative h-6">
-        <div className="absolute inset-x-4 top-1/2 border-t-2 border-dashed border-[#bdbdbd]" />
-        <div className={cn("absolute top-0 -left-[13px] size-6 rounded-full", EDGE)} style={{ backgroundColor: "var(--background)" }} />
-        <div className={cn("absolute top-0 -right-[13px] size-6 rounded-full", EDGE)} style={{ backgroundColor: "var(--background)" }} />
-      </div>
+      <Perforation surface={surface} framed={surface === undefined} />
 
       {/* Stub: the live QR and the countdown that proves the screen is not a screenshot. */}
       <div className="flex items-center gap-4 px-4 pt-3 pb-5">

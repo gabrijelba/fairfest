@@ -3,6 +3,7 @@ import type { LucideProps } from "lucide-react";
 import {
   Camera as LucideCamera,
   Check as LucideCheck,
+  CreditCard as LucideCreditCard,
   ChevronLeft as LucideChevronLeft,
   List as LucideList,
   Loader2Icon as LucideLoader2Icon,
@@ -118,6 +119,7 @@ export const Wallet = FfWallet;
 // No brand icon yet: lucide drawn in brand style.
 export const Camera = lucide(LucideCamera);
 export const Check = lucide(LucideCheck);
+export const CreditCard = lucide(LucideCreditCard);
 export const ChevronLeft = lucide(LucideChevronLeft);
 export const List = lucide(LucideList);
 export const Loader2Icon = lucide(LucideLoader2Icon);
