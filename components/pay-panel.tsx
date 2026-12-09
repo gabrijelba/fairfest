@@ -23,6 +23,8 @@ import { getVendor } from "@/data";
 import { addresses, basescanTxUrl, fairKmAbi, formatKM } from "@/lib/contracts";
 import { enqueuePayment, readOffline, readQueue, serverQueue, subscribeDemo } from "@/lib/demo-panel";
 import { txErrorMessage } from "@/lib/errors";
+import { nfcSupported, scanNfc } from "@/lib/nfc";
+import type { NfcBill } from "@/lib/nfc";
 import { readPayments, rememberPayment, serverPayments, subscribePayments } from "@/lib/payment-history";
 import { submitFestivalPayment } from "@/lib/submit-payment";
 import { client, thirdwebChain } from "@/lib/thirdweb";
@@ -109,23 +111,28 @@ export function PayPanel({
   vendorId,
   autoScan = false,
   order = null,
+  bill = null,
 }: {
   vendorId: number | null;
   autoScan?: boolean;
   /** Items picked in the stall sheet: the panel opens straight on the confirm step. */
   order?: Order | null;
+  /** Bill read over NFC by the phone itself: the panel opens straight on the confirm step. */
+  bill?: NfcBill | null;
 }) {
   const wallet = useWallet();
   const router = useRouter();
   const account = useActiveAccount();
   const stall = vendorId ? getVendor(vendorId) : undefined;
   const picked = order && stall ? order : null;
-  const [phase, setPhase] = useState<Phase>(picked ? "confirm" : autoScan ? "scan" : stall ? "choose" : "idle");
+  const [phase, setPhase] = useState<Phase>(picked || (bill && stall) ? "confirm" : autoScan ? "scan" : stall ? "choose" : "idle");
   const [entry, setEntry] = useState<Entry>("manual");
   const [draft, setDraft] = useState<Draft | null>(() =>
     picked && stall
       ? { vendorId: stall.id, name: stall.name, amount: picked.total, orderId: newOrderId(), source: "manual", lines: picked.lines }
-      : null,
+      : bill && stall
+        ? { ...bill, name: stall.name, source: "nfc" }
+        : null,
   );
   const [topUpOpen, setTopUpOpen] = useState(false);
   const [payStage, setPayStage] = useState<"send" | "wait">("send");
@@ -141,21 +148,28 @@ export function PayPanel({
   const queue = useSyncExternalStore(subscribeDemo, readQueue, serverQueue);
   const busy = useRef(false);
   const seenScan = useRef(false);
+  const seenNfc = useRef(false);
+  const nfcScan = useRef<AbortController | null>(null);
+  const [nfcMode, setNfcMode] = useState<"real" | "simulated">("simulated");
+  const [nfcHint, setNfcHint] = useState<string | null>(null);
 
   // Opened from the Plati button (?pay=scan): once the visitor closes, cancels or finishes,
   // drop the parameter so the next tap on Plati opens the scanner again.
   useEffect(() => {
-    if (autoScan && phase === "idle") router.replace("/wallet", { scroll: false });
-  }, [autoScan, phase, router]);
+    if ((autoScan || bill) && phase === "idle") router.replace("/wallet", { scroll: false });
+  }, [autoScan, bill, phase, router]);
+
+  useEffect(() => () => nfcScan.current?.abort(), []);
 
   useEffect(() => {
-    if (phase !== "nfc") return;
+    // Without Web NFC (iPhone) the tap is only simulated and the visitor types the amount.
+    if (phase !== "nfc" || nfcMode !== "simulated") return;
     const timer = window.setTimeout(() => {
       navigator.vibrate?.(80);
       setPhase("amount");
     }, 1800);
     return () => window.clearTimeout(timer);
-  }, [phase]);
+  }, [phase, nfcMode]);
 
   function start() {
     setError(null);
@@ -170,11 +184,51 @@ export function PayPanel({
     setScanError(null);
     setKeypad("");
     setEntry("nfc");
+    setNfcHint(null);
     setPhase("nfc");
+    stopNfc();
+    if (!nfcSupported()) {
+      setNfcMode("simulated");
+      return;
+    }
+    setNfcMode("real");
+    seenNfc.current = false;
+    const scan = new AbortController();
+    nfcScan.current = scan;
+    scanNfc(
+      scan.signal,
+      (read) => {
+        if (seenNfc.current) return;
+        const vendor = getVendor(read.vendorId);
+        if (!vendor) {
+          setNfcHint("Nepoznat štand.");
+          return;
+        }
+        // Keep the reader on until the payment is closed. If it stopped while the phones still touch,
+        // Android would read the stall phone itself and open the same bill in a new tab.
+        seenNfc.current = true;
+        navigator.vibrate?.(80);
+        setDraft({ ...read, name: vendor.name, source: "nfc" });
+        setPhase("confirm");
+      },
+      () => {
+        if (!seenNfc.current) setNfcHint("Nije očitano. Odmakni mobitel pa ga prisloni ponovno.");
+      },
+    ).catch((caught) => {
+      if (scan.signal.aborted) return;
+      console.error("nfc scan failed", caught);
+      setNfcHint("NFC nije uključen ili nema dopuštenje. Skeniraj QR.");
+    });
+  }
+
+  function stopNfc() {
+    nfcScan.current?.abort();
+    nfcScan.current = null;
   }
 
   function closeSheet() {
     if (paying) return;
+    stopNfc();
     setPhase("idle");
     setEntry("manual");
     setError(null);
@@ -320,6 +374,7 @@ export function PayPanel({
   }
 
   function finish() {
+    stopNfc();
     setPhase("idle");
     setEntry("manual");
     setDraft(null);
@@ -449,7 +504,22 @@ export function PayPanel({
         </div>
       ) : null}
 
-      {phase === "nfc" ? <NfcTapScreen /> : null}
+      {phase === "nfc" ? (
+        <NfcTapScreen
+          hint={nfcHint}
+          onScanQr={
+            nfcMode === "real"
+              ? () => {
+                  stopNfc();
+                  seenScan.current = false;
+                  setEntry("manual");
+                  setPhase("scan");
+                }
+              : undefined
+          }
+          onCancel={nfcMode === "real" ? closeSheet : undefined}
+        />
+      ) : null}
 
       <Sheet
         open={sheetOpen}
@@ -609,6 +679,8 @@ export function PayPanel({
                       } else if (draft.source === "scan") {
                         seenScan.current = false;
                         setPhase("scan");
+                      } else if (draft.source === "nfc" && (bill || nfcMode === "real")) {
+                        closeSheet();
                       } else {
                         setEntry(draft.source === "nfc" ? "nfc" : "manual");
                         setPhase("amount");
@@ -746,7 +818,15 @@ function TerminalOutline() {
   );
 }
 
-function NfcTapScreen() {
+function NfcTapScreen({
+  hint,
+  onScanQr,
+  onCancel,
+}: {
+  hint: string | null;
+  onScanQr?: () => void;
+  onCancel?: () => void;
+}) {
   // Radii sit just above half the chord so the arcs stay valid. An exact semicircle collapses in some browsers.
   const arcs = [
     { d: "M14 33 A16 16 0 0 0 14 63", delay: 0 },
@@ -792,6 +872,26 @@ function NfcTapScreen() {
       <p className="max-w-[18rem] text-balance text-2xl font-medium tracking-tight">
         Prisloni mobitel uz terminal kućice
       </p>
+      {hint ? <p className="max-w-[18rem] text-balance text-base font-medium text-destructive">{hint}</p> : null}
+      {onScanQr && onCancel ? (
+        <div className="flex w-full flex-col gap-2">
+          <button
+            type="button"
+            onClick={onScanQr}
+            className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-border bg-card text-lg font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            <FfQrScan size={22} aria-hidden />
+            Skeniraj QR
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex h-12 touch-manipulation items-center justify-center rounded-2xl text-base font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            Odustani
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

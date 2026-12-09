@@ -85,7 +85,7 @@ export function VendorPos({
   const [paid, setPaid] = useState<Paid | null>(null);
   const pressTimer = useRef<number | null>(null);
   const sourceRef = useRef<Source>("menu");
-  const fromBlockRef = useRef<{ orderId: string; block: bigint } | null>(null);
+  const fromBlockRef = useRef<{ orderId: string; block: bigint; chargedAt: bigint } | null>(null);
 
   const menuCents = lines.reduce((sum, line) => sum + line.priceCents * line.qty, 0);
   const draftCents = source === "keypad" ? keypadToCents(keypad) : menuCents;
@@ -112,9 +112,13 @@ export function VendorPos({
       try {
         const latest = await publicClient.getBlockNumber();
         if (!fromBlockRef.current || fromBlockRef.current.orderId !== orderId) {
-          fromBlockRef.current = { orderId, block: latest > BigInt(30) ? latest - BigInt(30) : BigInt(0) };
+          fromBlockRef.current = {
+            orderId,
+            block: latest > BigInt(30) ? latest - BigInt(30) : BigInt(0),
+            chargedAt: latest,
+          };
         }
-        const fromBlock = fromBlockRef.current.block;
+        const { block: fromBlock, chargedAt } = fromBlockRef.current;
         const start = latest - fromBlock > BigInt(2000) ? latest - BigInt(2000) : fromBlock;
         const orderLogs = await publicClient.getLogs({
           address: payAddress,
@@ -153,7 +157,7 @@ export function VendorPos({
         }
         // Simulated NFC pays this stall the same amount under a new orderId.
         const amountLog = vendorLogs.find((payment) => {
-          if (!payment.transactionHash || payment.blockNumber == null || payment.blockNumber <= fromBlock) return false;
+          if (!payment.transactionHash || payment.blockNumber == null || payment.blockNumber <= chargedAt) return false;
           return payment.args.amount === BigInt(amount);
         });
         if (!amountLog?.transactionHash) return;
@@ -314,7 +318,8 @@ export function VendorPos({
           {qrValue && charge ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
               <Total amount={activeCents} onPointerDown={startPress} onPointerUp={endPress} onPointerCancel={endPress} />
-              <div className="rounded-3xl bg-white p-4" data-qr={qrValue}>
+              {/* FairFest Terminal (Android) reads data-qr and sends it over NFC. A paid bill must not be offered again. */}
+              <div className="rounded-3xl bg-white p-4" data-qr={paid ? undefined : qrValue}>
                 <QRCodeSVG
                   value={qrValue}
                   size={280}
