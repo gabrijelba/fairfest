@@ -1,17 +1,7 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
-};
+// Hackathon setup: webpack (Turbopack hangs on this Mac), Tailwind via PostCSS.
+// cacheComponents is off to avoid Suspense/caching errors in a client-heavy demo app.
+const nextConfig: NextConfig = {};
 
 export default nextConfig;

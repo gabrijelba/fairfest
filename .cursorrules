@@ -1,0 +1,14 @@
+Always read FAIRFEST_SPEC.md before doing any task in this repo.
+
+This is a ONE-DAY HACKATHON DEMO app (FairFest), shown on stage tomorrow.
+- Prefer simple, working code over perfect architecture.
+- Anything complicated may be faked with a convincing framer-motion animation and local state (see spec section 8).
+- Only these are real on Base Sepolia: top-up mint, FestivalPay.pay with revenue split, ticket mint, ticket check-in.
+- Amounts are FairKM cents (2 decimals): 5,00 KM = 500.
+- orderId on-chain is bytes32 = keccak256(toBytes(orderIdString)).
+- UI copy is Croatian. Code, comments and identifiers are English.
+- Stack: Next.js App Router + TypeScript, Tailwind, shadcn/ui, framer-motion, lucide-react, thirdweb v5 (client), viem (server API routes), qrcode.react, @yudiel/react-qr-scanner. No database: static content in /data.
+- Contract ABIs are in /abi, Solidity sources in /contracts (reference only, already deployed).
+- Mobile-first: design for a phone in one hand, big touch targets, high contrast.
+- Never commit .env.local or private keys.
+- Do one route/component per task; don't rewrite unrelated files.
