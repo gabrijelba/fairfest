@@ -73,12 +73,13 @@ export function QueueRow({ item }: { item: QueueEntry }) {
   );
 }
 
-const FLUSH_TIMEOUT_MS = 20_000;
+const FLUSH_TIMEOUT_MS = 90_000;
 let flushing = false;
 
 export async function flushQueue(walletCtx: {
   status: "logged-out" | "demo" | "account";
   account: Account | undefined;
+  payerAddress?: `0x${string}` | null;
   deductDemo: (cents: number) => void;
   refreshBalance: () => Promise<void>;
 }) {
@@ -94,6 +95,7 @@ export async function flushQueue(walletCtx: {
             draft: { vendorId: item.vendorId, amount: item.cents, orderId: item.id },
             status: walletCtx.status,
             account: walletCtx.account,
+            payerAddress: walletCtx.payerAddress,
             deductDemo: walletCtx.deductDemo,
             refreshBalance: walletCtx.refreshBalance,
           }),

@@ -254,6 +254,7 @@ export function PayPanel({
         draft,
         status: wallet.status,
         account,
+        payerAddress: wallet.address,
         deductDemo: wallet.deductDemo,
         refreshBalance: wallet.refreshBalance,
       });

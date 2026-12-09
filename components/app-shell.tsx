@@ -128,6 +128,7 @@ function OfflineQueueSync() {
     void flushQueue({
       status: current.status,
       account: accountRef.current,
+      payerAddress: current.address,
       deductDemo: current.deductDemo,
       refreshBalance: current.refreshBalance,
     });

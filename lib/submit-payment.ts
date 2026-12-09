@@ -2,6 +2,7 @@ import { getContract, prepareContractCall, sendAndConfirmTransaction } from "thi
 import type { Account } from "thirdweb/wallets";
 import { keccak256, toBytes } from "viem";
 import { addresses, festivalPayAbi } from "@/lib/contracts";
+import { readDemoSession } from "@/lib/demo-wallet";
 import { txErrorMessage } from "@/lib/errors";
 import { readFairKmBalance } from "@/lib/fairkm";
 import { client, thirdwebChain } from "@/lib/thirdweb";
@@ -21,11 +22,23 @@ export async function submitFestivalPayment(input: {
   draft: PaymentDraft;
   status: WalletStatus;
   account: Account | undefined;
+  /** Demo visitors have no thirdweb account. Their fixed address is what the server pays for. */
+  payerAddress?: `0x${string}` | null;
   deductDemo: (cents: number) => void;
   refreshBalance: () => Promise<void>;
 }): Promise<`0x${string}` | null> {
   let paidHash: `0x${string}` | null = null;
-  const payer = input.account?.address as `0x${string}` | undefined;
+  const payer = (
+    input.status === "account" ? input.account?.address ?? input.payerAddress : input.payerAddress ?? input.account?.address
+  ) as `0x${string}` | undefined;
+
+  if (input.status === "demo") {
+    // The demo balance lives on this phone: check it before the server sends anything on-chain.
+    const session = readDemoSession();
+    if (!session || session.cents < input.draft.amount) {
+      throw new Error("Nemaš dovoljno sredstava");
+    }
+  }
 
   if (input.status === "account" && payer) {
     const balance = await readFairKmBalance(payer);

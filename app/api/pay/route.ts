@@ -1,6 +1,7 @@
 import { createPublicClient, createWalletClient, http, isAddress, keccak256, maxUint256, toBytes } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { addresses, chain, fairKmAbi, festivalPayAbi } from "@/lib/contracts";
+import { DEMO_ADDRESS } from "@/lib/demo-wallet";
 import { txErrorMessage } from "@/lib/errors";
 
 /** amount is FairKM cents (5,00 KM = 500). orderId is hashed as keccak256(utf8 bytes). */
@@ -45,7 +46,9 @@ export async function POST(request: Request) {
       functionName: "balanceOf",
       args: [payer],
     })) as bigint;
-    if (held < value) {
+    // A real visitor must already hold the amount. The demo visitor's balance is on this phone,
+    // and the server still sends the payment so the tablet and Basescan link are real.
+    if (held < value && payer.toLowerCase() !== DEMO_ADDRESS) {
       return Response.json({ error: "Nemaš dovoljno sredstava" }, { status: 402 });
     }
 
