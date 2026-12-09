@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { BasescanLink } from "@/components/basescan-link";
 import { Check, FfPay, FfTicket } from "@/components/icons";
 import { LoginSheet } from "@/components/login-sheet";
-import { Pattern } from "@/components/pattern";
 import { TicketPass } from "@/components/ticket-pass";
 import { useWallet } from "@/components/wallet-provider";
 import {
@@ -73,7 +72,6 @@ export function TicketsScreen() {
           !hasTickets && "-mx-4 -mb-8 overflow-hidden px-4 pb-8",
         )}
       >
-        {!hasTickets ? <Pattern name="znak" soft /> : null}
 
         {hasTickets ? (
           <TicketRow tickets={tickets} freshId={freshId} />

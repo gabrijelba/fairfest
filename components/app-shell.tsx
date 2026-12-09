@@ -14,6 +14,11 @@ import { useWallet } from "@/components/wallet-provider";
 import { readOffline, readQueue, serverOffline, subscribeDemo } from "@/lib/demo-panel";
 import { cn } from "@/lib/utils";
 
+/** The four main tabs share one background pattern. */
+function showsPagePattern(pathname: string) {
+  return pathname === "/" || /^\/(wallet|tickets|profile)(\/|$)/.test(pathname);
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const showNav = showsBottomNav(pathname);
@@ -37,9 +42,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           tablet ? "max-w-none" : "max-w-md",
         )}
       >
-        {/* Home page pattern. Lives here, outside the page's motion wrapper, so it stays put while
+        {/* Page pattern for Početna, Novčanik, Ulaznice and Profil. Lives here, outside the page's motion wrapper, so it stays put while
             scrolling. The floating bottom bar is opaque and the content below is `relative`, so both paint on top. */}
-        {pathname === "/" && showNav ? (
+        {showsPagePattern(pathname) && showNav ? (
           <div
             aria-hidden
             className="pointer-events-none fixed inset-y-0 left-1/2 w-full max-w-md -translate-x-1/2"
