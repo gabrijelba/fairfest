@@ -17,23 +17,16 @@ export function FestivalCard({ festival }: { festival: Festival }) {
         <div className="relative">
           <div
             aria-hidden
-            className="h-40 bg-cover bg-center"
-            style={{ backgroundImage: `url(${festival.heroImage})` }}
+            className="h-40 bg-cover"
+            style={{ backgroundImage: `url(${festival.heroImage})`, backgroundPosition: festival.heroFocus ?? "50% 50%" }}
           />
           {theme?.logo ? (
             <span
               className="absolute top-3 left-3 inline-flex"
               style={{ backgroundColor: `${theme.bg}e6`, padding: "6px 10px", borderRadius: 10 }}
             >
-              <img src={theme.logo} alt="" className="h-auto max-h-[22px] w-auto" />
+              <img src={theme.logo} alt="" className="h-[22px] w-auto" />
             </span>
-          ) : null}
-          {theme ? (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-24"
-              style={{ background: `linear-gradient(to top, ${theme.bg}, transparent)` }}
-            />
           ) : null}
           <span
             className={cn(

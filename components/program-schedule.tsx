@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { FfReminder } from "@/components/icons";
 import { LanguageSwitch, useFestivalLang } from "@/components/festival-lang";
+import { isDemoToday } from "@/data/demo";
 import type { ProgramItem } from "@/data/types";
 import { formatClock, formatDayLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -37,10 +38,13 @@ export function ProgramSchedule({
   slug,
   items,
   multilingual,
+  compact = false,
 }: {
   slug: string;
   items: ProgramItem[];
   multilingual: boolean;
+  /** One card with divided rows, for the festival page. Without it the full list is rendered. */
+  compact?: boolean;
 }) {
   const { lang, setLang } = useFestivalLang();
   const reminderRaw = useSyncExternalStore(subscribeReminders, readReminderRaw, () => "[]");
@@ -53,6 +57,51 @@ export function ProgramSchedule({
     localStorage.setItem(REMINDER_KEY, JSON.stringify(next));
     window.dispatchEvent(new Event(REMINDER_EVENT));
     setNote(on ? `Podsjetnik isključen: ${title}` : `Podsjetnik uključen: ${title}`);
+  }
+
+  if (compact) {
+    return (
+      <div className="flex flex-col gap-2">
+        <ul className="flex flex-col divide-y divide-border rounded-2xl bg-card ring-1 ring-foreground/10">
+          {items.map((item) => {
+            const id = reminderId(slug, item.start);
+            const on = reminders.includes(id);
+            const title = (multilingual ? item.title[lang] : null) || item.title.hr;
+            return (
+              <li key={id} className="flex items-center gap-3 py-2 pr-2 pl-4">
+                <div className="w-12 shrink-0">
+                  <p className="text-base font-medium tabular-nums">{formatClock(item.start)}</p>
+                  {isDemoToday(item.start) ? null : (
+                    <p className="text-xs text-muted-foreground">{formatDayLabel(item.start)}</p>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 py-1">
+                  <p className="text-base leading-snug font-medium">{title}</p>
+                  {item.stage ? <p className="text-sm text-muted-foreground">{item.stage}</p> : null}
+                </div>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={on ? `Isključi podsjetnik: ${title}` : `Uključi podsjetnik: ${title}`}
+                  onClick={() => toggle(id, title)}
+                  className={cn(
+                    "flex size-12 shrink-0 touch-manipulation items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
+                    on ? "bg-primary text-primary-foreground" : "text-foreground",
+                  )}
+                >
+                  <FfReminder size={22} aria-hidden />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {note ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {note}
+          </p>
+        ) : null}
+      </div>
+    );
   }
 
   return (
