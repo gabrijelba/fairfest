@@ -21,7 +21,12 @@ export function FestivalCard({ festival }: { festival: Festival }) {
             style={{ backgroundImage: `url(${festival.heroImage})` }}
           />
           {theme?.logo ? (
-            <img src={theme.logo} alt="" className="absolute top-3 left-3 h-auto max-h-7 w-auto" />
+            <span
+              className="absolute top-3 left-3 inline-flex"
+              style={{ backgroundColor: `${theme.bg}e6`, padding: "6px 10px", borderRadius: 10 }}
+            >
+              <img src={theme.logo} alt="" className="h-auto max-h-[22px] w-auto" />
+            </span>
           ) : null}
           {theme ? (
             <div

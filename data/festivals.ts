@@ -7,7 +7,7 @@ const festivalSeeds: Omit<Festival, "status">[] = [
     name: "Carlsberg Street Food Fest",
     dateFrom: "2026-08-03",
     dateTo: "2026-08-05",
-    location: "Park Sajmište, Široki Brijeg",
+    location: "Park širokobrijeških branitelja, Široki Brijeg",
     heroImage: "/festivals/siroki-food-fest/hero.webp",
     modules: ["map", "vendors", "wallet", "pay", "sponsors", "program"],
     sponsor: {
@@ -108,10 +108,12 @@ const festivalSeeds: Omit<Festival, "status">[] = [
 
 ];
 
-export const festivals: Festival[] = festivalSeeds.map((festival) => ({
-  ...festival,
-  status: festivalStatus(festival.dateFrom, festival.dateTo),
-}));
+export const festivals: Festival[] = festivalSeeds
+  .map((festival) => ({
+    ...festival,
+    status: festivalStatus(festival.dateFrom, festival.dateTo),
+  }))
+  .sort((a, b) => a.dateFrom.localeCompare(b.dateFrom));
 
 export function getFestival(slug: string) {
   return festivals.find((festival) => festival.slug === slug);

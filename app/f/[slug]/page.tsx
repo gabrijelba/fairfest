@@ -56,7 +56,14 @@ export default async function FestivalPage({
           className={cn("flex flex-col gap-1", theme && "-mx-4 px-4 pt-4 pb-5")}
           style={theme ? { backgroundColor: theme.bg, color: theme.text } : undefined}
         >
-          {theme?.logo ? <img src={theme.logo} alt="" className="mb-2 h-auto max-h-10 w-auto" /> : null}
+          {theme?.logo ? (
+            <span
+              className="mb-2 inline-flex w-fit"
+              style={{ backgroundColor: `${theme.bg}e6`, padding: "6px 10px", borderRadius: 10 }}
+            >
+              <img src={theme.logo} alt="" className="h-auto max-h-8 w-auto" />
+            </span>
+          ) : null}
           <p
             className={cn("text-sm font-medium", !theme && "text-primary")}
             style={theme ? { color: theme.accent } : undefined}
