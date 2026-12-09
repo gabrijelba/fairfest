@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { ThirdwebProvider } from "thirdweb/react";
 import { AppShell } from "@/components/app-shell";
+import { Toaster } from "@/components/ui/sonner";
 import { WalletProvider } from "@/components/wallet-provider";
 import "./globals.css";
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThirdwebProvider>
           <WalletProvider>
             <AppShell>{children}</AppShell>
+            <Toaster position="top-center" />
           </WalletProvider>
         </ThirdwebProvider>
       </body>

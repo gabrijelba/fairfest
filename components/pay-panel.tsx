@@ -3,12 +3,12 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { keccak256, toBytes } from "viem";
 import type { IDetectedBarcode } from "@yudiel/react-qr-scanner";
 import { getContract, prepareContractCall, sendAndConfirmTransaction } from "thirdweb";
 import { useActiveAccount } from "thirdweb/react";
 import { BasescanLink } from "@/components/basescan-link";
-import { Check, FfPay, FfQrScan, FfRefund, FfSplit } from "@/components/icons";
+import { QueueRow } from "@/components/demo-panel";
+import { Check, FfPay, FfQrScan, FfRefund, FfSplit, FfSync } from "@/components/icons";
 import { useWallet } from "@/components/wallet-provider";
 import {
   Sheet,
@@ -18,14 +18,16 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { getVendor } from "@/data";
-import { addresses, basescanTxUrl, fairKmAbi, festivalPayAbi, formatKM } from "@/lib/contracts";
+import { addresses, basescanTxUrl, fairKmAbi, formatKM } from "@/lib/contracts";
+import { enqueuePayment, readOffline, readQueue, serverQueue, subscribeDemo } from "@/lib/demo-panel";
 import { txErrorMessage } from "@/lib/errors";
 import { readPayments, rememberPayment, serverPayments, subscribePayments } from "@/lib/payment-history";
+import { submitFestivalPayment } from "@/lib/submit-payment";
 import { client, thirdwebChain } from "@/lib/thirdweb";
 
 const QrScanner = dynamic(() => import("@yudiel/react-qr-scanner").then((mod) => mod.Scanner), { ssr: false });
 
-type Phase = "idle" | "choose" | "scan" | "amount" | "confirm" | "success";
+type Phase = "idle" | "choose" | "scan" | "amount" | "confirm" | "queued" | "success";
 type Draft = {
   vendorId: number;
   name: string;
@@ -95,19 +97,6 @@ function formatWhen(at: number) {
   return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
-async function payWithServer(draft: Draft) {
-  const response = await fetch("/api/pay", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ vendorId: draft.vendorId, amount: draft.amount, orderId: draft.orderId }),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || typeof data.hash !== "string") {
-    throw new Error(typeof data.error === "string" ? data.error : txErrorMessage());
-  }
-  return data.hash as `0x${string}`;
-}
-
 export function PayPanel({ vendorId }: { vendorId: number | null }) {
   const wallet = useWallet();
   const account = useActiveAccount();
@@ -123,6 +112,7 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
   const [refundError, setRefundError] = useState<string | null>(null);
   const [refunded, setRefunded] = useState<{ amount: number; hash: string | null } | null>(null);
   const payments = useSyncExternalStore(subscribePayments, readPayments, serverPayments);
+  const queue = useSyncExternalStore(subscribeDemo, readQueue, serverQueue);
   const busy = useRef(false);
   const seenScan = useRef(false);
 
@@ -185,6 +175,19 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
       setError("Ova narudžba je već plaćena.");
       return;
     }
+    if (readOffline()) {
+      if (!readQueue().some((item) => item.id === draft.orderId)) {
+        enqueuePayment({
+          id: draft.orderId,
+          vendorId: draft.vendorId,
+          vendorName: draft.name,
+          cents: draft.amount,
+          createdAt: Date.now(),
+        });
+      }
+      setPhase("queued");
+      return;
+    }
     if (wallet.status === "demo" && wallet.cents < draft.amount) {
       setError("Nema dovoljno sredstava.");
       return;
@@ -194,35 +197,13 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
     setPaying(true);
     setError(null);
     try {
-      let paidHash: `0x${string}` | null = null;
-      if (wallet.status === "account" && account && client && addresses.festivalPay) {
-        try {
-          const contract = getContract({
-            client,
-            chain: thirdwebChain,
-            address: addresses.festivalPay,
-            abi: festivalPayAbi,
-          });
-          const transaction = prepareContractCall({
-            contract,
-            method: "function pay(uint256 vendorId, uint256 amount, bytes32 orderId)",
-            params: [BigInt(draft.vendorId), BigInt(draft.amount), keccak256(toBytes(draft.orderId))],
-          });
-          const receipt = await sendAndConfirmTransaction({ account, transaction });
-          paidHash = receipt.transactionHash;
-        } catch (caught) {
-          console.error("sponsored pay failed", caught);
-          paidHash = await payWithServer(draft);
-        }
-      } else {
-        try {
-          paidHash = await payWithServer(draft);
-        } catch (caught) {
-          if (wallet.status !== "demo") throw caught;
-          paidHash = null;
-        }
-        if (wallet.status === "demo") wallet.deductDemo(draft.amount);
-      }
+      const paidHash = await submitFestivalPayment({
+        draft,
+        status: wallet.status,
+        account,
+        deductDemo: wallet.deductDemo,
+        refreshBalance: wallet.refreshBalance,
+      });
 
       rememberPayment({
         orderId: draft.orderId,
@@ -234,7 +215,6 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
       });
       setHash(paidHash);
       setPhase("success");
-      if (wallet.status === "account") void wallet.refreshBalance();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : txErrorMessage(caught));
     } finally {
@@ -307,10 +287,13 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-medium">Povijest</h2>
-        {payments.length === 0 ? (
+        {payments.length === 0 && queue.length === 0 ? (
           <p className="text-base text-muted-foreground">Još nema plaćanja.</p>
         ) : (
           <ul className="flex flex-col">
+            {queue.map((item) => (
+              <QueueRow key={item.id} item={item} />
+            ))}
             {payments.map((item) => (
               <li key={item.orderId} className="flex items-center justify-between gap-3 border-b border-border py-3">
                 <div className="min-w-0">
@@ -515,6 +498,25 @@ export function PayPanel({ vendorId }: { vendorId: number | null }) {
           ) : null}
         </SheetContent>
       </Sheet>
+
+      {phase === "queued" && draft ? (
+        <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-5 bg-background px-6 text-center text-foreground">
+          <FfSync size={64} className="text-[#1F3A5F]" aria-hidden />
+          <div>
+            <p className="text-4xl font-medium tracking-tight">Na čekanju</p>
+            <p className="mt-3 text-4xl font-medium tabular-nums">{formatKM(draft.amount)}</p>
+            <p className="mt-2 text-xl font-medium">{draft.name}</p>
+            <p className="mt-4 text-base text-muted-foreground">Poslat će se čim se vrati mreža</p>
+          </div>
+          <button
+            type="button"
+            onClick={finish}
+            className="flex h-14 w-full touch-manipulation items-center justify-center rounded-2xl bg-[#1F3A5F] text-lg font-medium text-[#fff7f2] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1F3A5F]"
+          >
+            U redu
+          </button>
+        </div>
+      ) : null}
 
       {phase === "success" && draft ? (
         <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col items-center justify-center gap-5 bg-success-screen px-6 text-center text-success-ink">
