@@ -1,6 +1,7 @@
 "use client";
 
 import { GoogleMark } from "@/components/icons";
+import { Pattern } from "@/components/pattern";
 import { useWallet } from "@/components/wallet-provider";
 import {
   Sheet,
@@ -18,12 +19,16 @@ export function LoginSheet() {
       <SheetContent
         side="bottom"
         showCloseButton={false}
-        className="rounded-t-3xl pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="max-h-[92dvh] overflow-y-auto rounded-t-3xl pb-[max(1.25rem,env(safe-area-inset-bottom))]"
         style={{ left: "50%", right: "auto", width: "min(100%, 28rem)", translate: "-50% 0" }}
       >
         <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-border" />
         <SheetHeader className="px-5 pt-4">
           <img src="/brand/logo-stacked-orange.svg" alt="FairFest" className="mx-auto h-[64px] w-auto" />
+          {/* Znak band between the logo and the headline: one 112 px tile high, edge to edge. */}
+          <div className="relative -mx-5 h-28 overflow-hidden" aria-hidden>
+            <Pattern name="znak" className="ff-on-sheet" />
+          </div>
           <SheetTitle className="text-2xl font-medium tracking-tight">Prijavi se</SheetTitle>
           <SheetDescription className="text-base">
             Google račun otvara tvoj festival novčanik. Jedan telefon za ulaznicu i plaćanje.

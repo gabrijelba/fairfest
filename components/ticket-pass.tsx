@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { MotionConfig, motion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { BasescanLink } from "@/components/basescan-link";
+import { Pattern } from "@/components/pattern";
 import { basescanTxUrl } from "@/lib/contracts";
 import { QR_TTL_SECONDS, describeTicket, ticketQrValue, type OwnedTicket } from "@/lib/tickets";
 import { cn } from "@/lib/utils";
@@ -74,13 +75,15 @@ export function TicketPass({ ticket, fresh = false }: { ticket: OwnedTicket; fre
         fresh && "ring-2 ring-primary",
       )}
     >
-      <div className="relative overflow-hidden bg-primary px-5 py-4 text-primary-foreground">
+      {/* Navy header with the Ulaznice pattern. Same navy in both themes, so the text is fixed light. */}
+      <div className="relative overflow-hidden bg-[#1F3A5F] px-5 py-4 text-[#fff7f2]">
+        <Pattern name="ulaznice" on="navy" />
         <LiveShimmer />
         <img src="/brand/symbol-blush.svg" alt="" className="absolute top-4 right-4 z-10 h-[28px] w-auto" />
         <div className="relative pr-10">
           <p className="text-sm font-medium">Ulaznica #{ticket.tokenId}</p>
           <h3 className="mt-1 text-xl font-medium tracking-tight">{details?.festivalName ?? "Festival"}</h3>
-          <p className="mt-1 text-sm text-primary-foreground/85">{details?.dateLabel ?? "Datum festivala"}</p>
+          <p className="mt-1 text-sm text-[#fff7f2]/85">{details?.dateLabel ?? "Datum festivala"}</p>
         </div>
       </div>
       <div className="flex flex-col items-center gap-3 px-4 py-5">

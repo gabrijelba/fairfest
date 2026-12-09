@@ -23,7 +23,7 @@ export default async function WalletPage({
         <h1 className="text-3xl font-medium tracking-tight">Novčanik</h1>
         <p className="text-base text-muted-foreground">Stanje, nadoplata i povijest plaćanja.</p>
       </div>
-      <BalanceCard />
+      <BalanceCard pattern />
       <PayPanel key={vendorId ?? "open"} vendorId={vendorId} />
     </div>
   );

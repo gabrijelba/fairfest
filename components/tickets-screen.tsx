@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { BasescanLink } from "@/components/basescan-link";
 import { Check, FfPay } from "@/components/icons";
 import { LoginSheet } from "@/components/login-sheet";
+import { Pattern } from "@/components/pattern";
 import { TicketPass } from "@/components/ticket-pass";
 import { useWallet } from "@/components/wallet-provider";
 import {
@@ -17,6 +18,7 @@ import {
 import type { Festival } from "@/data";
 import { basescanTxUrl } from "@/lib/contracts";
 import { txErrorMessage } from "@/lib/errors";
+import { cn } from "@/lib/utils";
 import { formatDateRange, formatKM } from "@/lib/format";
 import {
   rememberTicket,
@@ -56,13 +58,22 @@ export function TicketsScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-8 px-4 pt-6 pb-8">
+    <div className="flex flex-1 flex-col gap-8 px-4 pt-6 pb-8">
       <header>
         <h1 className="text-3xl font-medium tracking-tight">Ulaznice</h1>
         <p className="text-base text-muted-foreground">Kupi ulaznicu ili pokaži QR na ulazu.</p>
       </header>
 
-      <section className="flex flex-col gap-3">
+      {/* Without tickets the area under the title carries the Znak pattern, down to the bottom nav.
+          With tickets the pattern moves to the ticket headers instead (one patterned surface per screen). */}
+      <div
+        className={cn(
+          "relative flex flex-1 flex-col gap-8",
+          tickets.length === 0 && "-mx-4 -mb-8 overflow-hidden px-4 pb-8",
+        )}
+      >
+      {tickets.length === 0 ? <Pattern name="znak" soft /> : null}
+      <section className="relative flex flex-col gap-3">
         <h2 className="text-xl font-medium tracking-tight">Kupi ulaznicu</h2>
         {upcoming.length === 0 ? (
           <p className="rounded-2xl bg-muted px-4 py-5 text-base text-muted-foreground">
@@ -108,7 +119,7 @@ export function TicketsScreen() {
         )}
       </section>
 
-      <section className="flex flex-col gap-3">
+      <section className="relative flex flex-col gap-3">
         <h2 className="text-xl font-medium tracking-tight">Moje ulaznice</h2>
         {tickets.length === 0 ? (
           <p className="rounded-2xl bg-muted px-4 py-5 text-base text-muted-foreground">
@@ -120,6 +131,7 @@ export function TicketsScreen() {
           ))
         )}
       </section>
+      </div>
 
       <LoginSheet />
       {offer && wallet.address ? (

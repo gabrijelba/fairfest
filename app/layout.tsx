@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { Toaster } from "@/components/ui/sonner";
 import { WalletProvider } from "@/components/wallet-provider";
 import "./globals.css";
+import "./fairfest-patterns.css";
 
 const sans = Inter({
   variable: "--font-app-sans",

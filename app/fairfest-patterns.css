@@ -1,0 +1,73 @@
+/* FairFest background patterns. Built on the square grid from Knjiga grafičkih standarda, p. 45.
+   Each pattern is a one-colour mask, so a theme only changes one colour.
+   No image requests, works offline. Import once, after Tailwind, in app/layout.tsx. */
+
+:root {
+  --ff-pattern-color: #f4eeeb;   /* 5% Night Navy #1F3A5F over our page #FFF7F2 (spec used Paper #F2F2F2) */
+  --ff-mask-znak: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112' fill='%23000'%3E%3Crect x='0' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='0' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Cpath transform='translate(71.194 18.000) scale(0.21992)' d='M27.37,54.04h-9.47V18.03h63.1V0H0v69.04h17.89s9.47,0,9.47,0c7.02,0,12.73,5.71,12.73,12.73s-5.71,12.73-12.73,12.73h-9.47s-17.89,0-17.89,0v51.01h17.89v-36h9.47c12.15,0,22.49-7.85,26.23-18.75h27.44v-17.97h-27.44c-3.74-10.89-14.08-18.75-26.23-18.75ZM90.04,0v18.03h63.1v36.01h-9.47c-12.15,0-22.49,7.85-26.23,18.75h-27.44v17.97h27.44c3.74,10.89,14.08,18.75,26.23,18.75h9.47v36h17.89v-51.01h-17.89s-9.47,0-9.47,0c-7.02,0-12.73-5.71-12.73-12.73s5.71-12.73,12.73-12.73h9.47s17.89,0,17.89,0V0h0s-80.99,0-80.99,0Z'/%3E%3Cpath transform='translate(15.194 74.000) scale(0.21992)' d='M27.37,54.04h-9.47V18.03h63.1V0H0v69.04h17.89s9.47,0,9.47,0c7.02,0,12.73,5.71,12.73,12.73s-5.71,12.73-12.73,12.73h-9.47s-17.89,0-17.89,0v51.01h17.89v-36h9.47c12.15,0,22.49-7.85,26.23-18.75h27.44v-17.97h-27.44c-3.74-10.89-14.08-18.75-26.23-18.75ZM90.04,0v18.03h63.1v36.01h-9.47c-12.15,0-22.49,7.85-26.23,18.75h-27.44v17.97h27.44c3.74,10.89,14.08,18.75,26.23,18.75h9.47v36h17.89v-51.01h-17.89s-9.47,0-9.47,0c-7.02,0-12.73-5.71-12.73-12.73s5.71-12.73,12.73-12.73h9.47s17.89,0,17.89,0V0h0s-80.99,0-80.99,0Z'/%3E%3C/svg%3E");
+  --ff-mask-kovanica: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112' fill='%23000'%3E%3Crect x='0' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='0' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Cpath d='M88.0 18.0A16 16 0 0 0 88.0 50.0V46.0A12 12 0 0 1 88.0 22.0Z'/%3E%3Cpath d='M92.0 18.0A16 16 0 0 1 92.0 50.0V46.0A12 12 0 0 0 92.0 22.0Z'/%3E%3Cpath d='M32.0 74.0A16 16 0 0 0 32.0 106.0V102.0A12 12 0 0 1 32.0 78.0Z'/%3E%3Cpath d='M36.0 74.0A16 16 0 0 1 36.0 106.0V102.0A12 12 0 0 0 36.0 78.0Z'/%3E%3C/svg%3E");
+  --ff-mask-ulaznice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112' fill='%23000'%3E%3Crect x='0' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='0' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Cpath fill-rule='evenodd' d='M69 20H111V28A6 6 0 0 0 111 40V48H69V40A6 6 0 0 0 69 28ZM73 24V24.835A10 10 0 0 1 73 43.165V44H107V43.165A10 10 0 0 1 107 24.835V24Z'/%3E%3Crect x='92.0' y='27.5' width='3' height='3'/%3E%3Crect x='92.0' y='32.5' width='3' height='3'/%3E%3Crect x='92.0' y='37.5' width='3' height='3'/%3E%3Cpath fill-rule='evenodd' d='M13 76H55V84A6 6 0 0 0 55 96V104H13V96A6 6 0 0 0 13 84ZM17 80V80.835A10 10 0 0 1 17 99.165V100H51V99.165A10 10 0 0 1 51 80.835V80Z'/%3E%3Crect x='36.0' y='83.5' width='3' height='3'/%3E%3Crect x='36.0' y='88.5' width='3' height='3'/%3E%3Crect x='36.0' y='93.5' width='3' height='3'/%3E%3C/svg%3E");
+  --ff-mask-ritam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112' fill='%23000'%3E%3Crect x='0' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='0' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='0' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='56' y='56' width='12' height='12' fill-opacity='0.6'/%3E%3Crect x='68' y='29.2' width='4' height='9.600000000000001'/%3E%3Crect x='78' y='22.799999999999997' width='4' height='22.400000000000002'/%3E%3Crect x='88' y='16.4' width='4' height='35.2'/%3E%3Crect x='98' y='22.799999999999997' width='4' height='22.400000000000002'/%3E%3Crect x='108' y='29.2' width='4' height='9.600000000000001'/%3E%3Crect x='12' y='85.2' width='4' height='9.600000000000001'/%3E%3Crect x='22' y='78.8' width='4' height='22.400000000000002'/%3E%3Crect x='32' y='72.4' width='4' height='35.2'/%3E%3Crect x='42' y='78.8' width='4' height='22.400000000000002'/%3E%3Crect x='52' y='85.2' width='4' height='9.600000000000001'/%3E%3C/svg%3E");
+  --ff-mask-mreza: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60' fill='%23000'%3E%3Crect x='18' y='0' width='42' height='18'/%3E%3Crect x='0' y='18' width='18' height='42'/%3E%3C/svg%3E");
+  --ff-mask-mozaik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80' fill='%23000'%3E%3Crect x='0' y='0' width='12' height='12'/%3E%3Crect x='0' y='40' width='12' height='12'/%3E%3Crect x='40' y='0' width='12' height='12'/%3E%3Crect x='40' y='40' width='12' height='12'/%3E%3Crect x='52' y='12' width='28' height='28'/%3E%3Crect x='12' y='52' width='28' height='28'/%3E%3C/svg%3E");
+  --ff-mask-vrtuljak: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='104' viewBox='0 0 104 104' fill='%23000'%3E%3Crect x='0' y='0' width='12' height='12'/%3E%3Crect x='12' y='0' width='40' height='12' fill-opacity='0.4'/%3E%3Crect x='0' y='12' width='12' height='40' fill-opacity='0.7'/%3E%3Crect x='52' y='0' width='12' height='40' fill-opacity='0.7'/%3E%3Crect x='52' y='40' width='12' height='12'/%3E%3Crect x='64' y='40' width='40' height='12' fill-opacity='0.4'/%3E%3Crect x='0' y='52' width='40' height='12' fill-opacity='0.4'/%3E%3Crect x='40' y='52' width='12' height='12'/%3E%3Crect x='40' y='64' width='12' height='40' fill-opacity='0.7'/%3E%3Crect x='92' y='52' width='12' height='40' fill-opacity='0.7'/%3E%3Crect x='52' y='92' width='40' height='12' fill-opacity='0.4'/%3E%3Crect x='92' y='92' width='12' height='12'/%3E%3C/svg%3E");
+  --ff-mask-veliki-znak: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='171.03' height='145.51' viewBox='0 0 171.03 145.51' fill='%23000'%3E%3Cpath d='M27.37,54.04h-9.47V18.03h63.1V0H0v69.04h17.89s9.47,0,9.47,0c7.02,0,12.73,5.71,12.73,12.73s-5.71,12.73-12.73,12.73h-9.47s-17.89,0-17.89,0v51.01h17.89v-36h9.47c12.15,0,22.49-7.85,26.23-18.75h27.44v-17.97h-27.44c-3.74-10.89-14.08-18.75-26.23-18.75ZM90.04,0v18.03h63.1v36.01h-9.47c-12.15,0-22.49,7.85-26.23,18.75h-27.44v17.97h27.44c3.74,10.89,14.08,18.75,26.23,18.75h9.47v36h17.89v-51.01h-17.89s-9.47,0-9.47,0c-7.02,0-12.73-5.71-12.73-12.73s5.71-12.73,12.73-12.73h9.47s17.89,0,17.89,0V0h0s-80.99,0-80.99,0Z'/%3E%3C/svg%3E");
+}
+
+/* next-themes / shadcn class strategy, plus data-theme */
+.dark,
+[data-theme="dark"] {
+  --ff-pattern-color: #1a212c;   /* 38% Night Navy #1F3A5F over our dark page #17110D (spec used Ink #0A0A0A) */
+}
+
+/* Coloured surfaces look the same in both themes. Put on the same element as .ff-pattern. */
+.ff-pattern.ff-on-orange { --ff-pattern-color: #b13c0c; }  /* 9% Ink over Festival Orange #C2410C */
+.ff-pattern.ff-on-navy   { --ff-pattern-color: #1b304e; }  /* 20% Ink over Night Navy #1F3A5F */
+/* Our dark theme lifts the orange to #F0703A, so the same 9% Ink over it. */
+.dark .ff-pattern.ff-on-orange,
+[data-theme="dark"] .ff-pattern.ff-on-orange { --ff-pattern-color: #db6736; }
+
+/* Bottom sheets are lighter than the page, so they get their own tint (same 5% / 38% Night Navy rule). */
+.ff-pattern.ff-on-sheet { --ff-pattern-color: #f4f5f7; }  /* 5% over white */
+.dark .ff-pattern.ff-on-sheet,
+[data-theme="dark"] .ff-pattern.ff-on-sheet { --ff-pattern-color: #212631; }  /* 38% over #221A15 */
+
+/* The pattern layer. An empty, aria-hidden element inside a positioned parent. */
+.ff-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--ff-pattern-color);
+  opacity: var(--ff-pattern-strength, 1);
+  -webkit-mask-image: var(--ff-mask);
+  mask-image: var(--ff-mask);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  -webkit-mask-size: var(--ff-mask-size);
+  mask-size: var(--ff-mask-size);
+}
+.ff-pattern-page { position: fixed; }
+.ff-pattern.ff-soft { --ff-pattern-strength: 0.7; }  /* when text sits directly on the pattern */
+
+.ff-znak { --ff-mask: var(--ff-mask-znak); --ff-mask-size: 112px 112px; }
+.ff-kovanica { --ff-mask: var(--ff-mask-kovanica); --ff-mask-size: 112px 112px; }
+.ff-ulaznice { --ff-mask: var(--ff-mask-ulaznice); --ff-mask-size: 112px 112px; }
+.ff-ritam { --ff-mask: var(--ff-mask-ritam); --ff-mask-size: 112px 112px; }
+.ff-mreza { --ff-mask: var(--ff-mask-mreza); --ff-mask-size: 60px 60px; --ff-pattern-strength: 0.65; }
+.ff-mozaik { --ff-mask: var(--ff-mask-mozaik); --ff-mask-size: 80px 80px; }
+.ff-vrtuljak { --ff-mask: var(--ff-mask-vrtuljak); --ff-mask-size: 104px 104px; }
+.ff-veliki-znak {
+  --ff-mask: var(--ff-mask-veliki-znak);
+  --ff-mask-size: 100% 100%;
+  inset: auto;
+  width: 440px;               /* scale freely, keep the aspect ratio */
+  aspect-ratio: 171.03 / 145.51;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+@media print { .ff-pattern { display: none; } }
+@media (prefers-contrast: more) { .ff-pattern { display: none; } }

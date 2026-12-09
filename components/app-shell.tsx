@@ -6,6 +6,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BottomNav, showsBottomNav } from "@/components/bottom-nav";
 import { DemoBanner, DemoPanel } from "@/components/demo-panel";
+import { Pattern } from "@/components/pattern";
+import { SearchButton } from "@/components/search-sheet";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -32,9 +34,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           tablet ? "max-w-none" : "max-w-md",
         )}
       >
+        {/* Home page pattern. Lives here, outside the page's motion wrapper, so it stays put while
+            scrolling. It ends above the bottom nav, and the content below is `relative` so it paints on top. */}
+        {pathname === "/" && showNav ? (
+          <div
+            aria-hidden
+            className="pointer-events-none fixed top-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-1/2 w-full max-w-md -translate-x-1/2"
+          >
+            <Pattern name="znak" soft />
+          </div>
+        ) : null}
         <div
           className={cn(
-            "flex flex-1 flex-col pt-[env(safe-area-inset-top)]",
+            "relative flex flex-1 flex-col pt-[env(safe-area-inset-top)]",
             showNav && "pb-[calc(4.75rem+env(safe-area-inset-bottom))]",
           )}
         >
@@ -74,7 +86,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   style={{ WebkitTouchCallout: "none", userSelect: "none" }}
                 />
               </Link>
-              <ThemeToggle />
+              <div className="flex items-center gap-0.5">
+                <SearchButton />
+                <ThemeToggle />
+              </div>
             </header>
           ) : null}
           <DemoBanner />

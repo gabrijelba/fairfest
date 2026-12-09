@@ -3,18 +3,23 @@
 import { useState } from "react";
 import { FfTopUp } from "@/components/icons";
 import { LoginSheet } from "@/components/login-sheet";
+import { Pattern } from "@/components/pattern";
 import { TopUpSheet } from "@/components/top-up-sheet";
 import { useWallet } from "@/components/wallet-provider";
 import { formatKM } from "@/lib/contracts";
+import { cn } from "@/lib/utils";
 
-export function BalanceCard() {
+/** `pattern` adds the Kovanica background. Only the wallet page sets it: one patterned surface per screen. */
+export function BalanceCard({ pattern = false }: { pattern?: boolean }) {
   const wallet = useWallet();
   const [topUpOpen, setTopUpOpen] = useState(false);
   const connected = wallet.status !== "logged-out";
 
   return (
     <>
-      <section className="rounded-3xl bg-primary px-5 py-5 text-primary-foreground">
+      <section className={cn("rounded-3xl bg-primary px-5 py-5 text-primary-foreground", pattern && "relative overflow-hidden")}>
+        {pattern ? <Pattern name="kovanica" on="orange" /> : null}
+        <div className="relative">
         <p className="text-sm font-medium">Stanje</p>
         {wallet.status === "demo" ? <p className="mt-1 text-sm text-primary-foreground/80">Demo korisnik</p> : null}
         {wallet.status === "account" && wallet.address ? (
@@ -36,6 +41,7 @@ export function BalanceCard() {
           {connected ? <FfTopUp size={20} aria-hidden /> : null}
           {!wallet.booted ? "…" : connected ? "Nadoplati" : "Prijavi se"}
         </button>
+        </div>
       </section>
       <LoginSheet />
       <TopUpSheet open={topUpOpen} onOpenChange={setTopUpOpen} />
