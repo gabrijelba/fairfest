@@ -48,12 +48,19 @@ body{font:400 32px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;colo
 </style>
 
 <style>
-/* telefon i vremenska crta animacija */
-.phone{position:relative;flex:none;padding:14px;border-radius:62px;background:#0d0d0f;box-shadow:0 0 0 2px #2a2a2e,0 40px 90px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.25)}
-.phone .scr{position:relative;width:calc(670px*var(--ps));height:calc(1165px*var(--ps));border-radius:48px;overflow:hidden;background:#F2F2F2}
-.phone .isl{position:absolute;left:50%;top:26px;width:118px;height:34px;margin-left:-59px;border-radius:20px;background:#000;z-index:9}
-.sv{position:absolute;left:0;top:0;width:670px;height:1165px;transform:scale(var(--ps));transform-origin:0 0;overflow:hidden;font-family:Inter,system-ui,sans-serif}
-.ly{position:absolute;left:0;top:0;width:670px;height:1165px;--x0:0px;--x1:0px;--y0:0px;--y1:0px;--o0:0;--o1:1}
+/* telefon (iPhone 16 Pro) i vremenska crta animacija */
+.phone{position:relative;flex:none;padding:calc(22px*var(--ps));border-radius:calc(127px*var(--ps));background:#0b0b0c;box-shadow:0 0 0 3px #a19c95,0 0 0 5px #66625d,0 40px 90px rgba(0,0,0,.33),0 12px 30px rgba(0,0,0,.22)}
+.phone .bt{position:absolute;width:5px;border-radius:3px;background:#8c877f}
+.phone .bt.l{left:-9px}.phone .bt.r{right:-9px}
+.phone .scr{position:relative;width:calc(772px*var(--ps));height:calc(1675px*var(--ps));border-radius:calc(105px*var(--ps));overflow:hidden;background:#F2F2F2;transform:translateZ(0)}
+.sv{position:absolute;left:0;top:0;width:772px;height:1675px;transform:scale(var(--ps));transform-origin:0 0;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+.ly{position:absolute;left:0;top:0;width:772px;height:1675px;--x0:0px;--x1:0px;--y0:0px;--y1:0px;--o0:0;--o1:1}
+.isl{position:absolute;left:265px;top:21px;width:242px;height:71px;border-radius:36px;background:#000;z-index:40}
+.hind{position:absolute;left:257px;bottom:16px;width:258px;height:10px;border-radius:5px;background:#0A0A0A;opacity:.8;z-index:40}
+.sb{position:absolute;left:0;right:0;top:0;height:119px;display:flex;align-items:center;justify-content:space-between;padding:6px 64px 0 104px;font:500 34px/1 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:#0A0A0A;z-index:3}
+.sb.w{color:#fff}.sb .ic{display:flex;gap:12px;align-items:center}.sb svg{display:block;fill:currentColor}
+.app{position:absolute;left:0;top:119px;width:772px;height:1556px;overflow:hidden}
+.s670{position:absolute;left:0;top:0;width:670px;height:1350px;transform:scale(1.15224);transform-origin:0 0}
 .ly img{display:block}
 .vid *{animation-play-state:paused}
 @keyframes mv{from{transform:translate(var(--x0,0px),var(--y0,0px))}to{transform:translate(var(--x1,0px),var(--y1,0px))}}
@@ -175,22 +182,24 @@ body{font:400 32px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;colo
 .vs .k i{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--o);color:#fff;font-style:normal;font-size:20px}
 .dots{display:flex;gap:10px;margin-top:10px}.dots b{width:44px;height:6px;border-radius:3px;background:#D6D6D6}.dots b.v{background:var(--o)}
 </style>
-<section class="sl paper vs" data-video="A" data-phases="2.1,5.3,9.6" data-n="Gabrijel · uz uvod (oko 15 s)" data-notes="Video aplikacije, klik po fazi. 1) Početna: stanje i događaji. 2) Festival: program i štandovi. 3) Karta: svaki štand s cijenom. Gabrijel u kratko: „Početna, festival, program, štandovi, karta. Sve što treba posjetitelju.“">
-<div class="phone vid" style="--ps:.66">
-<div class="isl"></div><div class="scr"><div class="sv">
- <div class="ly" style="--x1:-22%;animation:mv .55s cubic-bezier(.4,0,.2,1) 2.5s both">
-  <div class="ly" style="--y1:-125px;animation:mv .8s cubic-bezier(.4,0,.2,1) .9s both"><img src="/pitch/app/home.webp" alt="" width="670" height="1290"></div>
-  <img src="/pitch/app/nav.webp" alt="" style="position:absolute;left:0;top:960px" width="670" height="205">
-  <div class="ly" style="background:#000;--o1:.25;animation:fi .55s 2.5s both"></div>
+<section class="sl paper vs" data-video="A" data-phases="1.9,4.9,9.2" data-n="Gabrijel · uz uvod (oko 15 s)" data-notes="Video aplikacije, klik po fazi. 1) Početna: stanje i događaji. 2) Festival: program i štandovi. 3) Karta: svaki štand s cijenom. Gabrijel u kratko: „Početna, festival, program, štandovi, karta. Sve što treba posjetitelju.“">
+<div class="phone vid" style="--ps:.48"><i class="bt l" style="top:17%;height:4.5%"></i><i class="bt l" style="top:25%;height:8%"></i><i class="bt l" style="top:35%;height:8%"></i><i class="bt r" style="top:27%;height:12%"></i><i class="bt r" style="top:57%;height:8%"></i><div class="scr"><div class="sv">
+ <div class="ly" style="--x1:-22%;animation:mv .55s cubic-bezier(.4,0,.2,1) 2s both">
+  <div class="sb" data-sb></div><div class="app"><img src="/pitch/app2/home.webp" alt="" width="772" height="1556"></div>
+  <div class="ly" style="background:#000;--o1:.25;animation:fi .55s 2s both"></div>
  </div>
- <i class="tap" style="left:335px;top:830px;--t:1.85s"></i>
- <div class="ly" style="--x0:100%;--x1:0;animation:mv .55s cubic-bezier(.4,0,.2,1) 2.5s both;box-shadow:-20px 0 40px rgba(0,0,0,.18)">
-  <div class="ly" style="--y1:-675px;animation:mv 1.5s cubic-bezier(.45,0,.2,1) 3.4s both"><img src="/pitch/app/fest.webp" alt="" width="670" height="1840"></div>
-  <img src="/pitch/app/festbar.webp" alt="" style="position:absolute;left:0;top:1040px" width="670" height="125">
+ <i class="tap" style="left:386px;top:1229px;--t:1.15s"></i>
+ <div class="ly" style="--x0:100%;--x1:0;animation:mv .55s cubic-bezier(.4,0,.2,1) 2s both;box-shadow:-20px 0 40px rgba(0,0,0,.18);background:#0A0A0A">
+  <div class="sb w" data-sb></div>
+  <div class="app" style="background:#F2F2F2"><div class="ly" style="height:2392px;--y1:-836px;animation:mv 1.6s cubic-bezier(.45,0,.2,1) 3s both"><img src="/pitch/app2/fest.webp" alt="" width="772" height="2392"></div>
+  <img src="/pitch/app2/festbar.webp" alt="" style="position:absolute;left:0;top:1417px" width="772" height="139"></div>
  </div>
- <i class="tap" style="left:335px;top:1105px;--t:5.35s"></i>
- <div class="ly" style="--y0:105%;--y1:0;animation:mv .6s cubic-bezier(.3,0,.2,1) 5.8s both"><img src="/pitch/app/map1.webp" alt="" width="670" height="1165"><img src="/pitch/app/map4.webp" alt="" width="670" height="1165" style="position:absolute;inset:0;animation:fi .5s 8.1s both"></div>
- <i class="tap" style="left:513px;top:433px;--t:7.6s"></i>
+ <i class="tap" style="left:386px;top:1606px;--t:5.05s"></i>
+ <div class="ly" style="--y0:105%;--y1:0;animation:mv .6s cubic-bezier(.3,0,.2,1) 5.5s both;background:#F2F2F2">
+  <div class="sb" data-sb></div><div class="app"><img src="/pitch/app2/map1.webp" alt="" width="772" height="1556"><img src="/pitch/app2/map4.webp" alt="" width="772" height="1556" style="position:absolute;left:0;top:0;animation:fi .5s 7.75s both"></div>
+ </div>
+ <i class="tap" style="left:643px;top:739px;--t:7.25s"></i>
+ <i class="isl"></i><i class="hind"></i>
 </div></div></div>
 <div class="cap">
 <div data-ph="0"><p class="k"><i>1</i>Početna</p><p class="d3">Sve na jednom mjestu.</p><p class="lead">Stanje računa, nadoplata i događaji koji su danas.</p></div>
@@ -202,11 +211,11 @@ body{font:400 32px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;colo
 <!-- 7: video B -->
 <style>
 .tk{position:absolute;inset:0;background:#F2F2F2;font-family:Inter,system-ui,sans-serif;color:#0A0A0A}
-.tk .top{position:absolute;left:24px;top:84px;right:24px;display:flex;align-items:center;gap:20px}
+.tk .top{position:absolute;left:24px;top:28px;right:24px;display:flex;align-items:center;gap:20px}
 .tk .bk{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .tk .bk svg{width:28px;height:28px;stroke:#0A0A0A;stroke-width:2.4;fill:none}
-.tk .tc{position:absolute;left:24px;right:24px;top:172px;background:#fff;border-radius:40px;border:2px solid #E6E6E3;overflow:hidden}
-.tk .im{margin:14px;height:200px;border-radius:28px;overflow:hidden}
+.tk .tc{position:absolute;left:24px;right:24px;top:122px;background:#fff;border-radius:40px;border:2px solid #E6E6E3;overflow:hidden}
+.tk .im{margin:14px;height:250px;border-radius:28px;overflow:hidden}
 .tk .im img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
 .tk .nm{padding:6px 32px 0;font-size:36px;font-weight:500;letter-spacing:-.02em}
 .tk .mt{padding:6px 32px 0;font-size:25px;color:#6B6B6B}
@@ -215,37 +224,37 @@ body{font:400 32px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;colo
 .tk .dv::before{left:-22px}.tk .dv::after{right:-22px}
 .tk .qrw{position:relative;width:400px;height:400px;margin:30px auto 0}
 .tk .qrw img{position:absolute;inset:0;width:400px;height:400px}
+.tk .qf{position:absolute;inset:-10px;border:6px solid #C2410C;border-radius:16px;opacity:0}
 .tk .cd{width:400px;margin:22px auto 0;font-size:23px;color:#6B6B6B;display:flex;justify-content:space-between}
 .tk .pb{width:400px;height:8px;margin:12px auto 0;border-radius:4px;background:#EDE7E3;overflow:hidden}
 .tk .pb i{display:block;height:100%;background:#C2410C;transform-origin:left}
 .tk .chip{margin:24px auto 30px;width:max-content;font-size:22px;padding:10px 20px;border-radius:999px;background:#FCE9FF;color:#7A2E0E}
 </style>
 <section class="sl paper vs" data-video="B" data-phases="2.5,5.0,11.5" data-n="Gabrijel · uz uvod (oko 12 s)" data-notes="Video kupnje ulaznice, klik po fazi. 1) Odabir ulaznice. 2) Plaćeno mobitelom. 3) QR se mijenja svakih 30 s: screenshot ne vrijedi.">
-<div class="phone vid" style="--ps:.66">
-<div class="isl"></div><div class="scr"><div class="sv">
- <div class="ly"><img src="/pitch/app/tickets.webp" alt="" width="670" height="1165"></div>
- <i class="tap" style="left:568px;top:410px;--t:1s"></i>
+<div class="phone vid" style="--ps:.48"><i class="bt l" style="top:17%;height:4.5%"></i><i class="bt l" style="top:25%;height:8%"></i><i class="bt l" style="top:35%;height:8%"></i><i class="bt r" style="top:27%;height:12%"></i><i class="bt r" style="top:57%;height:8%"></i><div class="scr"><div class="sv">
+ <div class="ly"><div class="sb" data-sb></div><div class="app"><img src="/pitch/app2/tickets.webp" alt="" width="772" height="1556"></div></div>
+ <i class="tap" style="left:654px;top:591px;--t:1s"></i>
  <div class="ly" style="background:#000;--o1:.35;animation:fi .45s 1.45s both"></div>
- <div class="ly" style="top:38px;animation:sheet .5s cubic-bezier(.3,0,.2,1) 1.45s both"><img src="/pitch/app/sheet.webp" alt="" width="670" height="1127">
-  <div style="position:absolute;left:24px;top:1010px;width:622px;height:84px;border-radius:42px;background:#15803D;color:#fff;display:flex;align-items:center;justify-content:center;gap:14px;font-size:30px;font-weight:500;animation:fi .25s 3.25s both"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Plaćeno 40,00 KM</div>
+ <div class="ly" style="top:379px;height:1296px;animation:sheet .5s cubic-bezier(.3,0,.2,1) 1.45s both"><img src="/pitch/app2/sheet.webp" alt="" width="772" height="1296">
+  <div style="position:absolute;left:28px;top:1162px;width:716px;height:96px;border-radius:48px;background:#15803D;color:#fff;display:flex;align-items:center;justify-content:center;gap:14px;font-size:34px;font-weight:500;animation:fi .25s 3.25s both"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Plaćeno 40,00 KM</div>
  </div>
- <i class="tap" style="left:335px;top:1090px;--t:2.85s"></i>
- <div class="ly" style="--x0:100%;--x1:0;animation:mv .55s cubic-bezier(.4,0,.2,1) 4.2s both">
-  <div class="tk">
+ <i class="tap" style="left:386px;top:1589px;--t:2.85s"></i>
+ <div class="ly" style="--x0:100%;--x1:0;animation:mv .55s cubic-bezier(.4,0,.2,1) 4.2s both;background:#F2F2F2">
+  <div class="sb" data-sb></div><div class="app"><div class="s670"><div class="tk">
    <div class="top"><span class="bk"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span style="font-size:36px;font-weight:500;letter-spacing:-.02em">Moja ulaznica</span></div>
    <div class="tc">
     <div class="im"><img src="/pitch/img/jala.webp" alt=""></div>
     <p class="nm">Jala Brat &amp; Buba Corelli</p>
     <p class="mt">14. kol · 20:00 · Daleka Obala, Mostar</p>
     <div class="dv"></div>
-    <div class="qrw"><img src="/pitch/app/qr1.png" alt=""><img src="/pitch/app/qr2.png" alt="" style="animation:fi .3s 7.2s both"><img src="/pitch/app/qr3.png" alt="" style="animation:fi .3s 10.2s both"></div>
-    <div class="cd"><span>Novi kod za</span><span style="position:relative;width:90px;text-align:right"><b style="font-weight:500;position:absolute;right:0;animation:win 3s 4.2s both">30 s</b><b style="font-weight:500;position:absolute;right:0;animation:win 3s 7.2s both">30 s</b><b style="font-weight:500;position:absolute;right:0;animation:fi .2s 10.2s both">30 s</b></span></div>
+    <div class="qrw"><img src="/pitch/app/qr1.png" alt=""><img src="/pitch/app/qr2.png" alt="" style="animation:fi .3s 7.2s both"><img src="/pitch/app/qr3.png" alt="" style="animation:fi .3s 10.2s both"><i class="qf" style="animation:win .7s 7.05s both"></i><i class="qf" style="animation:win .7s 10.05s both"></i></div>
+    <div class="cd"><span>Novi kod za</span><b style="font-weight:500">30 s</b></div>
     <div class="pb"><i style="animation:bar 3s linear 4.2s 3 both"></i></div>
     <p class="chip">Ulaznica #1042 · zapisana na blockchainu</p>
    </div>
-  </div>
-  <div class="ly" style="pointer-events:none"><div style="position:absolute;left:135px;top:553px;width:400px;height:400px;border:6px solid #C2410C;border-radius:16px;opacity:0;animation:win .7s 7.05s both"></div><div style="position:absolute;left:135px;top:553px;width:400px;height:400px;border:6px solid #C2410C;border-radius:16px;opacity:0;animation:win .7s 10.05s both"></div></div>
+  </div></div></div>
  </div>
+ <i class="isl"></i><i class="hind"></i>
 </div></div></div>
 <div class="cap">
 <div data-ph="0"><p class="k"><i>1</i>Kupnja</p><p class="d3">Ulaznica u dva dodira.</p><p class="lead">Bez naknade za kupca i bez preprodaje po višoj cijeni.</p></div>
@@ -270,26 +279,26 @@ body{font:400 32px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;colo
 <!-- 9: video C -->
 <style>
 .scn{position:absolute;inset:0;background:#121214;color:#F2F2F2;font-family:Inter,system-ui,sans-serif}
-.scn .hd{position:absolute;left:40px;top:96px;font-size:38px;font-weight:500;letter-spacing:-.02em}
-.scn .sub{position:absolute;left:40px;top:150px;font-size:24px;color:#9A9AA0}
-.scn .vf{position:absolute;left:100px;top:250px;width:470px;height:470px;border-radius:24px;background:radial-gradient(circle at 40% 35%,#2a2a2e,#151517 70%);overflow:hidden}
+.scn .hd{position:absolute;left:40px;top:40px;font-size:38px;font-weight:500;letter-spacing:-.02em}
+.scn .sub{position:absolute;left:40px;top:94px;font-size:24px;color:#9A9AA0}
+.scn .vf{position:absolute;left:100px;top:200px;width:470px;height:470px;border-radius:24px;background:radial-gradient(circle at 40% 35%,#2a2a2e,#151517 70%);overflow:hidden}
 .scn .cn{position:absolute;width:70px;height:70px;border:8px solid #E2622F}
 .scn .q{position:absolute;left:55px;top:55px;width:360px;height:360px;border-radius:10px;opacity:0;transform:rotate(-4deg)}
 .scn .ln{position:absolute;left:20px;right:20px;top:25px;height:4px;background:#E2622F;box-shadow:0 0 18px #E2622F;animation:scanl 1.3s ease-in-out 0s infinite alternate both}
-.scn .res{position:absolute;left:0;right:0;bottom:0;height:400px;border-radius:40px 40px 0 0;padding:56px 44px;display:flex;flex-direction:column;gap:16px;transform:translateY(110%)}
+.scn .res{position:absolute;left:0;right:0;bottom:0;height:400px;border-radius:40px 40px 0 0;padding:60px 44px;display:flex;flex-direction:column;gap:18px;transform:translateY(110%);height:470px}
 .scn .res .ic{width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
 .scn .res .ic svg{width:56px;height:56px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .scn .res b{font-size:46px;font-weight:500;letter-spacing:-.02em}.scn .res span{font-size:26px;opacity:.9}
-.gal{position:absolute;inset:0;background:#000}
-.gal .gt{position:absolute;left:0;right:0;top:80px;text-align:center;color:#fff;font-size:26px;font-weight:500}
-.gal .gs{position:absolute;left:0;right:0;top:118px;text-align:center;color:#9A9AA0;font-size:21px}
-.gal .shot{position:absolute;left:60px;top:190px;width:550px;height:956px;overflow:hidden;border-radius:18px}
-.gal .shot .tk{transform:scale(.8209);transform-origin:0 0;width:670px;height:1165px}
-.who{position:absolute;left:50%;top:-74px;transform:translateX(-50%);white-space:nowrap;font-size:26px;font-weight:500;padding:10px 22px;border-radius:999px;background:#0A0A0A;color:#F2F2F2}
+.gal{background:#000}
+.gal .gt{position:absolute;left:0;right:0;top:30px;text-align:center;color:#fff;font-size:26px;font-weight:500}
+.gal .gs{position:absolute;left:0;right:0;top:68px;text-align:center;color:#9A9AA0;font-size:21px}
+.gal .shot{position:absolute;left:60px;top:130px;width:550px;height:1108px;overflow:hidden;border-radius:18px}
+.who{position:absolute;left:50%;bottom:-72px;transform:translateX(-50%);white-space:nowrap;font-size:26px;font-weight:500;padding:10px 22px;border-radius:999px;background:#0A0A0A;color:#F2F2F2}
 </style>
-<section class="sl paper vs" data-video="C" data-phases="3.9,8.1,12.4" data-n="Rezerva za demo uživo" data-notes="Animacija skeniranja, klik po fazi, ako demo uživo zapne. 1) Nikolina ulaznica: vrijedi. 2) Jakovljev screenshot: kod je istekao. 3) Nikolina ulaznica opet: već iskorištena." style="gap:70px;padding-left:150px">
-<div class="row vid" style="gap:56px;align-items:flex-end;flex:none">
-<div class="phone" style="--ps:.58"><div class="isl"></div><div class="scr"><div class="sv"><div class="scn">
+<section class="sl paper vs" data-video="C" data-phases="3.9,8.1,12.4" data-n="Rezerva za demo uživo" data-notes="Animacija skeniranja, klik po fazi, ako demo uživo zapne. 1) Nikolina ulaznica: vrijedi. 2) Jakovljev screenshot: kod je istekao. 3) Nikolina ulaznica opet: već iskorištena." style="gap:70px;padding-left:150px;padding-top:70px;padding-bottom:120px">
+<div class="row vid" style="gap:48px;align-items:flex-start;flex:none">
+<div class="phone" style="--ps:.44"><i class="bt l" style="top:17%;height:4.5%"></i><i class="bt l" style="top:25%;height:8%"></i><i class="bt l" style="top:35%;height:8%"></i><i class="bt r" style="top:27%;height:12%"></i><i class="bt r" style="top:57%;height:8%"></i><div class="scr"><div class="sv">
+ <div class="ly" style="background:#121214"><div class="sb w" data-sb></div><div class="app"><div class="s670"><div class="scn">
  <p class="hd">Skener ulaza</p><p class="sub">Jala Brat &amp; Buba Corelli · Ulaz 1</p>
  <div class="vf">
   <img class="q" src="/pitch/app/qr1.png" alt="" style="animation:win 3.4s .7s both">
@@ -301,19 +310,42 @@ body{font:400 32px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;colo
  <div class="res" style="background:#15803D;animation:sheet .45s cubic-bezier(.3,0,.2,1) 1.6s both,sheetout .4s ease-in 3.8s forwards"><span class="ic"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><b>Ulaznica vrijedi</b><span>Ulaznica #1042 · ulaz dopušten</span></div>
  <div class="res" style="background:#B91C1C;animation:sheet .45s cubic-bezier(.3,0,.2,1) 5.9s both,sheetout .4s ease-in 8s forwards"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg></span><b>Kod je istekao</b><span>Ovo je snimka zaslona. Kod se mijenja svakih 30 s.</span></div>
  <div class="res" style="background:#C2410C;animation:sheet .45s cubic-bezier(.3,0,.2,1) 10.2s both"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></span><b>Već iskorištena</b><span>Ulaznica #1042 ušla je u 20:14.</span></div>
-</div></div></div></div>
-<div class="phone" style="--ps:.58">
+ </div></div></div></div>
+ <i class="isl"></i><i class="hind" style="background:#fff"></i>
+</div></div></div>
+<div class="phone" style="--ps:.44"><i class="bt l" style="top:17%;height:4.5%"></i><i class="bt l" style="top:25%;height:8%"></i><i class="bt l" style="top:35%;height:8%"></i><i class="bt r" style="top:27%;height:12%"></i><i class="bt r" style="top:57%;height:8%"></i>
 <p class="who" style="animation:win 4.4s 0s both">Nikola</p><p class="who" style="animation:win 4.2s 4.2s both">Jakov · screenshot</p><p class="who" style="animation:fi .3s 8.4s both">Nikola, opet</p>
-<div class="isl"></div><div class="scr"><div class="sv">
- <div class="tk" id="tkC">
-  <div class="top"><span class="bk"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span style="font-size:36px;font-weight:500;letter-spacing:-.02em">Moja ulaznica</span></div>
-  <div class="tc"><div class="im"><img src="/pitch/img/jala.webp" alt=""></div><p class="nm">Jala Brat &amp; Buba Corelli</p><p class="mt">14. kol · 20:00 · Daleka Obala, Mostar</p><div class="dv"></div>
-   <div class="qrw"><img src="/pitch/app/qr1.png" alt=""></div><div class="cd"><span>Novi kod za</span><b style="font-weight:500">24 s</b></div><div class="pb"><i style="transform:scaleX(.8)"></i></div><p class="chip">Ulaznica #1042 · zapisana na blockchainu</p></div>
- </div>
- <div class="gal" style="animation:win 4.2s 4.3s both">
+<div class="scr"><div class="sv">
+ <div class="ly"><div class="sb" data-sb></div><div class="app"><div class="s670"><div class="tk">
+   <div class="top"><span class="bk"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span style="font-size:36px;font-weight:500;letter-spacing:-.02em">Moja ulaznica</span></div>
+   <div class="tc">
+    <div class="im"><img src="/pitch/img/jala.webp" alt=""></div>
+    <p class="nm">Jala Brat &amp; Buba Corelli</p>
+    <p class="mt">14. kol · 20:00 · Daleka Obala, Mostar</p>
+    <div class="dv"></div>
+    <div class="qrw"><img src="/pitch/app/qr1.png" alt=""></div>
+    <div class="cd"><span>Novi kod za</span><b style="font-weight:500">24 s</b></div>
+    <div class="pb"><i style="transform:scaleX(.8)"></i></div>
+    <p class="chip">Ulaznica #1042 · zapisana na blockchainu</p>
+   </div>
+  </div></div></div></div>
+ <div class="ly gal" style="animation:win 4.2s 4.3s both"><div class="sb w" data-sb></div><div class="app"><div class="s670">
   <p class="gt">Snimka zaslona</p><p class="gs">Danas 20:09</p>
-  <div class="shot"><div class="tk"><div class="top"><span class="bk"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span style="font-size:36px;font-weight:500">Moja ulaznica</span></div><div class="tc"><div class="im"><img src="/pitch/img/jala.webp" alt=""></div><p class="nm">Jala Brat &amp; Buba Corelli</p><p class="mt">14. kol · 20:00 · Daleka Obala, Mostar</p><div class="dv"></div><div class="qrw"><img src="/pitch/app/qr0.png" alt=""></div><div class="cd"><span>Novi kod za</span><b style="font-weight:500">3 s</b></div><div class="pb"><i style="transform:scaleX(.1)"></i></div><p class="chip">Ulaznica #1042 · zapisana na blockchainu</p></div></div></div>
- </div>
+  <div class="shot"><div class="s670" style="transform:scale(.8209)"><div class="tk">
+   <div class="top"><span class="bk"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span style="font-size:36px;font-weight:500;letter-spacing:-.02em">Moja ulaznica</span></div>
+   <div class="tc">
+    <div class="im"><img src="/pitch/img/jala.webp" alt=""></div>
+    <p class="nm">Jala Brat &amp; Buba Corelli</p>
+    <p class="mt">14. kol · 20:00 · Daleka Obala, Mostar</p>
+    <div class="dv"></div>
+    <div class="qrw"><img src="/pitch/app/qr0.png" alt=""></div>
+    <div class="cd"><span>Novi kod za</span><b style="font-weight:500">3 s</b></div>
+    <div class="pb"><i style="transform:scaleX(.1)"></i></div>
+    <p class="chip">Ulaznica #1042 · zapisana na blockchainu</p>
+   </div>
+  </div></div></div>
+ </div></div></div>
+ <i class="isl"></i><i class="hind"></i>
 </div></div></div>
 </div>
 <div class="cap" style="height:560px">
@@ -527,24 +559,41 @@ body{font:400 32px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;colo
 #np.show{display:block}#np h4{font-size:14px;font-weight:500;color:#F7B08F;margin-bottom:8px}
 #hint{position:fixed;left:16px;bottom:22px;color:#77777c;font:400 13px Inter,system-ui,sans-serif;z-index:6;transition:opacity .4s}
 body.render #ui,body.render #hint,body.render #bar,body.render #np{display:none!important}
+body.presenter{background:#0d0d0f}
+body.presenter #stage{left:24px;top:24px;transform:scale(var(--s));transform-origin:0 0;border-radius:10px;box-shadow:0 0 0 1px #2a2a2e}
+body.presenter #hint,body.presenter #np,body.presenter #bar,body.presenter #pb{display:none!important}
+body.presenter #ui{left:24px;right:auto;opacity:1!important}
+#pv{display:none}
+body.presenter #pv{display:flex;position:fixed;top:24px;right:24px;bottom:24px;width:var(--pw);flex-direction:column;gap:16px;color:#F2F2F2;font:400 16px/1.5 Inter,system-ui,sans-serif}
+#pv .tm{display:flex;align-items:baseline;gap:14px}#pv .tm b{font:500 56px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;cursor:pointer}
+#pv .tm b.w{color:#F7B08F}#pv .tm b.x{color:#FF6B5A}#pv .tm span{color:#8a8a90}
+#pv .pvw{font:500 15px Inter,system-ui,sans-serif;color:#F7B08F}
+#pv h2{font:500 26px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin-top:-6px}
+#pv .nt{flex:1;overflow:auto;font-size:23px;line-height:1.5;background:#17171a;border-radius:14px;padding:20px 22px;white-space:pre-wrap}
+#pv .nx{color:#8a8a90;font-size:16px}#pv .nx b{color:#F2F2F2;font-weight:500}
 @media(max-width:600px){#hint{display:none}#np{font-size:15px;bottom:70px}}
 </style>
 <div id="bar"></div>
 <div id="np" role="region" aria-label="Bilješke govornika"><h4 id="npH"></h4><div id="npB"></div></div>
-<p id="hint">→ / klik: dalje · ← natrag · Shift+→ preskoči · N bilješke · F cijeli zaslon</p>
+<p id="hint">→ / klik: dalje · ← natrag · Shift+→ preskoči · N bilješke · P prezenter · F cijeli zaslon</p>
+<div id="pv" aria-label="Pogled za prezentera"><div class="tm"><b id="pvT" title="Klik: ispočetka">0:00</b><span>od 5:00 · klik na vrijeme ga vraća na nulu</span></div><p class="pvw" id="pvW"></p><h2 id="pvH"></h2><div class="nt" id="pvN"></div><p class="nx" id="pvX"></p></div>
 <div id="ui">
 <button id="prev" aria-label="Natrag"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
 <button id="next" aria-label="Dalje"><svg viewBox="0 0 24 24"><path d="M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z"/></svg></button>
 <span id="cnt">1 / 16</span>
 <button id="nb" aria-label="Bilješke govornika" aria-pressed="false">Bilješke</button>
+<button id="pb" aria-label="Otvori prozor za prezentera">Prezenter</button>
 <button id="fs" aria-label="Cijeli zaslon"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
 </div>
 
 <script>
 {
 const stage=document.getElementById('stage'),S=[...stage.querySelectorAll('.sl')],wipe=document.getElementById('wipe');
+const SB='<span>9:41</span><span class="ic"><svg width="36" height="22" viewBox="0 0 36 22"><rect x="0" y="14" width="6" height="8" rx="1.5"/><rect x="10" y="10" width="6" height="12" rx="1.5"/><rect x="20" y="5" width="6" height="17" rx="1.5"/><rect x="30" y="0" width="6" height="22" rx="1.5"/></svg><svg width="32" height="23" viewBox="0 0 24 17"><path d="M12 3.5c3.4 0 6.5 1.3 8.8 3.5l1.7-1.8C19.7 2.5 16 1 12 1S4.3 2.5 1.5 5.2L3.2 7C5.5 4.8 8.6 3.5 12 3.5zm0 5c2 0 3.9.8 5.3 2.1l1.7-1.8C17.2 7.1 14.7 6 12 6s-5.2 1.1-7 2.8l1.7 1.8C8.1 9.3 10 8.5 12 8.5zm0 5c.8 0 1.5.3 2 .8L12 16.5 10 14.3c.5-.5 1.2-.8 2-.8z"/></svg><svg width="52" height="24" viewBox="0 0 52 24"><rect x="1" y="1" width="44" height="22" rx="7" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="2"/><rect x="4" y="4" width="34" height="16" rx="4.5"/><path d="M48 8v8c1.6-.5 2.6-2.2 2.6-4S49.6 8.5 48 8z" opacity=".45"/></svg></span>';
+document.querySelectorAll('[data-sb]').forEach(e=>e.innerHTML=SB);
+const PRES=location.hash==='#presenter';if(PRES)document.body.classList.add('presenter');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fit=()=>stage.style.setProperty('--s',Math.min(innerWidth/1920,innerHeight/1080));
+const fit=()=>{if(PRES){const s=Math.min(innerWidth*.6/1920,(innerHeight-110)/1080);stage.style.setProperty('--s',s);document.body.style.setProperty('--pw',(innerWidth-72-1920*s)+'px')}else stage.style.setProperty('--s',Math.min(innerWidth/1920,innerHeight/1080))};
 addEventListener('resize',fit);fit();
 const theme=s=>s.classList.contains('paper')?'p':s.classList.contains('orng')?'o':'k';
 const steps=s=>s.dataset.video?s.dataset.phases.split(',').length:Math.max(0,...[...s.querySelectorAll('[data-s]')].map(e=>+e.dataset.s));
@@ -584,7 +633,17 @@ function next(skip){const s=S[i],m=steps(s);
   if(i<S.length-1)show(i+1,0)}
 function prev(){const s=S[i];if(k>0){k--;stopVid(s);apply(s,k,false);ui();return}if(i>0)show(i-1,steps(S[i-1]),true)}
 const cnt=document.getElementById('cnt'),bar=document.getElementById('bar'),npH=document.getElementById('npH'),npB=document.getElementById('npB'),np=document.getElementById('np');
-function ui(){cnt.textContent=(i+1)+' / '+S.length;bar.style.width=((i+(steps(S[i])?k/steps(S[i]):1))/S.length*100)+'%';npH.textContent=(i+1)+'. '+(S[i].dataset.n||'');npB.textContent=S[i].dataset.notes||'';try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function ui(){cnt.textContent=(i+1)+' / '+S.length;bar.style.width=((i+(steps(S[i])?k/steps(S[i]):1))/S.length*100)+'%';npH.textContent=(i+1)+'. '+(S[i].dataset.n||'');npB.textContent=S[i].dataset.notes||'';
+  if(PRES){const m=steps(S[i]);pvW.textContent='Slajd '+(i+1)+' / '+S.length+(m?' · klik '+k+' / '+m:'');pvH.textContent=S[i].dataset.n||'';pvN.textContent=S[i].dataset.notes||'';const nx=S[i+1];pvX.innerHTML='';const b=document.createElement('b');b.textContent=k<m?'još '+(m-k)+' klik na ovom slajdu':(nx?(nx.dataset.n||''):'kraj');pvX.append('Dalje: ',b);if(!t0&&(i||k))t0=Date.now()}
+  else{try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+  send()}
+const bc=('BroadcastChannel' in window)?new BroadcastChannel('ffpitch'):null;let rx=false,t0=0;
+function send(){if(bc&&!rx)try{bc.postMessage({i,k})}catch(e){}}
+if(bc)bc.onmessage=e=>{const d=e.data||{};if(typeof d.i!=='number')return;rx=true;try{if(d.i===i&&d.k===k+1)next();else if(d.i===i&&d.k===k-1)prev();else if(d.i!==i||d.k!==k)show(d.i,d.k)}finally{rx=false}};
+const pvW=document.getElementById('pvW'),pvH=document.getElementById('pvH'),pvN=document.getElementById('pvN'),pvX=document.getElementById('pvX'),pvT=document.getElementById('pvT');
+if(PRES){pvT.onclick=()=>{t0=Date.now()};setInterval(()=>{const s=t0?Math.floor((Date.now()-t0)/1000):0;pvT.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');pvT.className=s>=300?'x':s>=270?'w':''},500)}
+const openP=()=>{let w=null;try{w=window.open(location.href.split('#')[0]+'#presenter','ffpresenter','popup,width=1280,height=800')}catch(e){}if(!w)tn();else setTimeout(send,800)};
+document.getElementById('pb').onclick=e=>{e.stopPropagation();openP()};
 document.getElementById('next').onclick=e=>{e.stopPropagation();next()};
 document.getElementById('prev').onclick=e=>{e.stopPropagation();prev()};
 const nb=document.getElementById('nb');const tn=()=>nb.setAttribute('aria-pressed',np.classList.toggle('show'));nb.onclick=e=>{e.stopPropagation();tn()};
@@ -594,7 +653,7 @@ stage.addEventListener('click',e=>{const r=stage.getBoundingClientRect();(e.clie
 addEventListener('keydown',e=>{const c=e.key;
   if(c==='ArrowRight'||c==='PageDown'||c===' '||c==='Enter'){next(e.shiftKey);e.preventDefault()}
   else if(c==='ArrowLeft'||c==='PageUp'){prev();e.preventDefault()}
-  else if(c==='n'||c==='N')tn();else if(c==='f'||c==='F')fsT();
+  else if(c==='n'||c==='N')tn();else if((c==='p'||c==='P')&&!PRES)openP();else if(c==='f'||c==='F')fsT();
   else if(c==='Home')show(0,0);else if(c==='End')show(S.length-1,0)});
 let it;const U=document.getElementById('ui'),H=document.getElementById('hint');
 const wake=()=>{U.classList.remove('idle');H.classList.remove('idle');clearTimeout(it);it=setTimeout(()=>{U.classList.add('idle');H.classList.add('idle')},2500)};
