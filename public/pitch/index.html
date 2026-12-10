@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0A0A">
+<title>FairFest · pitch</title>
+<meta name="claude:search" content="Interaktivni pitch FairFesta u pregledniku, u stilu klik-po-klik prezentacije: velika tipografija na tamnoj i svijetloj pozadini, brojke koje se odbrojavaju i grafovi koji se crtaju. Tri animirana prikaza aplikacije na mobitelu: od početne do karte festivala, kupnja ulaznice s QR kodom i skeniranje ulaznica na ulazu. Tekst za govornike skriven je iza tipke N.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kratke, glasne izjave, jedna misao po kliku, kao dobar pitch na pozornici
+   IDEA: festivalska rasvjeta: tamna pozornica, narančasti reflektor na ono što je važno
+   PICTURE: prava aplikacija u mobitelu, animirana kao video, po fazama na klik
+   COLOUR and TYPE: tinta #0A0A0A, papir #F2F2F2, FairFest narančasta #C2410C, navy #1F3A5F; Inter 400/500, golemi naslovi s uskim razmakom
+   LAYOUT: fiksna pozornica 1920x1080 skalirana na prozor; tamni slajdovi za priču, svijetli za brojke i aplikaciju */
+:root{--o:#C2410C;--o2:#E2622F;--n:#1F3A5F;--p:#F2F2F2;--k:#0A0A0A;--b:#FCE9FF;--g:#4A4A4A;--mute:#7C7C80;color-scheme:dark}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;background:#050506;overflow:hidden}
+body{font:400 32px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--k);-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,.5));overflow:hidden;background:var(--k)}
+.sl{position:absolute;inset:0;padding:120px 128px;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .45s ease,visibility 0s .45s;overflow:hidden}
+.sl.on{visibility:visible;opacity:1;transition:opacity .45s ease}
+.ink{background:var(--k);color:var(--p)}.paper{background:var(--p);color:var(--k)}.orng{background:var(--o);color:var(--b)}
+.ink::after,.paper::after{content:"";position:absolute;inset:0 40px;border-left:1px solid rgba(255,255,255,.05);border-right:1px solid rgba(255,255,255,.05);pointer-events:none}
+.paper::after{border-color:rgba(0,0,0,.05)}
+.sl>*{position:relative}
+.d1{font-size:150px;font-weight:500;letter-spacing:-.055em;line-height:.98}
+.d2{font-size:104px;font-weight:500;letter-spacing:-.05em;line-height:1.02}
+.d3{font-size:76px;font-weight:500;letter-spacing:-.04em;line-height:1.05}
+.t3{font-size:40px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.acc{color:var(--o)}.ink .acc{color:var(--o2)}.dim{color:var(--mute)}
+.lead{font-size:30px;line-height:1.4;color:var(--g)}.ink .lead{color:#B9B9BE}
+.brand{position:absolute;left:128px;top:64px;width:180px;height:50px;object-fit:contain;object-position:left}
+.st{opacity:0;transform:translateY(30px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.st.l{transform:translateX(-40px)}.st.r{transform:translateX(60px)}.st.z{transform:scale(.9)}
+.st.v{opacity:1;transform:none;transition-delay:var(--d,0s)}
+.num{font-variant-numeric:tabular-nums}
+.card{background:#FBFBF8;border-radius:28px;padding:36px}
+.row{display:flex;gap:32px}.col{display:flex;flex-direction:column}
+</style>
+
+<style>
+/* telefon i vremenska crta animacija */
+.phone{position:relative;flex:none;padding:14px;border-radius:62px;background:#0d0d0f;box-shadow:0 0 0 2px #2a2a2e,0 40px 90px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.25)}
+.phone .scr{position:relative;width:calc(670px*var(--ps));height:calc(1165px*var(--ps));border-radius:48px;overflow:hidden;background:#F2F2F2}
+.phone .isl{position:absolute;left:50%;top:26px;width:118px;height:34px;margin-left:-59px;border-radius:20px;background:#000;z-index:9}
+.sv{position:absolute;left:0;top:0;width:670px;height:1165px;transform:scale(var(--ps));transform-origin:0 0;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+.ly{position:absolute;left:0;top:0;width:670px;height:1165px;--x0:0px;--x1:0px;--y0:0px;--y1:0px;--o0:0;--o1:1}
+.ly img{display:block}
+.vid *{animation-play-state:paused}
+@keyframes mv{from{transform:translate(var(--x0,0px),var(--y0,0px))}to{transform:translate(var(--x1,0px),var(--y1,0px))}}
+@keyframes fi{from{opacity:var(--o0,0)}to{opacity:var(--o1,1)}}
+@keyframes win{0%{opacity:0}6%{opacity:1}94%{opacity:1}100%{opacity:0}}
+@keyframes tap{0%{opacity:0;transform:scale(1.5)}22%{opacity:1;transform:scale(1)}40%{transform:scale(.82)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes sheet{from{transform:translateY(110%)}to{transform:translateY(0)}}
+@keyframes sheetout{from{transform:translateY(0)}to{transform:translateY(110%)}}
+@keyframes bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes scanl{from{transform:translateY(0)}to{transform:translateY(420px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+.tap{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:rgba(10,10,10,.26);border:4px solid rgba(255,255,255,.85);opacity:0;animation:tap 1s ease-out var(--t) both;z-index:20;pointer-events:none}
+</style>
+
+<div id="stage">
+
+<!-- 1 -->
+<section class="sl ink" data-n="Naslovna · dok se postavljamo" data-notes="Tišina. Ne govori se ništa. Prvi govori Gabrijel na sljedećem slajdu.">
+<img class="brand" src="/pitch/img/logo-orange.webp" alt="FairFest">
+<div class="col" style="flex:1;justify-content:center">
+<p class="d2 st v">Jedina all-inclusive festivalska aplikacija.</p>
+<p class="d2 acc st v" style="--d:.25s">Bez kartice, bez reda, bez lažnih ulaznica.</p>
+</div>
+</section>
+
+<!-- 2 -->
+<style>
+.hook .shots{position:absolute;right:110px;top:150px;width:720px;height:760px}
+.hook .shots img{position:absolute;width:400px;border-radius:22px;box-shadow:0 40px 80px rgba(0,0,0,.6)}
+.hook .s1{left:0;top:0;height:560px;object-fit:cover;object-position:top;transform:rotate(-5deg) translateY(80px)}
+.hook .s2{right:0;top:150px;height:560px;object-fit:cover;object-position:top;transform:rotate(4deg) translateY(80px)}
+.hook .st.s1.v{transform:rotate(-5deg)}.hook .st.s2.v{transform:rotate(4deg)}
+</style>
+<section class="sl ink hook" data-n="Gabrijel · 0:00–0:25" data-notes="„Kolovoz, Koševo, koncert Dine Merlina. Ljudi s kupljenim ulaznicama ostali su ispred stadiona, jer su se na Baščaršiji prodavale lažne. U Beogradu je na Beer Festu pao internet, a nakon 45 minuta čekanja masa je probila kapije. Lažne ulaznice i redovi. Svi to znamo. Ali koliko je to zapravo rašireno?“ Napomena: Beer Fest je bio 2022.">
+<p class="d2 st v" style="font-size:120px">Kolovoz 2026.</p>
+<div class="col" style="gap:28px;margin-top:56px;width:780px">
+<p class="t3 st" data-s="1">Koševo, Dino Merlin. <span class="dim">Lažne ulaznice s Baščaršije, ljudi s kupljenim kartama ostali ispred stadiona.</span></p>
+<p class="t3 st" data-s="2">Beograd, Beer Fest. <span class="dim">Pao internet, red od 45 minuta, masa probila kapije.</span></p>
+</div>
+<p class="d3 st" data-s="3" style="margin-top:auto">Kupio si ulaznicu. <span class="acc">Nisi ušao.</span></p>
+<div class="shots"><img class="s1 st" data-s="1" src="/pitch/img/merlin.webp" alt="Telegraf: Kupili smo kartu za Merlinov koncert, pa doživeli šok na ulazu"><img class="s2 st" data-s="2" src="/pitch/img/beerfest.webp" alt="Danas: Problemi na ulazu na Beer Fest, šalteri prazni, internet ne radi"></div>
+</section>
+
+<!-- 3 -->
+<section class="sl ink" data-n="Jakov · 0:25–0:35" data-notes="„Zato smo pitali. 62 % ljudi u našoj anketi ostalo je bez više od 5 KM na festivalskoj kartici.“ Napomena: 36 od 58 odgovorilo je „Da, više od 5 KM“; ukupno s ostatkom na kartici 79 %.">
+<div class="col" style="flex:1;justify-content:center">
+<p class="t3 dim st v">Pitali smo.</p>
+<p class="num acc st v" style="--d:.15s;font-size:400px;font-weight:500;letter-spacing:-.07em;line-height:.9"><span data-count="62">0</span> %</p>
+<p class="d3 st v" style="--d:.5s;margin-top:24px"><span class="dim">anketiranih je ostalo bez</span> više od 5 KM na kartici.</p>
+</div>
+</section>
+
+<!-- 4 -->
+<style>
+.ank .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:48px}
+.ank .card{display:flex;flex-direction:column;gap:24px}
+.ank .ct{font-size:34px;font-weight:500;letter-spacing:-.02em}
+.donut{position:relative;width:230px;height:230px;flex:none}
+.donut svg{width:230px;height:230px;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:36}
+.donut .s{stroke-dasharray:0 566;transition:stroke-dasharray 1.3s cubic-bezier(.3,.7,.2,1)}
+.v .donut .s1{stroke-dasharray:351 566;transition-delay:.3s}.v .donut .s2{stroke-dasharray:97.5 566;transition-delay:1s}
+.donut p{position:absolute;inset:0;display:grid;place-items:center;font-size:54px;font-weight:500;letter-spacing:-.03em}
+.leg{display:flex;flex-direction:column;gap:14px;font-size:24px;color:var(--g)}
+.leg div{display:flex;gap:12px;align-items:flex-start}.leg i{width:20px;height:20px;border-radius:6px;margin-top:8px;flex:none}
+.leg strong{display:block;font-size:28px;font-weight:500;color:var(--k)}
+.cols{display:flex;gap:24px;align-items:flex-end;height:220px}
+.cols>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.cols span{font-size:26px;font-weight:500;color:var(--g)}
+.cols i{width:100%;height:0;border-radius:10px;background:#8FA3BF;transition:height 1s cubic-bezier(.3,.7,.2,1)}
+.cols .hi span{color:var(--o)}.cols .hi i{background:var(--o)}
+.v .cols i{height:var(--h);transition-delay:var(--dd)}
+.cl{display:flex;gap:24px;font-size:24px;color:var(--g);text-align:center;margin-top:-12px}.cl p{flex:1}
+.hb{display:flex;flex-direction:column;gap:8px}
+.hb .t{display:flex;justify-content:space-between;font-size:25px}.hb .t b{font-weight:500}
+.hb .tr{height:16px;border-radius:8px;background:#E2E2DE;overflow:hidden}
+.hb .tr i{display:block;height:100%;width:0;border-radius:8px;transition:width 1.1s cubic-bezier(.3,.7,.2,1)}
+.v .hb .tr i{width:var(--w);transition-delay:var(--dd)}
+.faq{display:flex;gap:40px;align-items:center;margin-top:36px}
+.faq img{width:820px;height:165px;object-fit:contain;border-radius:16px;background:#1F2533;flex:none}
+</style>
+<section class="sl paper ank" data-n="Jakov · 0:35–1:00" data-notes="„Anketirali smo 58 ljudi različitih dobnih skupina, iz više država, koji idu na festivale. Četiri od pet ostalo je s novcem na kartici. Dvoje od troje čekalo je u redu za nadoplatu 15 minuta ili duže. Na Mostar Summer Festu ostatak možeš vratiti do tri ujutro, poslije toga više nikako. I gotovo troje od četvero reklo nam je isto: radije bih sve mobitelom.“ Klik po kartici. Ako pitaju: 66 % platilo je karticu ili depozit koji nije vraćen; 53 % susrelo se s lažnim ili dupliciranim ulaznicama (12 % osobno).">
+<p class="d3 st v">Statistika je rekla svoje. <span class="dim">58 ljudi koji idu na festivale.</span></p>
+<div class="cards">
+<div class="card st" data-s="1"><p class="ct"><span class="acc">4 od 5</span> ostalo je s novcem na kartici</p>
+<div class="row" style="gap:26px;align-items:center">
+<div class="donut"><svg viewBox="0 0 220 220" aria-label="62 % više od 5 KM, 17 % do 5 KM, 21 % bez ostatka"><circle cx="110" cy="110" r="90" stroke="#E2E2DE"/><circle class="s s1" cx="110" cy="110" r="90" stroke="#C2410C"/><circle class="s s2" cx="110" cy="110" r="90" stroke="#1F3A5F" stroke-dashoffset="-351"/></svg><p class="num"><span><span data-count="79">0</span>&nbsp;%</span></p></div>
+<div class="leg"><div><i style="background:var(--o)"></i><span><strong>62 %</strong>više od 5 KM</span></div><div><i style="background:var(--n)"></i><span><strong>17 %</strong>do 5 KM</span></div><div><i style="background:#E2E2DE"></i><span><strong>21 %</strong>bez ostatka</span></div></div>
+</div></div>
+<div class="card st" data-s="2"><p class="ct"><span class="acc">2 od 3</span> čekalo je 15+ minuta u redu</p>
+<div class="cols"><div style="--h:6px;--dd:.3s"><span>2 %</span><i></i></div><div style="--h:97px;--dd:.45s"><span>31 %</span><i></i></div><div class="hi" style="--h:150px;--dd:.6s"><span>48 %</span><i></i></div><div class="hi" style="--h:59px;--dd:.75s"><span>19 %</span><i></i></div></div>
+<div class="cl"><p>do 5</p><p>5–15</p><p>15–30</p><p>30+</p></div>
+<p style="font-size:24px;color:#5A5A5A;text-align:center;margin-top:-16px">minuta u redu za nadoplatu</p></div>
+<div class="card st" data-s="3" style="gap:14px"><p class="ct"><span class="acc">72 %</span> radije bi sve mobitelom</p>
+<div class="hb"><div class="t"><span>Definitivno da</span><b style="color:var(--o)">53 %</b></div><div class="tr"><i style="--w:53%;--dd:.3s;background:var(--o)"></i></div></div>
+<div class="hb"><div class="t"><span>Vjerojatno da</span><b style="color:var(--o)">19 %</b></div><div class="tr"><i style="--w:19%;--dd:.45s;background:var(--o)"></i></div></div>
+<div class="hb"><div class="t"><span>Svejedno</span><b style="color:var(--g)">12 %</b></div><div class="tr"><i style="--w:12%;--dd:.6s;background:#8FA3BF"></i></div></div>
+<div class="hb"><div class="t"><span>Gotovina ili kartica</span><b style="color:var(--n)">16 %</b></div><div class="tr"><i style="--w:16%;--dd:.75s;background:var(--n)"></i></div></div>
+</div>
+</div>
+<div class="faq st" data-s="4"><img src="/pitch/img/faq.webp" alt="FAQ Mostar Summer Festa: refundacija ostatka najdalje do 3 sata poslije ponoći"><p class="t3">Mostar Summer Fest: <span class="dim">povrat ostatka samo do 3 ujutro. Poslije, ništa.</span></p></div>
+</section>
+
+<!-- 5 -->
+<section class="sl ink" data-n="Gabrijel · 1:00" data-notes="„Zato smo napravili FairFest. Jedna aplikacija za festival, koncert ili utakmicu: novčanik, ulaznica, karta i program. Otvara se QR kodom, bez instaliranja.“">
+<div class="col" style="flex:1;justify-content:center">
+<p class="d1 st v">Zato smo napravili FairFest.</p>
+<p class="d2 acc st" data-s="1" style="margin-top:20px">Novčanik, ulaznica i festival. U jednom mobitelu.</p>
+</div>
+</section>
+
+<!-- 6: video A -->
+<style>
+.vs{flex-direction:row;align-items:center;gap:110px;padding-left:180px}
+.vs .cap{flex:1;position:relative;height:520px}
+.vs .cap>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:22px;opacity:0;transform:translateY(24px);transition:opacity .5s,transform .5s}
+.vs .cap>div.v{opacity:1;transform:none}
+.vs .k{font-size:26px;font-weight:500;color:var(--o);display:flex;gap:12px;align-items:center}
+.vs .k i{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--o);color:#fff;font-style:normal;font-size:20px}
+.dots{display:flex;gap:10px;margin-top:10px}.dots b{width:44px;height:6px;border-radius:3px;background:#D6D6D6}.dots b.v{background:var(--o)}
+</style>
+<section class="sl paper vs" data-video="A" data-phases="2.1,5.3,9.6" data-n="Gabrijel · uz uvod (oko 15 s)" data-notes="Video aplikacije, klik po fazi. 1) Početna: stanje i događaji. 2) Festival: program i štandovi. 3) Karta: svaki štand s cijenom. Gabrijel u kratko: „Početna, festival, program, štandovi, karta. Sve što treba posjetitelju.“">
+<div class="phone vid" style="--ps:.66">
+<div class="isl"></div><div class="scr"><div class="sv">
+ <div class="ly" style="--x1:-22%;animation:mv .55s cubic-bezier(.4,0,.2,1) 2.5s both">
+  <div class="ly" style="--y1:-125px;animation:mv .8s cubic-bezier(.4,0,.2,1) .9s both"><img src="/pitch/app/home.webp" alt="" width="670" height="1290"></div>
+  <img src="/pitch/app/nav.webp" alt="" style="position:absolute;left:0;top:960px" width="670" height="205">
+  <div class="ly" style="background:#000;--o1:.25;animation:fi .55s 2.5s both"></div>
+ </div>
+ <i class="tap" style="left:335px;top:830px;--t:1.85s"></i>
+ <div class="ly" style="--x0:100%;--x1:0;animation:mv .55s cubic-bezier(.4,0,.2,1) 2.5s both;box-shadow:-20px 0 40px rgba(0,0,0,.18)">
+  <div class="ly" style="--y1:-675px;animation:mv 1.5s cubic-bezier(.45,0,.2,1) 3.4s both"><img src="/pitch/app/fest.webp" alt="" width="670" height="1840"></div>
+  <img src="/pitch/app/festbar.webp" alt="" style="position:absolute;left:0;top:1040px" width="670" height="125">
+ </div>
+ <i class="tap" style="left:335px;top:1105px;--t:5.35s"></i>
+ <div class="ly" style="--y0:105%;--y1:0;animation:mv .6s cubic-bezier(.3,0,.2,1) 5.8s both"><img src="/pitch/app/map1.webp" alt="" width="670" height="1165"><img src="/pitch/app/map4.webp" alt="" width="670" height="1165" style="position:absolute;inset:0;animation:fi .5s 8.1s both"></div>
+ <i class="tap" style="left:513px;top:433px;--t:7.6s"></i>
+</div></div></div>
+<div class="cap">
+<div data-ph="0"><p class="k"><i>1</i>Početna</p><p class="d3">Sve na jednom mjestu.</p><p class="lead">Stanje računa, nadoplata i događaji koji su danas.</p></div>
+<div data-ph="1"><p class="k"><i>2</i>Festival</p><p class="d3">Program i štandovi.</p><p class="lead">Tko svira, što se jede i koliko košta, prije nego dođeš.</p></div>
+<div data-ph="2"><p class="k"><i>3</i>Karta</p><p class="d3">Svaki štand na karti.</p><p class="lead">S ponudom i cijenom. Klik na broj i znaš kamo ideš.</p></div>
+</div>
+</section>
+
+<!-- 7: video B -->
+<style>
+.tk{position:absolute;inset:0;background:#F2F2F2;font-family:Inter,system-ui,sans-serif;color:#0A0A0A}
+.tk .top{position:absolute;left:24px;top:84px;right:24px;display:flex;align-items:center;gap:20px}
+.tk .bk{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tk .bk svg{width:28px;height:28px;stroke:#0A0A0A;stroke-width:2.4;fill:none}
+.tk .tc{position:absolute;left:24px;right:24px;top:172px;background:#fff;border-radius:40px;border:2px solid #E6E6E3;overflow:hidden}
+.tk .im{margin:14px;height:200px;border-radius:28px;overflow:hidden}
+.tk .im img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.tk .nm{padding:6px 32px 0;font-size:36px;font-weight:500;letter-spacing:-.02em}
+.tk .mt{padding:6px 32px 0;font-size:25px;color:#6B6B6B}
+.tk .dv{position:relative;margin:26px 0 0;border-top:3px dashed #D4D4D0}
+.tk .dv::before,.tk .dv::after{content:"";position:absolute;top:-21px;width:40px;height:40px;border-radius:50%;background:#F2F2F2;border:2px solid #E6E6E3}
+.tk .dv::before{left:-22px}.tk .dv::after{right:-22px}
+.tk .qrw{position:relative;width:400px;height:400px;margin:30px auto 0}
+.tk .qrw img{position:absolute;inset:0;width:400px;height:400px}
+.tk .cd{width:400px;margin:22px auto 0;font-size:23px;color:#6B6B6B;display:flex;justify-content:space-between}
+.tk .pb{width:400px;height:8px;margin:12px auto 0;border-radius:4px;background:#EDE7E3;overflow:hidden}
+.tk .pb i{display:block;height:100%;background:#C2410C;transform-origin:left}
+.tk .chip{margin:24px auto 30px;width:max-content;font-size:22px;padding:10px 20px;border-radius:999px;background:#FCE9FF;color:#7A2E0E}
+</style>
+<section class="sl paper vs" data-video="B" data-phases="2.5,5.0,11.5" data-n="Gabrijel · uz uvod (oko 12 s)" data-notes="Video kupnje ulaznice, klik po fazi. 1) Odabir ulaznice. 2) Plaćeno mobitelom. 3) QR se mijenja svakih 30 s: screenshot ne vrijedi.">
+<div class="phone vid" style="--ps:.66">
+<div class="isl"></div><div class="scr"><div class="sv">
+ <div class="ly"><img src="/pitch/app/tickets.webp" alt="" width="670" height="1165"></div>
+ <i class="tap" style="left:568px;top:410px;--t:1s"></i>
+ <div class="ly" style="background:#000;--o1:.35;animation:fi .45s 1.45s both"></div>
+ <div class="ly" style="top:38px;animation:sheet .5s cubic-bezier(.3,0,.2,1) 1.45s both"><img src="/pitch/app/sheet.webp" alt="" width="670" height="1127">
+  <div style="position:absolute;left:24px;top:1010px;width:622px;height:84px;border-radius:42px;background:#15803D;color:#fff;display:flex;align-items:center;justify-content:center;gap:14px;font-size:30px;font-weight:500;animation:fi .25s 3.25s both"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Plaćeno 40,00 KM</div>
+ </div>
+ <i class="tap" style="left:335px;top:1090px;--t:2.85s"></i>
+ <div class="ly" style="--x0:100%;--x1:0;animation:mv .55s cubic-bezier(.4,0,.2,1) 4.2s both">
+  <div class="tk">
+   <div class="top"><span class="bk"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span style="font-size:36px;font-weight:500;letter-spacing:-.02em">Moja ulaznica</span></div>
+   <div class="tc">
+    <div class="im"><img src="/pitch/img/jala.webp" alt=""></div>
+    <p class="nm">Jala Brat &amp; Buba Corelli</p>
+    <p class="mt">14. kol · 20:00 · Daleka Obala, Mostar</p>
+    <div class="dv"></div>
+    <div class="qrw"><img src="/pitch/app/qr1.png" alt=""><img src="/pitch/app/qr2.png" alt="" style="animation:fi .3s 7.2s both"><img src="/pitch/app/qr3.png" alt="" style="animation:fi .3s 10.2s both"></div>
+    <div class="cd"><span>Novi kod za</span><span style="position:relative;width:90px;text-align:right"><b style="font-weight:500;position:absolute;right:0;animation:win 3s 4.2s both">30 s</b><b style="font-weight:500;position:absolute;right:0;animation:win 3s 7.2s both">30 s</b><b style="font-weight:500;position:absolute;right:0;animation:fi .2s 10.2s both">30 s</b></span></div>
+    <div class="pb"><i style="animation:bar 3s linear 4.2s 3 both"></i></div>
+    <p class="chip">Ulaznica #1042 · zapisana na blockchainu</p>
+   </div>
+  </div>
+  <div class="ly" style="pointer-events:none"><div style="position:absolute;left:135px;top:553px;width:400px;height:400px;border:6px solid #C2410C;border-radius:16px;opacity:0;animation:win .7s 7.05s both"></div><div style="position:absolute;left:135px;top:553px;width:400px;height:400px;border:6px solid #C2410C;border-radius:16px;opacity:0;animation:win .7s 10.05s both"></div></div>
+ </div>
+</div></div></div>
+<div class="cap">
+<div data-ph="0"><p class="k"><i>1</i>Kupnja</p><p class="d3">Ulaznica u dva dodira.</p><p class="lead">Bez naknade za kupca i bez preprodaje po višoj cijeni.</p></div>
+<div data-ph="1"><p class="k"><i>2</i>Plaćanje</p><p class="d3">Plaćeno mobitelom.</p><p class="lead">Ulaznica stiže odmah, zapisana na blockchainu.</p></div>
+<div data-ph="2"><p class="k"><i>3</i>Ulaz</p><p class="d3">Kod se mijenja svakih 30 sekundi.</p><p class="lead">Screenshot ne prolazi. Ulaznica vrijedi jednom.</p></div>
+</div>
+</section>
+
+<!-- 8 -->
+<style>
+.live .dotp{width:44px;height:44px;border-radius:50%;background:var(--o2);box-shadow:0 0 0 0 rgba(226,98,47,.6);animation:pl 1.6s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 34px rgba(226,98,47,0)}100%{box-shadow:0 0 0 0 rgba(226,98,47,0)}}
+</style>
+<section class="sl ink live" data-n="Gabrijel · 1:10–2:10 · DEMO UŽIVO" data-notes="DEMO UŽIVO, oko 60 s (mobitel zrcaljen preko QuickTimea): 1) Nikolina ulaznica: zeleno. „Nikola ulazi.“ 2) Petrova: zeleno. 3) Jakovljev screenshot: „Ne prolazi: QR se mijenja svakih 30 sekundi.“ 4) Nikolina ponovno: „Već je iskorištena. Ulaznica vrijedi jednom.“ 5) Početna: događaji koje imamo i planiramo. Ako demo zapne dulje od 10 s: klik dalje, animacija skeniranja je rezerva.">
+<div class="col" style="flex:1;justify-content:center;gap:40px">
+<div class="row st v" style="align-items:center;gap:36px"><span class="dotp"></span><p class="t3 acc">Uživo</p></div>
+<p class="d1 st v" style="--d:.15s">Skeniramo ulaznice.</p>
+<p class="d3 dim st v" style="--d:.3s">Prava prolazi. Screenshot i dvostruki ulaz ne prolaze.</p>
+</div>
+</section>
+
+<!-- 9: video C -->
+<style>
+.scn{position:absolute;inset:0;background:#121214;color:#F2F2F2;font-family:Inter,system-ui,sans-serif}
+.scn .hd{position:absolute;left:40px;top:96px;font-size:38px;font-weight:500;letter-spacing:-.02em}
+.scn .sub{position:absolute;left:40px;top:150px;font-size:24px;color:#9A9AA0}
+.scn .vf{position:absolute;left:100px;top:250px;width:470px;height:470px;border-radius:24px;background:radial-gradient(circle at 40% 35%,#2a2a2e,#151517 70%);overflow:hidden}
+.scn .cn{position:absolute;width:70px;height:70px;border:8px solid #E2622F}
+.scn .q{position:absolute;left:55px;top:55px;width:360px;height:360px;border-radius:10px;opacity:0;transform:rotate(-4deg)}
+.scn .ln{position:absolute;left:20px;right:20px;top:25px;height:4px;background:#E2622F;box-shadow:0 0 18px #E2622F;animation:scanl 1.3s ease-in-out 0s infinite alternate both}
+.scn .res{position:absolute;left:0;right:0;bottom:0;height:400px;border-radius:40px 40px 0 0;padding:56px 44px;display:flex;flex-direction:column;gap:16px;transform:translateY(110%)}
+.scn .res .ic{width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.scn .res .ic svg{width:56px;height:56px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.scn .res b{font-size:46px;font-weight:500;letter-spacing:-.02em}.scn .res span{font-size:26px;opacity:.9}
+.gal{position:absolute;inset:0;background:#000}
+.gal .gt{position:absolute;left:0;right:0;top:80px;text-align:center;color:#fff;font-size:26px;font-weight:500}
+.gal .gs{position:absolute;left:0;right:0;top:118px;text-align:center;color:#9A9AA0;font-size:21px}
+.gal .shot{position:absolute;left:60px;top:190px;width:550px;height:956px;overflow:hidden;border-radius:18px}
+.gal .shot .tk{transform:scale(.8209);transform-origin:0 0;width:670px;height:1165px}
+.who{position:absolute;left:50%;top:-74px;transform:translateX(-50%);white-space:nowrap;font-size:26px;font-weight:500;padding:10px 22px;border-radius:999px;background:#0A0A0A;color:#F2F2F2}
+</style>
+<section class="sl paper vs" data-video="C" data-phases="3.9,8.1,12.4" data-n="Rezerva za demo uživo" data-notes="Animacija skeniranja, klik po fazi, ako demo uživo zapne. 1) Nikolina ulaznica: vrijedi. 2) Jakovljev screenshot: kod je istekao. 3) Nikolina ulaznica opet: već iskorištena." style="gap:70px;padding-left:150px">
+<div class="row vid" style="gap:56px;align-items:flex-end;flex:none">
+<div class="phone" style="--ps:.58"><div class="isl"></div><div class="scr"><div class="sv"><div class="scn">
+ <p class="hd">Skener ulaza</p><p class="sub">Jala Brat &amp; Buba Corelli · Ulaz 1</p>
+ <div class="vf">
+  <img class="q" src="/pitch/app/qr1.png" alt="" style="animation:win 3.4s .7s both">
+  <img class="q" src="/pitch/app/qr0.png" alt="" style="animation:win 3.6s 4.8s both;filter:contrast(.92) brightness(.97)">
+  <img class="q" src="/pitch/app/qr1.png" alt="" style="animation:win 3.4s 9s both">
+  <i class="ln"></i>
+  <i class="cn" style="left:0;top:0;border-right:0;border-bottom:0;border-radius:22px 0 0 0"></i><i class="cn" style="right:0;top:0;border-left:0;border-bottom:0;border-radius:0 22px 0 0"></i><i class="cn" style="left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 22px"></i><i class="cn" style="right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 22px 0"></i>
+ </div>
+ <div class="res" style="background:#15803D;animation:sheet .45s cubic-bezier(.3,0,.2,1) 1.6s both,sheetout .4s ease-in 3.8s forwards"><span class="ic"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><b>Ulaznica vrijedi</b><span>Ulaznica #1042 · ulaz dopušten</span></div>
+ <div class="res" style="background:#B91C1C;animation:sheet .45s cubic-bezier(.3,0,.2,1) 5.9s both,sheetout .4s ease-in 8s forwards"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg></span><b>Kod je istekao</b><span>Ovo je snimka zaslona. Kod se mijenja svakih 30 s.</span></div>
+ <div class="res" style="background:#C2410C;animation:sheet .45s cubic-bezier(.3,0,.2,1) 10.2s both"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></span><b>Već iskorištena</b><span>Ulaznica #1042 ušla je u 20:14.</span></div>
+</div></div></div></div>
+<div class="phone" style="--ps:.58">
+<p class="who" style="animation:win 4.4s 0s both">Nikola</p><p class="who" style="animation:win 4.2s 4.2s both">Jakov · screenshot</p><p class="who" style="animation:fi .3s 8.4s both">Nikola, opet</p>
+<div class="isl"></div><div class="scr"><div class="sv">
+ <div class="tk" id="tkC">
+  <div class="top"><span class="bk"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span style="font-size:36px;font-weight:500;letter-spacing:-.02em">Moja ulaznica</span></div>
+  <div class="tc"><div class="im"><img src="/pitch/img/jala.webp" alt=""></div><p class="nm">Jala Brat &amp; Buba Corelli</p><p class="mt">14. kol · 20:00 · Daleka Obala, Mostar</p><div class="dv"></div>
+   <div class="qrw"><img src="/pitch/app/qr1.png" alt=""></div><div class="cd"><span>Novi kod za</span><b style="font-weight:500">24 s</b></div><div class="pb"><i style="transform:scaleX(.8)"></i></div><p class="chip">Ulaznica #1042 · zapisana na blockchainu</p></div>
+ </div>
+ <div class="gal" style="animation:win 4.2s 4.3s both">
+  <p class="gt">Snimka zaslona</p><p class="gs">Danas 20:09</p>
+  <div class="shot"><div class="tk"><div class="top"><span class="bk"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span style="font-size:36px;font-weight:500">Moja ulaznica</span></div><div class="tc"><div class="im"><img src="/pitch/img/jala.webp" alt=""></div><p class="nm">Jala Brat &amp; Buba Corelli</p><p class="mt">14. kol · 20:00 · Daleka Obala, Mostar</p><div class="dv"></div><div class="qrw"><img src="/pitch/app/qr0.png" alt=""></div><div class="cd"><span>Novi kod za</span><b style="font-weight:500">3 s</b></div><div class="pb"><i style="transform:scaleX(.1)"></i></div><p class="chip">Ulaznica #1042 · zapisana na blockchainu</p></div></div></div>
+ </div>
+</div></div></div>
+</div>
+<div class="cap" style="height:560px">
+<div data-ph="0"><p class="k"><i>1</i>Prava ulaznica</p><p class="d3">Prolazi.</p><p class="lead">Skener provjeri kod na blockchainu u sekundi.</p></div>
+<div data-ph="1"><p class="k"><i>2</i>Screenshot</p><p class="d3">Kod je istekao.</p><p class="lead">QR se mijenja svakih 30 sekundi, slika ne vrijedi.</p></div>
+<div data-ph="2"><p class="k"><i>3</i>Ista ulaznica drugi put</p><p class="d3">Već iskorištena.</p><p class="lead">Jedna ulaznica, jedan ulaz. Nema prodaje dvaput.</p></div>
+</div>
+</section>
+
+<!-- 10 -->
+<style>
+.fts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:60px 48px}
+.ft{display:flex;gap:22px;align-items:flex-start}
+.ft svg{width:48px;height:48px;flex:none;stroke:var(--o2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:4px}
+.ft p{font-size:36px;font-weight:500;letter-spacing:-.02em;color:var(--p)}.ft span{display:block;font-size:28px;font-weight:400;color:#9A9AA0;margin-top:6px;letter-spacing:0}
+.orgc{width:640px;flex:none;background:var(--o);border-radius:32px;padding:48px;display:flex;flex-direction:column;gap:20px;color:#FBFBF8}
+.orgc ul{padding-left:32px;font-size:28px;display:flex;flex-direction:column;gap:6px}
+</style>
+<section class="sl ink" data-n="Nikola, pa Jakov · 2:10–2:45" data-notes="NIKOLA: „Nadoplata ide preko Apple Paya i Google Paya, u par sekundi. Aplikacija radi i bez signala, a plaćanja se sinkroniziraju kad se mreža vrati. Ispod je blockchain koji smo sami implementirali: pametni ugovori za ulaznice i za podjelu prihoda. Posjetitelj ga ne vidi, prijavljuje se Googleom, bez kriptonovčanika.“ (klik) JAKOV: „A ovo nismo izmislili za stolom. Razgovarali smo s dva organizatora festivala koji su radili s Monetom. Potvrdili su sve što ste čuli: redove za nadoplatu, ljutite posjetitelje zbog ostatka na kartici i koliko ih je taj sustav koštao.“">
+<p class="d3 st v">Sve što treba za festival. <span class="dim">U jednom mobitelu.</span></p>
+<div class="row" style="flex:1;margin-top:40px;gap:64px;align-items:center">
+<div class="fts" style="flex:1">
+<div class="ft st v" style="--d:.2s"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><p>Apple i Google Pay<span>Nadoplata u par sekundi</span></p></div>
+<div class="ft st v" style="--d:.3s"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p>Ulaznica bez kopija<span>QR se mijenja svakih 30 s</span></p></div>
+<div class="ft st v" style="--d:.4s"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/><path d="m3 3 18 18"/></svg><p>Radi bez signala<span>Sinkronizira se kasnije</span></p></div>
+<div class="ft st v" style="--d:.5s"><svg viewBox="0 0 24 24"><path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7V6a2 2 0 0 1 2-2h11"/><circle cx="16.5" cy="14" r="1.3"/></svg><p>Novac ostaje tvoj<span>Ostatak ne propada</span></p></div>
+<div class="ft st v" style="--d:.6s"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg><p>Prijava Googleom<span>Bez kriptonovčanika</span></p></div>
+<div class="ft st v" style="--d:.7s"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><p>Podjela prihoda odmah<span>Izlagaču i organizatoru</span></p></div>
+</div>
+<div class="orgc st r" data-s="1">
+<p style="font-size:26px;font-weight:500;color:var(--b)">Provjereno s organizatorima</p>
+<p style="font-size:40px;font-weight:500;letter-spacing:-.02em;line-height:1.18">Razgovarali smo s dva organizatora festivala koji su radili s Monetom.</p>
+<p style="font-size:28px">Potvrdili su nam:</p>
+<ul><li>redove za nadoplatu</li><li>ljutnju zbog ostatka na kartici</li><li>koliko ih je sustav koštao</li></ul>
+</div>
+</div>
+</section>
+
+<!-- 11 -->
+<style>
+.pon .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:44px}
+.pon figure{margin:0;display:flex;flex-direction:column;gap:14px}
+.pon .ph{height:240px;border-radius:24px;overflow:hidden}
+.pon .ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 6s ease-out}
+.pon.on .ph img{transform:scale(1)}
+.pon figcaption{font-size:28px;font-weight:500;color:var(--p)}.pon figcaption span{color:#9A9AA0;font-weight:400}
+</style>
+<section class="sl ink pon" data-n="Jakov · 2:45–3:00" data-notes="„I nije samo za festivale. Isti sustav radi za food fest u Širokom, koncert Jale i Bube, Zvjezdano nebo, Ultru u Splitu, konferenciju ili utakmicu. Na Ultri 35.000 ljudi dnevno nosi narukvicu. Ovdje im treba samo mobitel.“">
+<p class="d3 st v">Isti sustav. <span class="dim">Za svaki događaj.</span></p>
+<div class="g">
+<figure class="st z v" style="--d:.15s"><div class="ph"><img src="/pitch/img/siroki.webp" alt="Koncert na Street Food Festu u Širokom Brijegu" style="object-position:50% 31%"></div><figcaption>Street food <span>· Široki Brijeg</span></figcaption></figure>
+<figure class="st z v" style="--d:.25s"><div class="ph"><img src="/pitch/img/jala.webp" alt="Plakat koncerta Jale Brata i Bube Corellija" style="object-position:50% 8%"></div><figcaption>Koncert <span>· Daleka Obala, Mostar</span></figcaption></figure>
+<figure class="st z v" style="--d:.35s"><div class="ph"><img src="/pitch/img/jozinovic.webp" alt="Jakov Jozinović, promotivna fotografija" style="object-position:50% 0%"></div><figcaption>Festival <span>· Zvjezdano nebo, Mostar</span></figcaption></figure>
+<figure class="st z v" style="--d:.45s"><div class="ph"><img src="/pitch/img/ultra.webp" alt="Pozornica Ultra Europe festivala u Splitu"></div><figcaption>Elektronička glazba <span>· Ultra, Split</span></figcaption></figure>
+<figure class="st z v" style="--d:.55s"><div class="ph"><img src="/pitch/img/vision.webp" alt="Stalak Vision Days konferencije" style="object-position:50% 46%"></div><figcaption>Konferencija <span>· Vision Days, Mostar</span></figcaption></figure>
+<figure class="st z v" style="--d:.65s"><div class="ph"><img src="/pitch/img/zrinjski.webp" alt="Navijači HŠK Zrinjski na stadionu" style="object-position:29% 50%"></div><figcaption>Utakmica <span>· sljedeći korak</span></figcaption></figure>
+</div>
+</section>
+
+<!-- 12 -->
+<style>
+.kon .tb{margin-top:48px;background:#FBFBF8;border-radius:28px;padding:24px 24px 24px 40px;display:flex}
+.kon .tr{display:grid;grid-template-columns:480px repeat(3,280px);align-items:center;height:104px;border-top:2px solid #D6D6D6;font-size:30px;color:#5A5A5A}
+.kon .tr:first-child{height:96px;border:0;font-size:28px;font-weight:500;color:var(--g)}
+.kon .tr p:first-child{font-weight:500;color:var(--k)}
+.kon .ff{width:280px;flex:none;background:var(--o);border-radius:24px;padding:0 32px;transform-origin:top;transform:scaleY(0);transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.kon .ff.v{transform:none}
+.kon .ff div{height:104px;display:flex;align-items:center;gap:14px;border-top:2px solid #D9673A;color:#FBFBF8;font-size:34px;font-weight:500;opacity:0;transition:opacity .4s}
+.kon .ff.v div{opacity:1;transition-delay:calc(.6s + var(--i)*.12s)}
+.kon .ff div:first-child{height:96px;border:0}
+.kon .ff svg{width:40px;height:40px;stroke:#FBFBF8;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<section class="sl paper kon" data-n="Petar · 3:00–3:20" data-notes="„Cashless kod nas već postoji, i to je dobro: dokazuje da je izvedivo. Moneta radi plaćanja, Entrio i Kupikartu prodaju ulaznice. Ali to su odvojeni sustavi. (klik) FairFest jedini spaja sve: bez kartice i bez reda, novac ostaje tvoj, a ulaznica se ne može kopirati.“ Napomena: Moneta ne koristi POS terminale nego mobitele.">
+<p class="d3 st v">Cashless postoji. <span class="dim">Nitko ne spaja sve.</span></p>
+<div class="tb st v" style="--d:.15s">
+<div style="flex:1">
+<div class="tr"><p></p><p>Klasični cashless</p><p>Moneta</p><p>Entrio, Kupikartu</p></div>
+<div class="tr"><p>Bez kartice i bez reda</p><p>Ne</p><p>Ne</p><p>Nema plaćanja</p></div>
+<div class="tr"><p>Ostatak novca ostaje tvoj</p><p>Ne</p><p>Ne</p><p>Nema plaćanja</p></div>
+<div class="tr"><p>Izlagač dobiva udio odmah</p><p>Ne</p><p>Ne</p><p>Nema plaćanja</p></div>
+<div class="tr"><p>Ulaznica koja se ne kopira</p><p>Ne</p><p>Nema ulaznica</p><p>Ne</p></div>
+</div>
+<div class="ff" data-s="1">
+<div style="--i:0"><img src="/pitch/img/logo-blush.webp" alt="FairFest" style="width:190px;height:54px;object-fit:contain"></div>
+<div style="--i:1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>Da</div>
+<div style="--i:2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>Da</div>
+<div style="--i:3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>Da</div>
+<div style="--i:4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>Da</div>
+</div>
+</div>
+</section>
+
+<!-- 13 -->
+<style>
+.orz .pts{display:flex;flex-direction:column;gap:22px;margin-top:48px}
+.orz .pts p{font-size:30px;color:#B9B9BE;padding-left:36px;position:relative}
+.orz .pts p::before{content:"";position:absolute;left:0;top:15px;width:14px;height:14px;border-radius:50%;background:var(--o2)}
+.orz .pts b{font-weight:500;color:var(--p)}
+</style>
+<section class="sl ink orz" data-n="Petar · 3:20–3:40" data-notes="„A organizator? Na festivalu od 5.000 ljudi klasični sustav s karticama i uređajima košta oko 18.000 KM. S FairFestom to je oko 12.000 KM manje po festivalu. (klik) Izlagač naplaćuje svojim mobitelom, a sponzori dobivaju mjesto u aplikaciji i FairFest punionice za mobitele.“ Ušteda vrijedi u odnosu na klasični RFID sustav, ne u odnosu na Monetu.">
+<div class="row" style="flex:1;gap:80px;align-items:center">
+<div class="col" style="flex:1">
+<p class="t3 dim st v">Za organizatora festivala od 5.000 ljudi</p>
+<p class="num acc st v" style="--d:.15s;font-size:170px;font-weight:500;letter-spacing:-.06em;line-height:.95;white-space:nowrap">~<span data-count="12000" data-fmt="dot">0</span> KM</p>
+<p class="d3 st v" style="--d:.35s">manje troška po festivalu.</p>
+<div class="pts">
+<p class="st l" data-s="1"><b>Bez kartica i najma uređaja.</b> Izlagač naplaćuje svojim mobitelom.</p>
+<p class="st l" data-s="1" style="--d:.12s"><b>Novi prihod od sponzora.</b> Mjesto u aplikaciji, kuponi i FairFest punionice.</p>
+<p class="st l" data-s="1" style="--d:.24s"><b>Manje plastike.</b> Tisuće kartica manje na svakom festivalu.</p>
+</div>
+</div>
+<div class="col st r" data-s="1" style="--d:.2s;gap:16px"><img src="/pitch/img/chargebox.webp" alt="Render FairFest punionice za mobitele" style="width:620px;height:420px;object-fit:cover;border-radius:28px"><p style="font-size:24px;color:#9A9AA0">FairFest punionica, prostor za logo sponzora</p></div>
+</div>
+</section>
+
+<!-- 14 -->
+<style>
+.mod .top{display:flex;gap:24px;margin-top:48px;align-items:stretch}
+.mod .card{flex:1;padding:30px;display:flex;flex-direction:column;gap:12px}
+.mod .card p{font-size:28px;color:var(--g)}
+.mod .rev{width:600px;flex:none;background:var(--o);border-radius:28px;padding:30px 40px;color:#FBFBF8;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.mod .tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px;position:relative}
+.mod .line{position:absolute;left:14px;right:calc(25% - 14px);top:12px;height:4px;background:#C9CFD8;transform-origin:left;transform:scaleX(0);transition:transform 1.6s cubic-bezier(.5,0,.2,1)}
+.mod .tl.v .line{transform:none}
+.mod .sp{display:flex;flex-direction:column;gap:16px;padding-right:40px}
+.mod .dt{width:28px;height:28px;border-radius:50%;background:var(--n);transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.mod .tl.v .dt{transform:none;transition-delay:var(--dd)}
+.mod .sp h3{font-size:40px;font-weight:500;letter-spacing:-.02em;color:var(--n)}.mod .sp.o h3{color:var(--o)}.mod .sp.o .dt{background:var(--o)}
+.mod .sp p{font-size:30px;color:var(--g);opacity:0;transition:opacity .5s}.mod .tl.v .sp p{opacity:1;transition-delay:var(--dd)}
+</style>
+<section class="sl paper mod" data-n="Petar · 3:40–4:05" data-notes="„Zarađujemo na maloj proviziji po ulaznici i po plaćanju te na postavljanju festivala. (klik) Prvi korak je Mladifest, gdje program na pet jezika zamjenjuje FM radio. Do ožujka dogovaramo dva do tri ljetna festivala, u srpnju je prvi pravi festival, a u prvih 12 mjeseci od njega procjenjujemo oko 123.000 KM prihoda.“ Postotke 4 % i 1,5 % tim potvrđuje prije prezentacije.">
+<p class="d3 st v">Kako zarađujemo. <span class="dim">I što slijedi.</span></p>
+<div class="top">
+<div class="card st v" style="--d:.15s"><p style="font-size:38px;font-weight:500;color:var(--k);letter-spacing:-.02em">Ulaznice</p><p>4 % po prodanoj ulaznici, 0 KM naknade za kupca</p></div>
+<div class="card st v" style="--d:.25s"><p style="font-size:38px;font-weight:500;color:var(--k);letter-spacing:-.02em">Plaćanja</p><p>1,5 % po plaćanju na festivalu</p></div>
+<div class="card st v" style="--d:.35s"><p style="font-size:38px;font-weight:500;color:var(--k);letter-spacing:-.02em">Postavljanje</p><p>Prilagodba festivala, karta i jezici, udio u sponzorstvima</p></div>
+<div class="rev st r v" style="--d:.5s"><p style="font-size:26px">Prvih 12 mjeseci od prvog odrađenog festivala</p><p class="num" style="font-size:72px;font-weight:500;letter-spacing:-.04em;line-height:1.05;white-space:nowrap">~<span data-count="123000" data-fmt="dot">0</span> KM</p><p style="font-size:24px">procjena prihoda · 12 događaja u BiH</p></div>
+</div>
+<div class="tl" data-s="1" style="margin-top:auto"><div class="line"></div>
+<div class="sp o"><i class="dt" style="--dd:.1s"></i><div><h3>Sad</h3><p style="--dd:.2s">Mladifest kao referenca: program na 5 jezika umjesto FM radija</p></div></div>
+<div class="sp"><i class="dt" style="--dd:.5s"></i><div><h3>Siječanj–ožujak</h3><p style="--dd:.6s">Dogovori s 2–3 ljetna festivala i partner bankom</p></div></div>
+<div class="sp"><i class="dt" style="--dd:.9s"></i><div><h3>Travanj–lipanj</h3><p style="--dd:1s">Priprema festivala i marketinška kampanja</p></div></div>
+<div class="sp o"><i class="dt" style="--dd:1.3s"></i><div><h3>Srpanj</h3><p style="--dd:1.4s">Prvi pravi festival s FairFestom</p></div></div>
+</div>
+</section>
+
+<!-- 15 -->
+<style>
+.tim .ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}
+.tim figure{margin:0;display:flex;flex-direction:column;gap:14px}
+.tim figure img{width:100%;height:330px;object-fit:cover;border-radius:24px}
+.tim figcaption{font-size:28px;font-weight:500}
+.tim .logos{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px;margin-top:28px}
+.tim .logos div{height:88px;border-radius:16px;background:#FBFBF8;display:grid;place-items:center;padding:14px}
+.tim .logos img{max-width:100%;max-height:48px;object-fit:contain}
+.tim .fin{position:absolute;inset:0;background:var(--k);display:flex;flex-direction:column;justify-content:center;padding:0 128px;opacity:0;transition:opacity .6s;pointer-events:none}
+.tim .fin.v{opacity:1}
+</style>
+<section class="sl ink tim" data-n="Nikola · 4:05–4:30" data-notes="„Zašto baš mi? Prošle godine osvojili smo prvo mjesto na Smart Hackathonu by SUMIT, u svibnju smo bili treći startup na Starteru u Banjoj Luci, a Quest Academy predstavili smo na MoStartu. (klik) I sve što ste danas vidjeli napravili smo sami: dizajn i cijeli vizualni identitet, aplikaciju, pametne ugovore na blockchainu i istraživanje, od ankete do razgovora s pravim organizatorima.“">
+<p class="d3 st v">Zašto nam vjerovati? <span class="dim">(I potencijalno investirati.)</span></p>
+<div class="ph">
+<figure class="st v" style="--d:.15s"><img src="/pitch/img/team-smart.webp" alt="Tim s nagradom za 1. mjesto na Smart Hackathonu by SUMIT"><figcaption>1. mjesto · Smart Hackathon by SUMIT</figcaption></figure>
+<figure class="st v" style="--d:.3s"><img src="/pitch/img/team-starter.webp" alt="Tim s nagradom na natjecanju Starter u Banjoj Luci"><figcaption>3. startup · Starter, Banja Luka</figcaption></figure>
+<figure class="st v" style="--d:.45s"><img src="/pitch/img/team-mostart.webp" alt="Predstavljanje Quest Academyja na konferenciji MoStart"><figcaption>Quest Academy na MoStartu</figcaption></figure>
+</div>
+<div class="logos st v" style="--d:.6s">
+<div><img src="/pitch/img/aircash.webp" alt="Aircash" style="max-height:28px"></div><div><img src="/pitch/img/google.webp" alt="Google" style="max-height:44px"></div><div><img src="/pitch/img/carnet.webp" alt="CARNET" style="max-height:38px"></div><div style="background:#6E009D"><img src="/pitch/img/starter.webp" alt="Starter"></div><div><img src="/pitch/img/mostart.webp" alt="MoStart"></div><div><img src="/pitch/img/photomath.webp" alt="Photomath" style="max-height:64px"></div><div><p style="font-size:24px;font-weight:500;color:var(--k);text-align:center;line-height:1.15">Quest Academy</p></div>
+</div>
+<div class="fin" data-s="1"><p class="d2">Dizajn, aplikacija, blockchain i istraživanje.</p><p class="d2 acc">Sve smo napravili sami.</p></div>
+</section>
+
+<!-- 16 -->
+<style>
+.nap .qr{background:#FBFBF8;border-radius:32px;padding:40px;display:flex;flex-direction:column;align-items:center;gap:14px;position:relative;overflow:hidden;color:var(--k)}
+.nap .qr img{width:360px;height:360px}
+.nap .scl{position:absolute;left:40px;right:40px;top:40px;height:4px;background:var(--o);box-shadow:0 0 24px var(--o);animation:sc2 2.4s ease-in-out infinite alternate}
+@keyframes sc2{to{transform:translateY(356px)}}
+.nap .paid{position:absolute;inset:0;background:rgba(21,128,61,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font-size:52px;font-weight:500;opacity:0;transition:opacity .5s}
+.nap .paid.v{opacity:1}
+</style>
+<section class="sl orng nap" data-n="Gabrijel, Petar kao konobar · 4:30–5:00" data-notes="Petar prilazi s tabletom (/vendor/3) i upisuje 5 KM. GABRIJEL: „Konobaru, aj naplati.“ Prisloni mobitel i plati. (klik ako treba: „Plaćeno“ na ekranu) GABRIJEL: „Pivo plaćeno. Bez kartice, bez reda, bez lažnih ulaznica. Probajte i vi, QR je na ekranu. FairFest. Hvala.“">
+<img src="/pitch/img/bg-orange.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.7">
+<div class="row" style="flex:1;gap:80px;align-items:center">
+<div class="col" style="flex:1;gap:36px">
+<p class="d1 st v" style="color:var(--b)">Konobaru, aj naplati.</p>
+<p class="d3 st v" style="--d:.25s;color:#FBFBF8">Bez kartice, bez reda, bez lažnih ulaznica.</p>
+<img class="st v" style="--d:.45s;width:520px;height:146px;object-fit:contain;object-position:left" src="/pitch/img/logo-blush.webp" alt="FairFest">
+</div>
+<div class="qr st z v" style="--d:.5s"><img src="/pitch/img/qr.webp" alt="QR kod do fairfest.vercel.app"><p style="font-size:32px;font-weight:500">Probaj odmah</p><p style="font-size:28px;color:var(--g)">fairfest.vercel.app</p><i class="scl"></i>
+<div class="paid" data-s="1"><svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>Plaćeno</div></div>
+</div>
+</section>
+
+<!-- prijelaz -->
+<div id="wipe" aria-hidden="true"></div>
+</div>
+
+<style>
+#wipe{position:absolute;inset:-2px;z-index:50;background:var(--o) url(/pitch/img/bg-orange.webp) center/cover;clip-path:polygon(0 0,0 0,-20% 100%,-20% 100%);pointer-events:none}
+#wipe.go{animation:wp .9s cubic-bezier(.7,0,.3,1) both}
+@keyframes wp{0%{clip-path:polygon(0 0,0 0,-20% 100%,-20% 100%)}45%,55%{clip-path:polygon(0 0,120% 0,100% 100%,-20% 100%)}100%{clip-path:polygon(120% 0,120% 0,100% 100%,100% 100%)}}
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--o);width:0;z-index:5;transition:width .4s}
+#ui{position:fixed;right:16px;bottom:16px;display:flex;gap:4px;align-items:center;background:rgba(20,20,22,.82);backdrop-filter:blur(8px);border-radius:14px;padding:6px;z-index:6;color:#F2F2F2;font:500 15px Inter,system-ui,sans-serif;transition:opacity .4s}
+#ui.idle,#hint.idle{opacity:0}
+#ui button{all:unset;cursor:pointer;min-width:44px;height:44px;display:grid;place-items:center;border-radius:10px;padding:0 10px}
+#ui button:hover,#ui button:focus-visible{background:rgba(255,255,255,.14)}
+#ui button[aria-pressed=true]{background:var(--o)}
+#ui svg{width:20px;height:20px;fill:currentColor}
+#cnt{padding:0 8px;font-variant-numeric:tabular-nums;color:#A9A9AE}
+#np{position:fixed;left:16px;right:16px;bottom:76px;max-width:1080px;margin:auto;background:rgba(14,14,16,.94);color:#F2F2F2;border-radius:16px;padding:20px 26px;font:400 18px/1.55 Inter,system-ui,sans-serif;z-index:6;display:none;max-height:40vh;overflow:auto}
+#np.show{display:block}#np h4{font-size:14px;font-weight:500;color:#F7B08F;margin-bottom:8px}
+#hint{position:fixed;left:16px;bottom:22px;color:#77777c;font:400 13px Inter,system-ui,sans-serif;z-index:6;transition:opacity .4s}
+body.render #ui,body.render #hint,body.render #bar,body.render #np{display:none!important}
+@media(max-width:600px){#hint{display:none}#np{font-size:15px;bottom:70px}}
+</style>
+<div id="bar"></div>
+<div id="np" role="region" aria-label="Bilješke govornika"><h4 id="npH"></h4><div id="npB"></div></div>
+<p id="hint">→ / klik: dalje · ← natrag · Shift+→ preskoči · N bilješke · F cijeli zaslon</p>
+<div id="ui">
+<button id="prev" aria-label="Natrag"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
+<button id="next" aria-label="Dalje"><svg viewBox="0 0 24 24"><path d="M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z"/></svg></button>
+<span id="cnt">1 / 16</span>
+<button id="nb" aria-label="Bilješke govornika" aria-pressed="false">Bilješke</button>
+<button id="fs" aria-label="Cijeli zaslon"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+</div>
+
+<script>
+{
+const stage=document.getElementById('stage'),S=[...stage.querySelectorAll('.sl')],wipe=document.getElementById('wipe');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fit=()=>stage.style.setProperty('--s',Math.min(innerWidth/1920,innerHeight/1080));
+addEventListener('resize',fit);fit();
+const theme=s=>s.classList.contains('paper')?'p':s.classList.contains('orng')?'o':'k';
+const steps=s=>s.dataset.video?s.dataset.phases.split(',').length:Math.max(0,...[...s.querySelectorAll('[data-s]')].map(e=>+e.dataset.s));
+let i=0,k=0,busy=null;
+
+/* vremenska crta videa */
+const V=new Map();
+function vid(s){if(!V.has(s)){const root=s.querySelector('.vid');const an=root.getAnimations({subtree:true});an.forEach(a=>a.pause());V.set(s,{an,ph:s.dataset.phases.split(',').map(Number),t:0,raf:0})}return V.get(s)}
+function seek(s,t){const v=vid(s);v.t=t;v.an.forEach(a=>{try{a.currentTime=t*1000}catch(e){}});
+  const ph=Math.min(v.ph.length-1,v.ph.filter(x=>x<t-0.001).length);
+  if(document.body.classList.contains('render')){s.querySelectorAll('.cap>[data-ph]').forEach(c=>{const j=+c.dataset.ph,a=j?v.ph[j-1]:-1,e=j<v.ph.length-1?v.ph[j]:1e9;const o=Math.max(0,Math.min(1,(t-a)/.35,(e-t)/.25));c.style.transition='none';c.style.opacity=o;c.style.transform='translateY('+(1-Math.min(1,(t-a)/.35))*24+'px)'})}
+  else s.querySelectorAll('.cap>[data-ph]').forEach(c=>c.classList.toggle('v',+c.dataset.ph===ph));}
+function playTo(s,to){const v=vid(s);cancelAnimationFrame(v.raf);const from=v.t,t0=performance.now();
+  if(reduce){seek(s,to);return}
+  const f=now=>{const t=Math.min(to,from+(now-t0)/1000);seek(s,t);if(t<to)v.raf=requestAnimationFrame(f)};v.raf=requestAnimationFrame(f)}
+const stopVid=s=>{if(V.has(s))cancelAnimationFrame(V.get(s).raf)};
+
+/* brojke */
+const fmt=(n,d)=>d?Math.round(n).toLocaleString('de-DE'):String(Math.round(n));
+function counts(el){for(const c of el.querySelectorAll('[data-count]')){if(c.dataset.done)continue;c.dataset.done=1;const to=+c.dataset.count,d=c.dataset.fmt==='dot';if(reduce){c.textContent=fmt(to,d);continue}
+  const st=performance.now()+250,du=1500;const f=now=>{const p=Math.min(1,Math.max(0,(now-st)/du));c.textContent=fmt(to*(1-Math.pow(1-p,3)),d);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}}
+
+function apply(s,n,fromStart){
+  s.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('v',+e.dataset.s<=n));
+  s.querySelectorAll('.st:not([data-s])').forEach(e=>e.classList.add('v'));
+  if(s.dataset.video){const v=vid(s);if(n===0){seek(s,0)}else{const target=v.ph[n-1];if(fromStart&&!reduce)playTo(s,target);else{seek(s,target)}}}
+  const live=[...s.querySelectorAll('.st.v,[data-s].v')];live.forEach(counts);if(!s.querySelector('[data-count]')?.closest('[data-s]'))counts(s);
+}
+function show(n,st,back){
+  n=Math.max(0,Math.min(S.length-1,n));const prev=S[i],nx=S[n];
+  const swap=()=>{S.forEach(s=>{if(s!==nx){s.classList.remove('on');stopVid(s);s.querySelectorAll('.st:not([data-s])').forEach(e=>e.classList.remove('v'));s.querySelectorAll('[data-count]').forEach(c=>{delete c.dataset.done;c.textContent='0'})}});
+    i=n;k=st;void nx.offsetWidth;nx.classList.add('on');requestAnimationFrame(()=>apply(nx,k,false));ui()};
+  if(prev!==nx&&theme(prev)!==theme(nx)&&!reduce&&!document.body.classList.contains('render')){wipe.classList.remove('go');void wipe.offsetWidth;wipe.classList.add('go');setTimeout(swap,420)}else swap();
+}
+function next(skip){const s=S[i],m=steps(s);
+  if(!skip&&k<m){k++;apply(s,k,true);ui();return}
+  if(i<S.length-1)show(i+1,0)}
+function prev(){const s=S[i];if(k>0){k--;stopVid(s);apply(s,k,false);ui();return}if(i>0)show(i-1,steps(S[i-1]),true)}
+const cnt=document.getElementById('cnt'),bar=document.getElementById('bar'),npH=document.getElementById('npH'),npB=document.getElementById('npB'),np=document.getElementById('np');
+function ui(){cnt.textContent=(i+1)+' / '+S.length;bar.style.width=((i+(steps(S[i])?k/steps(S[i]):1))/S.length*100)+'%';npH.textContent=(i+1)+'. '+(S[i].dataset.n||'');npB.textContent=S[i].dataset.notes||'';try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+document.getElementById('next').onclick=e=>{e.stopPropagation();next()};
+document.getElementById('prev').onclick=e=>{e.stopPropagation();prev()};
+const nb=document.getElementById('nb');const tn=()=>nb.setAttribute('aria-pressed',np.classList.toggle('show'));nb.onclick=e=>{e.stopPropagation();tn()};
+const fsT=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+document.getElementById('fs').onclick=e=>{e.stopPropagation();fsT()};
+stage.addEventListener('click',e=>{const r=stage.getBoundingClientRect();(e.clientX<r.left+r.width*.2)?prev():next()});
+addEventListener('keydown',e=>{const c=e.key;
+  if(c==='ArrowRight'||c==='PageDown'||c===' '||c==='Enter'){next(e.shiftKey);e.preventDefault()}
+  else if(c==='ArrowLeft'||c==='PageUp'){prev();e.preventDefault()}
+  else if(c==='n'||c==='N')tn();else if(c==='f'||c==='F')fsT();
+  else if(c==='Home')show(0,0);else if(c==='End')show(S.length-1,0)});
+let it;const U=document.getElementById('ui'),H=document.getElementById('hint');
+const wake=()=>{U.classList.remove('idle');H.classList.remove('idle');clearTimeout(it);it=setTimeout(()=>{U.classList.add('idle');H.classList.add('idle')},2500)};
+addEventListener('mousemove',wake);addEventListener('keydown',wake);wake();
+
+/* render: #render-6 pokazuje slajd 6 i daje __seek za snimanje */
+const rm=/^#render-(\d+)$/.exec(location.hash);
+if(rm){document.body.classList.add('render');const s=S[+rm[1]-1];S.forEach(x=>x.classList.remove('on'));i=+rm[1]-1;s.style.transition='none';s.classList.add('on');
+  s.querySelectorAll('.st').forEach(e=>{e.style.transition='none';e.classList.add('v')});
+  window.__dur=Math.max(...s.dataset.phases.split(',').map(Number))+1.2;window.__seek=t=>seek(s,t);seek(s,0);window.__ready=true}
+else{const m=/^#(\d+)$/.exec(location.hash);show(m?+m[1]-1:0,0)}
+}
+</script>
+</body>
+</html>
