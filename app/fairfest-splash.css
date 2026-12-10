@@ -1,0 +1,61 @@
+/* FairFest launch animation, 1.48 s. Markup: components/splash.tsx. Import after globals.css in app/layout.tsx.
+   Only transform and opacity change, so it stays smooth while the app loads.
+   Festival Orange and Blush from Knjiga grafičkih standarda, the same in both themes.
+   1 unit of the official symbol = 1.25 px. */
+.ffs { position:fixed; inset:0; z-index:2147483000; overflow:hidden; background:#c2410c; animation:ffs-off .22s 1.26s cubic-bezier(.3,0,.3,1) both, ffs-gone 1ms 1.48s both; }
+[data-splash="off"] .ffs { display:none; }
+@media (prefers-reduced-motion: reduce) { .ffs { display:none; } }
+@media print { .ffs { display:none; } }
+.ffs * { position:absolute; }
+.ffs svg { display:block; inset:0; width:100%; height:100%; overflow:visible; fill:#fce9ff; }
+.ffs-t { left:calc(50% - 107px); top:calc(50% - 136px); width:214px; height:183px; }
+.ffs-a, .ffs-b { inset:0; }
+.ffs-a { animation:ffs-off 1ms .72s both; }
+.ffs-b { animation:ffs-on 1ms .72s both; }
+
+/* 1. F is written, 2. the mirrored F opens, 3. the symbol closes into a ticket */
+.ffs-s { top:0; width:107px; height:183px; animation:ffs-c .22s .26s cubic-bezier(.5,0,.2,1) both; }
+.ffs-s.l { left:0; } .ffs-s.r { right:0; }
+.ffs-fold { inset:0; transform-origin:0 50%; animation:ffs-fold .21s .28s cubic-bezier(.22,1,.36,1) both; }
+.ffs-w { overflow:hidden; } .ffs-w > div { inset:0; } .ffs-w svg { overflow:hidden; }
+.ffs-w, .ffs-w > div { animation:var(--d) var(--e) var(--t) both; }
+.ffs-w.x { animation-name:ffs-x0; } .ffs-w.x > div { animation-name:ffs-x1; }
+.ffs-w.y { animation-name:ffs-y0; } .ffs-w.y > div { animation-name:ffs-y1; }
+
+.ffs-arm { left:0; top:0; width:107px; height:24px; --t:0s; --d:.11s; --e:cubic-bezier(.4,0,.7,1); }
+.ffs-stem { left:0; top:23px; width:67px; height:160px; --t:.07s; --d:.18s; --e:cubic-bezier(.3,.1,.3,1); }
+.ffs-bar { left:66px; top:90px; width:41px; height:27px; --t:.17s; --d:.09s; --e:cubic-bezier(.2,.6,.4,1); }
+.ffs-fill { inset:0; --t:.54s; --d:.18s; --e:cubic-bezier(.5,0,.2,1); }
+
+.ffs-j.l { left:99px; transform-origin:0 50%; } .ffs-j.r { right:99px; transform-origin:100% 50%; }
+.ffs-j { top:91.8px; height:22.4px; width:8.2px; background:#fce9ff; animation:ffs-j .1s .49s cubic-bezier(.4,0,.2,1) both; }
+.ffs-j.top { top:.8px; height:22.5px; }
+
+/* 4. perforation runs from notch to notch */
+.ffs-p { left:50px; width:114px; top:99px; height:8px; overflow:hidden; animation:ffs-off 1ms .95s both; }
+.ffs-p i { inset:0; background:#fce9ff; animation:ffs-p .14s .8s cubic-bezier(.4,0,.5,1) both; }
+
+/* 5. the upper part comes off, pivoting on the right notch */
+.ffs-up { inset:0; animation:ffs-lift .34s 1.06s cubic-bezier(.5,0,.3,1) both, ffs-off .14s 1.15s linear both; }
+.ffs-up > div { inset:0; transform-origin:164px 103px; animation:ffs-tear .34s .98s cubic-bezier(.45,0,.2,1) both; }
+.ffs-lo { inset:0; animation:ffs-sink .34s 1.06s cubic-bezier(.5,0,.3,1) both, ffs-off .14s 1.15s linear both; }
+
+/* Wordmark: official letter shapes rise from behind the baseline, one after another */
+.ffs-n { left:0; top:219px; width:214px; height:52.45px; overflow:hidden; animation:ffs-sink .34s 1.06s cubic-bezier(.5,0,.3,1) both, ffs-off .14s 1.15s linear both; }
+.ffs-n > div { inset:0; animation:ffs-rise .38s calc(.34s + var(--i) * .032s) cubic-bezier(.22,1,.36,1) both; }
+
+@keyframes ffs-rise{from{transform:translateY(104%)}to{transform:none}}
+@keyframes ffs-x0{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes ffs-x1{from{transform:translateX(100%)}to{transform:none}}
+@keyframes ffs-y0{from{transform:translateY(-100%)}to{transform:none}}
+@keyframes ffs-y1{from{transform:translateY(100%)}to{transform:none}}
+@keyframes ffs-c{from{transform:translateX(56px)}to{transform:none}}
+@keyframes ffs-fold{from{transform:perspective(560px) rotateY(-90deg)}to{transform:perspective(560px) rotateY(0)}}
+@keyframes ffs-p{from{transform:none}to{transform:translateX(100%)}}
+@keyframes ffs-tear{from{transform:none}to{transform:rotate(7deg)}}
+@keyframes ffs-lift{from{transform:none}to{transform:translateY(-34px)}}
+@keyframes ffs-sink{from{transform:none}to{transform:translateY(8px)}}
+@keyframes ffs-on{from{opacity:0}to{opacity:1}}
+@keyframes ffs-off{from{opacity:1}to{opacity:0}}
+@keyframes ffs-j{from{transform:scaleX(0)}to{transform:none}}
+@keyframes ffs-gone{from{visibility:visible}to{visibility:hidden}}
