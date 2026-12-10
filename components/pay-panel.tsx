@@ -9,7 +9,7 @@ import { getContract, prepareContractCall, sendAndConfirmTransaction } from "thi
 import { useActiveAccount } from "thirdweb/react";
 import { BasescanLink } from "@/components/basescan-link";
 import { QueueRow } from "@/components/demo-panel";
-import { Check, FfNfc, FfPay, FfQrScan, FfRefund, FfSplit, FfSync } from "@/components/icons";
+import { Check, FfNfc, FfPay, FfRefund, FfSplit, FfSync } from "@/components/icons";
 import { TopUpSheet } from "@/components/top-up-sheet";
 import { useWallet } from "@/components/wallet-provider";
 import {
@@ -23,7 +23,7 @@ import { getVendor } from "@/data";
 import { addresses, basescanTxUrl, fairKmAbi, formatKM } from "@/lib/contracts";
 import { enqueuePayment, readOffline, readQueue, serverQueue, subscribeDemo } from "@/lib/demo-panel";
 import { txErrorMessage } from "@/lib/errors";
-import { nfcSupported, scanNfc } from "@/lib/nfc";
+import { nfcGranted, nfcSupported, scanNfc } from "@/lib/nfc";
 import type { NfcBill } from "@/lib/nfc";
 import { readPayments, rememberPayment, serverPayments, subscribePayments } from "@/lib/payment-history";
 import { submitFestivalPayment } from "@/lib/submit-payment";
@@ -32,8 +32,10 @@ import { cn } from "@/lib/utils";
 
 const QrScanner = dynamic(() => import("@yudiel/react-qr-scanner").then((mod) => mod.Scanner), { ssr: false });
 
-type Phase = "idle" | "choose" | "scan" | "nfc" | "amount" | "confirm" | "queued" | "success";
+type Phase = "idle" | "scan" | "nfc" | "amount" | "confirm" | "queued" | "success";
 type Entry = "manual" | "nfc";
+/** none: no Web NFC (iPhone). ask: needs one tap for permission. on: waiting for a terminal. off: refused or switched off. */
+type NfcState = "none" | "ask" | "on" | "off";
 type OrderLine = { name: string; qty: number; cents: number };
 type Order = { lines: OrderLine[]; total: number };
 type Draft = {
@@ -125,7 +127,7 @@ export function PayPanel({
   const account = useActiveAccount();
   const stall = vendorId ? getVendor(vendorId) : undefined;
   const picked = order && stall ? order : null;
-  const [phase, setPhase] = useState<Phase>(picked || (bill && stall) ? "confirm" : autoScan ? "scan" : stall ? "choose" : "idle");
+  const [phase, setPhase] = useState<Phase>(picked || (bill && stall) ? "confirm" : autoScan || stall ? "scan" : "idle");
   const [entry, setEntry] = useState<Entry>("manual");
   const [draft, setDraft] = useState<Draft | null>(() =>
     picked && stall
@@ -150,7 +152,7 @@ export function PayPanel({
   const seenScan = useRef(false);
   const seenNfc = useRef(false);
   const nfcScan = useRef<AbortController | null>(null);
-  const [nfcMode, setNfcMode] = useState<"real" | "simulated">("simulated");
+  const [nfcState, setNfcState] = useState<NfcState>("none");
   const [nfcHint, setNfcHint] = useState<string | null>(null);
 
   // Opened from the Plati button (?pay=scan): once the visitor closes, cancels or finishes,
@@ -161,44 +163,63 @@ export function PayPanel({
 
   useEffect(() => () => nfcScan.current?.abort(), []);
 
+  // The pay screen reads QR and NFC at the same time. Chrome allows NFC without a tap only after the visitor
+  // has agreed once, so the first time the screen shows a button instead.
+  useEffect(() => {
+    if (phase !== "scan" || !nfcSupported()) return;
+    let stopped = false;
+    void nfcGranted().then((granted) => {
+      if (stopped || nfcScan.current) return;
+      if (granted) listenNfc();
+      else setNfcState("ask");
+    });
+    return () => {
+      stopped = true;
+    };
+    // listenNfc only uses refs and state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
   useEffect(() => {
     // Without Web NFC (iPhone) the tap is only simulated and the visitor types the amount.
-    if (phase !== "nfc" || nfcMode !== "simulated") return;
+    if (phase !== "nfc") return;
     const timer = window.setTimeout(() => {
       navigator.vibrate?.(80);
       setPhase("amount");
     }, 1800);
     return () => window.clearTimeout(timer);
-  }, [phase, nfcMode]);
+  }, [phase]);
 
   function start() {
     setError(null);
     setScanError(null);
+    setNfcHint(null);
     setEntry("manual");
-    setPhase(stall ? "choose" : "scan");
     seenScan.current = false;
+    seenNfc.current = false;
+    setPhase("scan");
   }
 
-  function startNfc() {
-    setError(null);
+  /** iPhone only: plays the tap animation, then asks for the amount. */
+  function simulateNfc() {
     setScanError(null);
     setKeypad("");
     setEntry("nfc");
-    setNfcHint(null);
     setPhase("nfc");
+  }
+
+  /** Without a granted permission this must be called straight from a tap. */
+  function listenNfc() {
     stopNfc();
-    if (!nfcSupported()) {
-      setNfcMode("simulated");
-      return;
-    }
-    setNfcMode("real");
+    setNfcHint(null);
     seenNfc.current = false;
     const scan = new AbortController();
     nfcScan.current = scan;
     scanNfc(
       scan.signal,
       (read) => {
-        if (seenNfc.current) return;
+        // A QR code or an earlier touch may already have opened a bill.
+        if (seenNfc.current || seenScan.current) return;
         const vendor = getVendor(read.vendorId);
         if (!vendor) {
           setNfcHint("Nepoznat štand.");
@@ -208,17 +229,25 @@ export function PayPanel({
         // Android would read the stall phone itself and open the same bill in a new tab.
         seenNfc.current = true;
         navigator.vibrate?.(80);
+        setScanError(null);
+        setError(null);
         setDraft({ ...read, name: vendor.name, source: "nfc" });
         setPhase("confirm");
       },
       () => {
-        if (!seenNfc.current) setNfcHint("Nije očitano. Odmakni mobitel pa ga prisloni ponovno.");
+        if (!seenNfc.current && !seenScan.current) setNfcHint("Nije očitano. Odmakni mobitel pa ga prisloni ponovno.");
       },
-    ).catch((caught) => {
-      if (scan.signal.aborted) return;
-      console.error("nfc scan failed", caught);
-      setNfcHint("NFC nije uključen ili nema dopuštenje. Skeniraj QR.");
-    });
+    ).then(
+      () => {
+        if (!scan.signal.aborted) setNfcState("on");
+      },
+      (caught) => {
+        if (scan.signal.aborted) return;
+        console.error("nfc scan failed", caught);
+        nfcScan.current = null;
+        setNfcState("off");
+      },
+    );
   }
 
   function stopNfc() {
@@ -236,7 +265,7 @@ export function PayPanel({
   }
 
   function onScan(codes: IDetectedBarcode[]) {
-    if (seenScan.current) return;
+    if (seenScan.current || seenNfc.current) return;
     const raw = codes[0]?.rawValue;
     if (!raw) return;
     const parsed = parsePayQr(raw);
@@ -383,7 +412,7 @@ export function PayPanel({
     setError(null);
   }
 
-  const sheetOpen = phase === "choose" || phase === "amount" || phase === "confirm";
+  const sheetOpen = phase === "amount" || phase === "confirm";
   const split = draft ? splitPreview(draft.amount) : null;
   // How much the visitor still needs before this payment can go through. Not shown when logged out.
   const missing = draft && wallet.status !== "logged-out" ? Math.max(0, draft.amount - wallet.cents) : 0;
@@ -457,16 +486,12 @@ export function PayPanel({
         <div className="fixed inset-y-0 left-1/2 z-50 flex w-full max-w-md -translate-x-1/2 flex-col bg-background">
           <div className="flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
             <h2 className="flex items-center gap-2 text-xl font-medium">
-              <FfQrScan size={22} aria-hidden />
-              Skeniraj QR
+              <FfPay size={22} aria-hidden />
+              Plati
             </h2>
             <button
               type="button"
-              onClick={() => {
-                seenScan.current = false;
-                setScanError(null);
-                setPhase(stall ? "choose" : "idle");
-              }}
+              onClick={closeSheet}
               className="min-h-12 touch-manipulation rounded-xl px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
             >
               Zatvori
@@ -484,9 +509,20 @@ export function PayPanel({
             />
           </div>
           <div className="flex flex-col gap-3 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            {scanError ? <p className="text-center text-base font-medium text-destructive">{scanError}</p> : (
-              <p className="text-center text-base text-muted-foreground">Usmjeri kameru na kod sa štanda.</p>
-            )}
+            <p className={cn("text-center text-base", scanError ? "font-medium text-destructive" : "text-muted-foreground")}>
+              {scanError ?? "Usmjeri kameru na QR kod s terminala."}
+            </p>
+            {nfcState === "none" ? null : <NfcRow state={nfcState} hint={nfcHint} onEnable={listenNfc} />}
+            {stall && nfcState === "none" ? (
+              <button
+                type="button"
+                onClick={simulateNfc}
+                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-border bg-card text-lg font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              >
+                <FfNfc size={22} aria-hidden />
+                Prisloni mobitel
+              </button>
+            ) : null}
             {stall ? (
               <button
                 type="button"
@@ -495,7 +531,7 @@ export function PayPanel({
                   setEntry("manual");
                   setPhase("amount");
                 }}
-                className="flex h-14 touch-manipulation items-center justify-center rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                className="flex h-12 touch-manipulation items-center justify-center rounded-2xl text-base font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
                 Unesi iznos
               </button>
@@ -504,22 +540,7 @@ export function PayPanel({
         </div>
       ) : null}
 
-      {phase === "nfc" ? (
-        <NfcTapScreen
-          hint={nfcHint}
-          onScanQr={
-            nfcMode === "real"
-              ? () => {
-                  stopNfc();
-                  seenScan.current = false;
-                  setEntry("manual");
-                  setPhase("scan");
-                }
-              : undefined
-          }
-          onCancel={nfcMode === "real" ? closeSheet : undefined}
-        />
-      ) : null}
+      {phase === "nfc" ? <NfcTapScreen /> : null}
 
       <Sheet
         open={sheetOpen}
@@ -534,48 +555,6 @@ export function PayPanel({
           style={{ left: "50%", right: "auto", width: "min(100%, 28rem)", translate: "-50% 0" }}
         >
           <div className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-border" />
-          {phase === "choose" && stall ? (
-            <>
-              <SheetHeader className="px-5 pt-4">
-                <SheetTitle className="text-2xl font-medium tracking-tight">{stall.name}</SheetTitle>
-                <SheetDescription className="text-base">Prisloni mobitel, skeniraj kod ili upiši iznos.</SheetDescription>
-              </SheetHeader>
-              <div className="flex flex-col gap-3 px-5">
-                <button
-                  type="button"
-                  onClick={startNfc}
-                  className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-                >
-                  <FfNfc size={22} aria-hidden />
-                  Prisloni mobitel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    seenScan.current = false;
-                    setScanError(null);
-                    setPhase("scan");
-                  }}
-                  className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-                >
-                  <FfQrScan size={22} aria-hidden />
-                  Skeniraj QR
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setError(null);
-                    setEntry("manual");
-                    setPhase("amount");
-                  }}
-                  className="flex h-14 touch-manipulation items-center justify-center rounded-2xl border border-border bg-card text-lg font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-                >
-                  Unesi iznos
-                </button>
-              </div>
-            </>
-          ) : null}
-
           {phase === "amount" && stall ? (
             <>
               <SheetHeader className="px-5 pt-4">
@@ -676,11 +655,10 @@ export function PayPanel({
                       if (draft.lines && stall) {
                         // A picked order goes back to the map with the same stall open.
                         router.push(`/f/${stall.festivalSlug}/map?stall=${stall.id}`);
-                      } else if (draft.source === "scan") {
-                        seenScan.current = false;
-                        setPhase("scan");
-                      } else if (draft.source === "nfc" && (bill || nfcMode === "real")) {
+                      } else if (bill) {
                         closeSheet();
+                      } else if (draft.source === "scan" || (draft.source === "nfc" && nfcState !== "none")) {
+                        start();
                       } else {
                         setEntry(draft.source === "nfc" ? "nfc" : "manual");
                         setPhase("amount");
@@ -818,15 +796,49 @@ function TerminalOutline() {
   );
 }
 
-function NfcTapScreen({
-  hint,
-  onScanQr,
-  onCancel,
-}: {
-  hint: string | null;
-  onScanQr?: () => void;
-  onCancel?: () => void;
-}) {
+/** The NFC half of the pay screen. It listens next to the camera, so the visitor does not have to choose. */
+function NfcRow({ state, hint, onEnable }: { state: Exclude<NfcState, "none">; hint: string | null; onEnable: () => void }) {
+  if (state !== "on") {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={onEnable}
+          className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          <FfNfc size={22} aria-hidden />
+          {state === "ask" ? "Uključi plaćanje prislanjanjem" : "Pokušaj ponovno"}
+        </button>
+        {state === "off" ? (
+          <p className="text-center text-base font-medium text-destructive" role="alert">
+            Uključi NFC u postavkama mobitela ili skeniraj QR.
+          </p>
+        ) : null}
+      </>
+    );
+  }
+  return (
+    <div role="status" className="flex items-center gap-4 rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+      <span className="relative flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+        <motion.span
+          aria-hidden
+          className="absolute inset-0 rounded-full bg-primary"
+          animate={{ scale: [1, 1.5], opacity: [0.35, 0] }}
+          transition={{ duration: 1.4, repeat: Infinity, ease: "easeOut" }}
+        />
+        <FfNfc size={26} className="relative" aria-hidden />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-lg leading-tight font-medium">Ili prisloni mobitel uz terminal</span>
+        <span className={cn("mt-0.5 block text-base", hint ? "font-medium text-destructive" : "text-muted-foreground")}>
+          {hint ?? "Račun se otvara sam."}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function NfcTapScreen() {
   // Radii sit just above half the chord so the arcs stay valid. An exact semicircle collapses in some browsers.
   const arcs = [
     { d: "M14 33 A16 16 0 0 0 14 63", delay: 0 },
@@ -872,26 +884,6 @@ function NfcTapScreen({
       <p className="max-w-[18rem] text-balance text-2xl font-medium tracking-tight">
         Prisloni mobitel uz terminal kućice
       </p>
-      {hint ? <p className="max-w-[18rem] text-balance text-base font-medium text-destructive">{hint}</p> : null}
-      {onScanQr && onCancel ? (
-        <div className="flex w-full flex-col gap-2">
-          <button
-            type="button"
-            onClick={onScanQr}
-            className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-border bg-card text-lg font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-          >
-            <FfQrScan size={22} aria-hidden />
-            Skeniraj QR
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex h-12 touch-manipulation items-center justify-center rounded-2xl text-base font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-          >
-            Odustani
-          </button>
-        </div>
-      ) : null}
     </div>
   );
 }

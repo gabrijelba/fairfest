@@ -22,7 +22,17 @@ export function nfcSupported() {
   return typeof window !== "undefined" && "NDEFReader" in window;
 }
 
-/** Must be called straight from a tap. Keeps reading until the signal is aborted. */
+/** True when the visitor has already allowed NFC here. Only then may scanNfc() start without a tap. */
+export async function nfcGranted() {
+  try {
+    const status = await navigator.permissions.query({ name: "nfc" as PermissionName });
+    return status.state === "granted";
+  } catch {
+    return false;
+  }
+}
+
+/** Must be called straight from a tap, unless nfcGranted(). Keeps reading until the signal is aborted. */
 export async function scanNfc(signal: AbortSignal, onBill: (bill: NfcBill) => void, onUnreadable: () => void) {
   const Reader = (window as unknown as { NDEFReader: new () => NdefReader }).NDEFReader;
   const reader = new Reader();
