@@ -30,10 +30,12 @@ const WORDMARK = [
 const WHOLE = "-0.085 -0.63 171.2 146.4";
 
 /**
- * Runs in <head> before the first paint. Plays once per launch (sessionStorage is empty again after the
- * app is closed), never on the vendor tablet, the gate scanner or admin. Add ?splash to the address to replay it.
+ * Runs in <head> before the first paint. Plays on every full page load, so every time the app is opened or
+ * refreshed (a short fake "loading" moment, there is no database). It also plays when the phone asks for
+ * reduced motion, on purpose. Never on the vendor tablet, the gate scanner or admin. Moving between pages
+ * inside the app does not reload, so it does not replay.
  */
-const GATE = `try{var l=location,s=sessionStorage,k="fairfest:splash";if(!/[?&]splash\\b/.test(l.search)&&(s.getItem(k)||/^\\/(vendor|scan|admin)(\\/|$)/.test(l.pathname)))document.documentElement.dataset.splash="off";s.setItem(k,"1")}catch(e){}`;
+const GATE = `try{var l=location;if(!/[?&]splash\\b/.test(l.search)&&/^\\/(vendor|scan|admin)(\\/|$)/.test(l.pathname))document.documentElement.dataset.splash="off"}catch(e){}`;
 
 export function SplashGate() {
   return <script dangerouslySetInnerHTML={{ __html: GATE }} />;

@@ -4,7 +4,7 @@
    1 unit of the official symbol = 1.25 px. */
 .ffs { position:fixed; inset:0; z-index:2147483000; overflow:hidden; background:#c2410c; animation:ffs-off .22s 1.26s cubic-bezier(.3,0,.3,1) both, ffs-gone 1ms 1.48s both; }
 [data-splash="off"] .ffs { display:none; }
-@media (prefers-reduced-motion: reduce) { .ffs { display:none; } }
+/* No reduced-motion exception: the launch animation always plays. */
 @media print { .ffs { display:none; } }
 .ffs * { position:absolute; }
 .ffs svg { display:block; inset:0; width:100%; height:100%; overflow:visible; fill:#fce9ff; }
