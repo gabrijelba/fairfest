@@ -23,7 +23,7 @@ import { getVendor } from "@/data";
 import { addresses, basescanTxUrl, fairKmAbi, formatKM } from "@/lib/contracts";
 import { enqueuePayment, readOffline, readQueue, serverQueue, subscribeDemo } from "@/lib/demo-panel";
 import { txErrorMessage } from "@/lib/errors";
-import { nfcGranted, nfcSupported, scanNfc } from "@/lib/nfc";
+import { nfcGranted, nfcSupported, parseNfcBill, scanNfc } from "@/lib/nfc";
 import type { NfcBill } from "@/lib/nfc";
 import { readPayments, rememberPayment, serverPayments, subscribePayments } from "@/lib/payment-history";
 import { submitFestivalPayment } from "@/lib/submit-payment";
@@ -151,6 +151,7 @@ export function PayPanel({
   const busy = useRef(false);
   const seenScan = useRef(false);
   const seenNfc = useRef(false);
+  const tapping = useRef(false);
   const nfcScan = useRef<AbortController | null>(null);
   const [nfcState, setNfcState] = useState<NfcState>("none");
   const [nfcHint, setNfcHint] = useState<string | null>(null);
@@ -180,16 +181,6 @@ export function PayPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
-  useEffect(() => {
-    // Without Web NFC (iPhone) the tap is only simulated and the visitor types the amount.
-    if (phase !== "nfc") return;
-    const timer = window.setTimeout(() => {
-      navigator.vibrate?.(80);
-      setPhase("amount");
-    }, 1800);
-    return () => window.clearTimeout(timer);
-  }, [phase]);
-
   function start() {
     setError(null);
     setScanError(null);
@@ -200,12 +191,44 @@ export function PayPanel({
     setPhase("scan");
   }
 
-  /** iPhone only: plays the tap animation, then asks for the amount. */
-  function simulateNfc() {
+  /**
+   * No Web NFC (iPhone, desktop): the tap picks up the charge the stall tablet is showing. The stall and the
+   * amount come over by themselves, so nothing is typed. It behaves the same on every route, with or without
+   * a stall in the URL.
+   */
+  async function simulateNfc() {
+    if (tapping.current) return;
+    tapping.current = true;
     setScanError(null);
-    setKeypad("");
-    setEntry("nfc");
+    setNfcHint(null);
+    setError(null);
     setPhase("nfc");
+    const started = Date.now();
+    let bill: NfcBill | null = null;
+    let offline = false;
+    try {
+      const response = await fetch("/api/charge", { cache: "no-store" });
+      const data = (await response.json().catch(() => null)) as { charge?: { vendorId?: unknown; amount?: unknown; orderId?: unknown } | null } | null;
+      const charge = data?.charge;
+      if (response.ok && charge) bill = parseNfcBill(`${charge.vendorId}-${charge.amount}-${charge.orderId}`);
+    } catch {
+      offline = true;
+    }
+    // Let the tap animation play before the answer shows.
+    const remaining = 1400 - (Date.now() - started);
+    if (remaining > 0) await new Promise((resolve) => window.setTimeout(resolve, remaining));
+    tapping.current = false;
+    const vendor = bill ? getVendor(bill.vendorId) : undefined;
+    if (!bill || !vendor) {
+      setPhase("scan");
+      // Its own line under the button, so a camera message from the QR scanner cannot replace it.
+      setNfcHint(offline ? "Nema veze. Pokušaj ponovno." : "Nema otvorenog računa. Neka izlagač upiše iznos pa prisloni ponovno.");
+      return;
+    }
+    seenNfc.current = true;
+    navigator.vibrate?.(80);
+    setDraft({ ...bill, name: vendor.name, source: "nfc" });
+    setPhase("confirm");
   }
 
   /** Without a granted permission this must be called straight from a tap. */
@@ -513,15 +536,20 @@ export function PayPanel({
               {scanError ?? "Usmjeri kameru na QR kod s terminala."}
             </p>
             {nfcState === "none" ? null : <NfcRow state={nfcState} hint={nfcHint} onEnable={listenNfc} />}
-            {stall && nfcState === "none" ? (
+            {nfcState === "none" || nfcState === "off" ? (
               <button
                 type="button"
-                onClick={simulateNfc}
-                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-border bg-card text-lg font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                onClick={() => void simulateNfc()}
+                className="flex h-14 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
                 <FfNfc size={22} aria-hidden />
                 Prisloni mobitel
               </button>
+            ) : null}
+            {(nfcState === "none" || nfcState === "off") && nfcHint ? (
+              <p role="status" className="text-center text-base font-medium text-destructive">
+                {nfcHint}
+              </p>
             ) : null}
             {stall ? (
               <button
@@ -657,11 +685,13 @@ export function PayPanel({
                         router.push(`/f/${stall.festivalSlug}/map?stall=${stall.id}`);
                       } else if (bill) {
                         closeSheet();
-                      } else if (draft.source === "scan" || (draft.source === "nfc" && nfcState !== "none")) {
-                        start();
-                      } else {
-                        setEntry(draft.source === "nfc" ? "nfc" : "manual");
+                      } else if (draft.source === "manual" && stall) {
+                        // Only a typed amount has a keypad to return to.
+                        setEntry("manual");
                         setPhase("amount");
+                      } else {
+                        // A QR or NFC bill goes back to the pay screen.
+                        start();
                       }
                     }}
                     className="flex h-12 touch-manipulation items-center justify-center rounded-2xl text-base font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"

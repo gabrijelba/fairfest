@@ -184,6 +184,25 @@ export function VendorPos({
     };
   }, [charge, paid?.hash, vendorId]);
 
+  // Announce the open charge so a phone without NFC hardware can "tap" it. Repeated every few seconds,
+  // because the server forgets a charge that goes quiet. Closed again when it is paid, cancelled or the page leaves.
+  useEffect(() => {
+    if (!charge || paid) return;
+    const orderId = charge.orderId;
+    const body = JSON.stringify({ vendorId, amount: charge.amount, orderId });
+    const announce = () => {
+      fetch("/api/charge", { method: "POST", headers: { "Content-Type": "application/json" }, body }).catch(() => {
+        // Offline tablet: the QR code still works.
+      });
+    };
+    announce();
+    const timer = window.setInterval(announce, 3000);
+    return () => {
+      window.clearInterval(timer);
+      fetch(`/api/charge?orderId=${encodeURIComponent(orderId)}`, { method: "DELETE" }).catch(() => {});
+    };
+  }, [charge, paid, vendorId]);
+
   function addItem(item: MenuItem) {
     if (locked) return;
     const priceCents = toCents(item.priceKM);
